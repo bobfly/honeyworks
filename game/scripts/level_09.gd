@@ -70,6 +70,7 @@ func _build_level() -> void:
 	boat = LeafBoat.new()
 	boat.setup(self, BOAT_START, BOAT_END)
 	add_child(boat)
+	move_child(boat, moss.get_index())   # behind Moss, so the tipped boat doesn't cover him
 	add_child(spring)
 	add_child(fan)
 	add_catch_area(Vector2(1790, GROUND_Y - 240), Vector2(300, 480))

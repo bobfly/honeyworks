@@ -1,7 +1,7 @@
 ---
 title: 14 - Big Honey Machine
 description: a big machine with four missing pieces the child already knows - springboard, bumper, paddle fan and a block - in one long chain
-status: idea
+status: built
 parts: [ball, pip-tail-spring, honey-bumper, paddle-fan, block, plank, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---

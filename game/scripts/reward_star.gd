@@ -6,12 +6,15 @@ func _ready() -> void:
 	s.texture = preload("res://art/ui/star.svg")
 	add_child(s)
 
+## How big the star bounces in (level 14's big win uses a bigger one).
+var size := 1.0
+
 func bounce_in() -> void:
 	visible = true
 	scale = Vector2.ZERO
 	var y := position.y
 	var t := create_tween()
-	t.tween_property(self, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "scale", Vector2.ONE * size, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	var bob := create_tween().set_loops()
 	bob.tween_property(self, "position:y", y - 24, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	bob.tween_property(self, "position:y", y, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

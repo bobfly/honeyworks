@@ -616,6 +616,11 @@ func _on_catch(body: Node) -> void:
 	again_button.pop_in()
 	if level_number > 1:
 		home_button.pop_in()
+	_on_won()
+
+## After the win's star and buttons are in: a level can add a bigger celebration.
+func _on_won() -> void:
+	pass
 
 ## For the soak test: each piece with the spot it goes in, as [piece, goal].
 func soak_pieces() -> Array:

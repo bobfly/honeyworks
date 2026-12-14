@@ -72,7 +72,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var v := ball.linear_velocity
 	var contact := _contact_point()
-	if v.y < 250.0 or ball.position.y > contact.y - 2.0:
+	if v.y < 250.0 or ball.position.y > contact.y + 2.0:
 		return   # rolling, rising, or already beside the spring
 	var dy := contact.y - ball.position.y
 	if absf(ball.position.x - contact.x) > catch_half_width or dy > catch_height:
@@ -81,7 +81,9 @@ func _physics_process(delta: float) -> void:
 	var g := _gravity()
 	var t := (-v.y + sqrt(v.y * v.y + 2.0 * g * dy)) / g
 	ball.linear_velocity = Vector2((contact.x - ball.position.x) / maxf(t, delta), v.y)
-	if ball.position.y + v.y * delta >= contact.y - 1.0:
+	# a little early: the ball's shape meets the tail's top edge just before its centre
+	# reaches the contact point, and a slow fall would stop on the edge without a boing
+	if ball.position.y + v.y * delta >= contact.y - 12.0:
 		_boing()
 
 func _boing() -> void:

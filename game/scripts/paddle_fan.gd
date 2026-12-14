@@ -96,13 +96,17 @@ func _physics_process(delta: float) -> void:
 		_hit()
 
 func _hit() -> void:
+	# the paddles take the ball's speed and let it drop through, slowly
+	ball.linear_velocity = drop_velocity
+	ball.angular_velocity = 4.0
+	kick()
+
+## Something hit the paddles (the ball, or a falling block in level 14): spin and blow.
+func kick() -> void:
 	_busy = true
 	armed = false
 	Audio.play("fan_clack")
 	Audio.play("fan_whirr")
-	# the paddles take the ball's speed and let it drop through, slowly
-	ball.linear_velocity = drop_velocity
-	ball.angular_velocity = 4.0
 	_spin = 14.0
 	blowing = true
 	wind.emitting = true
