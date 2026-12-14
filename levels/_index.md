@@ -7,3 +7,6 @@
 - [04 - Bumper Bounce](04-bumper-bounce/CONTEXT.md) - bounce the ball straight up off Pip's tail, then a bumper pings it sideways onto the high honey shelf (built)
 - [05 - Zigzag Honey](05-zigzag-honey/CONTEXT.md) - the ball rolls away from Moss first, bonks a stop, and rolls back toward him; one plank bridges the way back (built)
 - [06 - Slingshot Fling](06-slingshot-fling/CONTEXT.md) - send the ball the wrong way into a slingshot, which flings it back high over everything to the honey shelf (built)
+- [07 - Windy Sail](07-windy-sail/CONTEXT.md) - the ball never touches the pot - it spins a paddle wheel, the wheel turns a fan, and the wind sails a little leaf boat with the pot to Moss (idea)
+- [08 - Tumbling Blocks](08-tumbling-blocks/CONTEXT.md) - a row of tall wooden blocks; the child stands two missing ones in the gaps so the whole row topples domino-style into the pot (idea)
+- [09 - Big Honey Machine](09-big-honey-machine/CONTEXT.md) - a big machine with three missing pieces the child already knows - springboard, bumper and paddle fan - in one long chain (idea)
