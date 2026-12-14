@@ -52,6 +52,8 @@ const BANK := {
 	"block_tok_3": {"file": "block-tok-3", "db": -3.0, "max": 2},
 	"block_tok_4": {"file": "block-tok-4", "db": -3.0, "max": 2},
 	"block_tok_5": {"file": "block-tok-5", "db": -3.0, "max": 2},
+	"rope_creak": {"file": "rope-creak", "db": -4.0, "max": 1},
+	"wheel_squeak": {"file": "wheel-squeak", "db": -8.0, "max": 1},
 	"hedge_rustle": {"file": "hedge-rustle", "db": -4.0, "max": 1},
 	"bird_peep": {"file": "bird-peep", "db": -6.0, "max": 1},
 	"block_clonk": {"file": "block-clonk", "db": 0.0, "max": 1},

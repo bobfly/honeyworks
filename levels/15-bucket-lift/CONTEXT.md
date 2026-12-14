@@ -1,7 +1,7 @@
 ---
 title: 15 - Bucket Lift
 description: Moss sits up in a treehouse; the ball drops into a bucket that sinks and, over the pulley, lifts the honey bucket up to him
-status: idea
+status: built
 parts: [ball, pulley, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---

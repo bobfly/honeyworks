@@ -402,6 +402,43 @@ def bird():
     return svg("\n".join(out), (0, 0, 100, 90))
 
 
+def pulley_wheel():
+    """Level 15: the pulley's grooved wooden wheel with four spokes, 180 x 180, centre (90, 90)."""
+    out = [shaded(ellipse_pts(90, 90, 84, 84, 28), WOOD, 6, shadow=0.2, light=0.12, var=0.25),
+           fill(ellipse_pts(90, 90, 66, 66, 24), WOOD[1], 1.0),
+           shaded(ellipse_pts(90, 90, 60, 60, 24), WOOD, 3.5, shadow=0.12, light=0.1, rim=False)]
+    for i in range(4):
+        a = math.pi / 4 + math.pi / 2 * i
+        ca, sa = math.cos(a), math.sin(a)
+        spoke = [(90 + ca * 14 - sa * 7, 90 + sa * 14 + ca * 7), (90 + ca * 58 - sa * 7, 90 + sa * 58 + ca * 7),
+                 (90 + ca * 58 + sa * 7, 90 + sa * 58 - ca * 7), (90 + ca * 14 + sa * 7, 90 + sa * 14 - ca * 7)]
+        out.append(fill(spoke, WOOD[1], 0.8))
+    out.append(shaded(ellipse_pts(90, 90, 20, 20, 14), METAL, 4, shadow=0.15, light=0.2, rim=False))
+    out.append(nail(90, 90, 6))
+    return svg("\n".join(out), (0, 0, 180, 180))
+
+
+def pulley_hook():
+    """Level 15: the metal hook and strap the pulley wheel hangs from, 60 x 130; the axle at (30, 112)."""
+    strap = [(22, 30), (38, 30), (38, 118), (22, 118)]
+    hook = brush([(30, 30), (30, 10), (44, 4), (52, 14)], 9, INK, (0, 0))
+    hook += brush([(30, 30), (30, 10), (44, 4), (52, 14)], 5, METAL[1], (0, 0))
+    return svg(hook + shaded(strap, METAL, 4, shadow=0.15, light=0.2, rim=False), (0, 0, 60, 130))
+
+
+def bucket():
+    """Level 15: a wooden bucket with metal hoops and a rope handle, 120 x 130; the handle top at (60, 6)."""
+    body = [(14, 40), (106, 40), (96, 124, "c"), (24, 124, "c")]
+    staves = "".join(brush([(x, 46), (x + (x - 60) * -0.1, 118)], 2.2, GRAIN, (0.2, 0.2), opacity=0.5) for x in (36, 60, 84))
+    hoops = "".join(shaded([(14 + (y - 40) * 0.12, y - 5), (106 - (y - 40) * 0.12, y - 5), (106 - (y - 40) * 0.12, y + 5), (14 + (y - 40) * 0.12, y + 5)],
+                           METAL, 3, shadow=0.1, light=0.2, rim=False) for y in (56, 106))
+    out = [brush([(16, 42), (30, 10), (60, 6), (90, 10), (104, 42)], 7, INK, (0, 0)),
+           brush([(16, 42), (30, 10), (60, 6), (90, 10), (104, 42)], 4, STRING, (0, 0)),
+           shaded(body, WOOD, 6, inner=staves + hoops, shadow=0.2, light=0.12, var=0.25),
+           fill(ellipse_pts(60, 40, 46, 9, 16), INK, 0.85)]
+    return svg("\n".join(out), (0, 0, 120, 130))
+
+
 def files():
     reset_ids()
     return {
@@ -412,6 +449,7 @@ def files():
         "slingshot/branch.svg": slingshot(), "slingshot/pouch.svg": sling_pouch(),
         "fan/stand.svg": fan_stand(), "fan/wheel.svg": fan_wheel(), "fan/blades.svg": fan_blades(), "fan/wind.svg": wind_puff(),
         "boat/hull.svg": boat_hull(),
+        "pulley/wheel.svg": pulley_wheel(), "pulley/hook.svg": pulley_hook(), "pulley/bucket.svg": bucket(),
         "hedge/hedge.svg": hedge(), "hedge/bird.svg": bird(),
         "block/red.svg": block(BALL), "block/yellow.svg": block(STAR), "block/green.svg": block(LEAF), "boat/sail.svg": boat_sail(),
     }

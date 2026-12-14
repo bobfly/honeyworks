@@ -1,7 +1,7 @@
 ---
 title: Pulley
 description: a grooved wooden wheel on a hook; a rope over it lets a sinking bucket lift another one
-status: idea
+status: built
 ---
 # Pulley
 

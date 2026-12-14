@@ -310,6 +310,31 @@ def fan_whirr():
     return (air * 0.7 + hum * 0.25 * flutter) * env
 
 
+def rope_creak():
+    """Level 15: the rope takes the weight - a slow, rubbing wooden creak, 1.6 s."""
+    d = 1.6
+    n = n_of(d)
+    t = secs(n, SR)
+    f = 140 + 30 * np.sin(TAU * 0.7 * t)
+    tone = additive(f, n, SR, [(1, 1.0, None), (2.02, 0.6, None), (3.1, 0.35, None), (4.3, 0.2, None)])
+    grain = (np.sin(TAU * 23 * t) > 0.2).astype(float) * 0.6 + 0.4
+    rng = np.random.default_rng(240)
+    rough = signal.lfilter(*signal.butter(2, [600 / (SR / 2), 2500 / (SR / 2)], "band"), rng.uniform(-1, 1, n))
+    env = np.interp(t, [0, 0.15, d - 0.4, d], [0, 1, 0.8, 0])
+    return (tone * 0.5 * grain + rough * 0.6) * env
+
+
+def wheel_squeak():
+    """Level 15: the pulley wheel turns - three little squeaks, rising."""
+    buf = np.zeros(n_of(1.4))
+    for i in range(3):
+        n = n_of(0.16)
+        f = sweep(1400 + 150 * i, 1900 + 200 * i, n, SR)
+        tone = np.sin(TAU * np.cumsum(f) / SR) + 0.3 * np.sin(2 * TAU * np.cumsum(f) / SR)
+        place(buf, tone * np.interp(secs(n, SR), [0, 0.03, 0.12, 0.16], [0, 1, 0.7, 0]), 0.1 + i * 0.4, 0.5)
+    return buf
+
+
 def hedge_rustle():
     """Level 09: the ball flies over the hedge - a short leafy rustle."""
     d = 0.6
@@ -574,6 +599,8 @@ FX = {
     "stop_tok": (stop_tok, "level 05: the ball bonks the stop post and turns round"),
     "sling_stretch": (sling_stretch, "level 06: the slingshot's band stretches back"),
     "sling_twang": (sling_twang, "level 06: the slingshot flings the ball"),
+    "rope_creak": (rope_creak, "level 15: the rope takes the bucket's weight"),
+    "wheel_squeak": (wheel_squeak, "level 15: the pulley wheel turns"),
     "hedge_rustle": (hedge_rustle, "level 09: the ball flies over the hedge"),
     "bird_peep": (bird_peep, "level 09: a bird pops out of the hedge"),
     **{f"block_tok_{i}": ((lambda i=i: block_tok(i)), f"level 08: domino block {i + 1} of the row falls") for i in range(6)},
