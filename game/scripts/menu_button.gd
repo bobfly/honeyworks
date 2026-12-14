@@ -50,10 +50,16 @@ func _draw() -> void:
 	draw_set_transform(Vector2(-SIZE.x / 2 + SIZE.y / 2 + 4, -6), 0.0, Vector2.ONE * IconFit.scale_for(icon, 132.0))
 	draw_texture(ic, IconFit.origin(icon))
 	draw_set_transform(Vector2.ZERO)
+	# one row of dots for up to 8 levels; past that, two rows of smaller dots
+	var per_row := dots if dots <= 8 else ceili(dots / 2.0)
+	var two := dots > 8
+	var step := 46.0 if not two else 32.0
 	for i in dots:
-		var c := Vector2(-SIZE.x / 2 + 214 + i * 46, 44)
-		draw_circle(c, 17, INK)
-		draw_circle(c, 11, DOT if i < dots_filled else Color(1, 1, 1, 0.35))
+		var row := i / per_row
+		var col := i % per_row
+		var c := Vector2(-SIZE.x / 2 + 214 + col * step, (44.0 if not two else 42.0 + row * 30.0))
+		draw_circle(c, 17 if not two else 12, INK)
+		draw_circle(c, 11 if not two else 8, DOT if i < dots_filled else Color(1, 1, 1, 0.35))
 
 ## Generous: the whole pill plus a margin.
 func hit(p: Vector2) -> bool:
