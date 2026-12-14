@@ -37,6 +37,8 @@ encode Ogg Vorbis.
 | `sfx/stop-tok.wav` | level 05: the ball bonks the stop post and turns round | `_tools/audio/fx.py` `stop_tok()` | original, synthesized | owned by the project |
 | `sfx/sling-stretch.wav` | level 06: the slingshot's band stretches back | `_tools/audio/fx.py` `sling_stretch()` | original, synthesized | owned by the project |
 | `sfx/sling-twang.wav` | level 06: the slingshot flings the ball | `_tools/audio/fx.py` `sling_twang()` | original, synthesized | owned by the project |
+| `sfx/hedge-rustle.wav` | level 09: the ball flies over the hedge | `_tools/audio/fx.py` `hedge_rustle()` | original, synthesized | owned by the project |
+| `sfx/bird-peep.wav` | level 09: a bird pops out of the hedge | `_tools/audio/fx.py` `bird_peep()` | original, synthesized | owned by the project |
 | `sfx/block-tok-0.wav` | level 08: domino block 1 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
 | `sfx/block-tok-1.wav` | level 08: domino block 2 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
 | `sfx/block-tok-2.wav` | level 08: domino block 3 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |

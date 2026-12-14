@@ -19,18 +19,13 @@ const SNAP_DISTANCE := 200.0
 ## The boat's deck centre, at the start and where the wind leaves it (then it tips).
 const BOAT_START := Vector2(1010, 821)
 const BOAT_END := Vector2(1380, 821)
-const POT_ON_BOAT := Vector2(50, -56)
-const SAIL_TIME := 2.4
 
 var fan: DraggablePart
-var boat: AnimatableBody2D
-var sail: Sprite2D
-var right_wall: CollisionShape2D
+var boat: LeafBoat
 var hint_sparkle: Sprite2D
 
 var _since_progress := 0.0
 var _sparkle_tween: Tween
-var _boat_tween: Tween
 ## For the checks.
 var sailed := false
 
@@ -51,7 +46,7 @@ func _build_level() -> void:
 	add_pip(PIP_AT)
 	add_moss(Vector2(1665, GROUND_Y + 6))
 	add_ball(BALL_START)
-	add_pot(BOAT_START + POT_ON_BOAT)
+	add_pot(BOAT_START + LeafBoat.POT_ON_BOAT)
 	_add_boat()
 	add_child(fan)
 	add_catch_area(Vector2(1720, GROUND_Y - 240), Vector2(330, 480))
@@ -61,27 +56,9 @@ func _build_level() -> void:
 	hint_sparkle.modulate = Color(1, 1, 1, 0)
 	add_child(hint_sparkle)
 
-## The leaf boat: a moving body the pot rides on (deck, two end walls), with its sail.
 func _add_boat() -> void:
-	boat = AnimatableBody2D.new()
-	boat.sync_to_physics = true
-	boat.position = BOAT_START
-	boat.physics_material_override = material(0.9, 0.0)
-	for r: Rect2 in [Rect2(-170, 0, 340, 16), Rect2(-195, -40, 25, 56), Rect2(170, -40, 25, 56)]:
-		var cs := CollisionShape2D.new()
-		var rect := RectangleShape2D.new()
-		rect.size = r.size
-		cs.shape = rect
-		cs.position = r.get_center()
-		boat.add_child(cs)
-		right_wall = cs
-	var s := sprite("res://art/boat/sail.svg", 1.3)
-	s.position = Vector2(-90, 4) + Vector2(40, -96) * 1.3
-	sail = s
-	boat.add_child(s)
-	var hull := sprite("res://art/boat/hull.svg", 1.4)
-	hull.position = Vector2(0, -16 * 1.4)
-	boat.add_child(hull)
+	boat = LeafBoat.new()
+	boat.setup(self, BOAT_START, BOAT_END)
 	add_child(boat)
 
 func _pip_shot_target() -> Vector2:
@@ -105,22 +82,12 @@ func _on_piece_placed(_piece: DraggablePart) -> void:
 	_since_progress = 0.0
 	_stop_sparkle()
 
-## Whoosh: the sail puffs out and the boat glides along, then tips the pot off the end.
+## Whoosh: the boat sails the pot along; Pip's hat and Moss's leaf flutter.
 func _on_blow() -> void:
 	if state != State.RUNNING:
 		return
 	sailed = true
-	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	_boat_tween = t
-	t.tween_property(sail, "scale:x", sail.scale.x * 1.18, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(boat, "position", BOAT_END, SAIL_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.parallel().tween_property(pip.nodes["Hat"], "rotation", -0.25, 0.3).set_trans(Tween.TRANS_SINE)
-	t.parallel().tween_property(moss.nodes["Leaf"], "rotation", 0.6, 0.6).set_delay(1.4).set_trans(Tween.TRANS_SINE)
-	t.tween_callback(func(): right_wall.set_deferred("disabled", true))
-	t.tween_property(boat, "rotation", 0.75, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(sail, "scale:x", sail.scale.x, 0.4)
-	t.parallel().tween_property(pip.nodes["Hat"], "rotation", 0.0, 0.5)
-	t.tween_property(moss.nodes["Leaf"], "rotation", 0.0, 0.5)
+	boat.sail([pip.nodes["Hat"], moss.nodes["Leaf"]])
 
 ## Once the fan blows, the ball on the grass is no miss: only the pot on the ground is.
 func _is_miss() -> bool:
@@ -129,12 +96,7 @@ func _is_miss() -> bool:
 	return super()
 
 func _reset_props() -> void:
-	if _boat_tween:
-		_boat_tween.kill()
-	var t := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	t.tween_property(boat, "position", BOAT_START, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(boat, "rotation", 0.0, 0.9)
-	right_wall.set_deferred("disabled", false)
+	boat.go_home()
 	await super()
 
 # ---------- quiet sparkle hint ----------

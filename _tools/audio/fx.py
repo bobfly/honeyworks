@@ -310,6 +310,26 @@ def fan_whirr():
     return (air * 0.7 + hum * 0.25 * flutter) * env
 
 
+def hedge_rustle():
+    """Level 09: the ball flies over the hedge - a short leafy rustle."""
+    d = 0.6
+    n = n_of(d)
+    rng = np.random.default_rng(230)
+    x = whoosh(2500, 3800, d, seed=231, q=0.8, attack=0.15)
+    crackle = (rng.random(n) < 0.004) * rng.uniform(-1, 1, n)
+    return (x * 0.7 + crackle * 0.6) * np.interp(secs(n, SR), [0, 0.1, 0.4, d], [0, 1, 0.6, 0])
+
+
+def bird_peep():
+    """Level 09: the bird pops its head out - two quick rising peeps."""
+    buf = np.zeros(n_of(0.45))
+    for i, (f0, f1) in enumerate([(2600, 3600), (2900, 4200)]):
+        n = n_of(0.09)
+        tone = np.sin(TAU * np.cumsum(sweep(f0, f1, n, SR)) / SR)
+        place(buf, tone * env_exp(n, SR, 0.004, 25), 0.03 + i * 0.16, 0.8)
+    return buf
+
+
 def block_tok(step):
     """Level 08: one domino block falls on the next - a dry wooden tok, a little higher each step."""
     return woodblock(520 * 1.07 ** step, 0.16, 0.03, seed=210 + step, click=0.45)
@@ -554,6 +574,8 @@ FX = {
     "stop_tok": (stop_tok, "level 05: the ball bonks the stop post and turns round"),
     "sling_stretch": (sling_stretch, "level 06: the slingshot's band stretches back"),
     "sling_twang": (sling_twang, "level 06: the slingshot flings the ball"),
+    "hedge_rustle": (hedge_rustle, "level 09: the ball flies over the hedge"),
+    "bird_peep": (bird_peep, "level 09: a bird pops out of the hedge"),
     **{f"block_tok_{i}": ((lambda i=i: block_tok(i)), f"level 08: domino block {i + 1} of the row falls") for i in range(6)},
     "block_clonk": (block_clonk, "level 08: the last block falls on the honey pot"),
     "fan_clack": (fan_clack, "level 07: the ball lands on the paddle wheel and spins it"),

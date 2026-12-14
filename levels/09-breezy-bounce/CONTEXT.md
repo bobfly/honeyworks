@@ -1,7 +1,7 @@
 ---
 title: 09 - Breezy Bounce
 description: first time two different known pieces work together: the springboard throws the ball over a hedge onto the paddle fan, and the wind sails the pot to Moss
-status: idea
+status: built
 parts: [ball, pip-tail-spring, paddle-fan, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---

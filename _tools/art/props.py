@@ -366,6 +366,42 @@ def block(dot):
     return svg("\n".join(out), (0, 0, 56, 168))
 
 
+def hedge():
+    """Level 09: a tall leafy hedge, 240 x 420, standing on the grass at its bottom:
+    a stack of overlapping leafy lumps, each inked, drawn from the top down."""
+    import random
+    rng = random.Random(9)
+    out = [contact_shadow(120, 412, 110, 10, 0.3)]
+    rows = [(70, [120]), (120, [78, 162]), (180, [58, 120, 182]), (245, [62, 122, 180]), (310, [58, 120, 182]), (372, [64, 120, 176])]
+    lumps = []
+    for y, xs in rows:
+        for x in xs:
+            r = rng.uniform(44, 52)
+            lumps.append((x + rng.uniform(-5, 5), y + rng.uniform(-5, 5), r, rng.uniform(0, 1)))
+    out.append(fill(ellipse_pts(120, 300, 92, 120, 16), INK, 1.0))
+    for x, y, r, rot in lumps:                        # one inked silhouette round them all
+        out.append(fill(ellipse_pts(x, y, r + 5, r * 0.9 + 5, 14, rot=rot), INK, 1.0))
+    out.append(fill(ellipse_pts(120, 300, 88, 116, 16), GRASS[1], 1.0))
+    for x, y, r, rot in lumps:
+        lump = ellipse_pts(x, y, r, r * 0.9, 14, rot=rot)
+        shade = brush([(x - r * 0.8, y + r * 0.35), (x, y + r * 0.85), (x + r * 0.8, y + r * 0.35)], 4, GRASS[1], (0.2, 0.2), opacity=0.9)
+        vein = brush([(x - r * 0.35, y + r * 0.1), (x, y - r * 0.2), (x + r * 0.3, y + r * 0.05)], 3, GRASS[1], (0.2, 0.2), opacity=0.6)
+        out.append(shaded(lump, GRASS, 0, inner=shade + vein, shadow=0.2, light=0.16, rim=False, var=0.35))
+    return svg("\n".join(out), (0, 0, 240, 420))
+
+
+def bird():
+    """Level 09: a little round bird that pops out of the hedge, facing right. 100 x 90."""
+    body = ellipse_pts(48, 52, 34, 30, 14)
+    out = [shaded(body, TEAL, 5, shadow=0.18, light=0.2, var=0.3,
+                  inner=fill(ellipse_pts(56, 64, 18, 14, 10), CLOTH[0], 0.95)),
+           shaded([(78, 44), (98, 50), (78, 58)], HAT, 3.5, shadow=0.1, light=0.1, rim=False),
+           fill(ellipse_pts(66, 40, 9, 10, 10), EYE[0], 1.0), fill(ellipse_pts(69, 41, 4.5, 5.5, 8), INK, 1.0),
+           fill(ellipse_pts(70.5, 39, 1.6, 1.6, 6), "#ffffff", 1.0),
+           brush([(34, 22), (40, 10), (46, 22)], 4, TEAL[1], (0.2, 0.2))]
+    return svg("\n".join(out), (0, 0, 100, 90))
+
+
 def files():
     reset_ids()
     return {
@@ -376,5 +412,6 @@ def files():
         "slingshot/branch.svg": slingshot(), "slingshot/pouch.svg": sling_pouch(),
         "fan/stand.svg": fan_stand(), "fan/wheel.svg": fan_wheel(), "fan/blades.svg": fan_blades(), "fan/wind.svg": wind_puff(),
         "boat/hull.svg": boat_hull(),
+        "hedge/hedge.svg": hedge(), "hedge/bird.svg": bird(),
         "block/red.svg": block(BALL), "block/yellow.svg": block(STAR), "block/green.svg": block(LEAF), "boat/sail.svg": boat_sail(),
     }
