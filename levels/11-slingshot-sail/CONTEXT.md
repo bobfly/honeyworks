@@ -1,7 +1,7 @@
 ---
 title: 11 - Slingshot Sail
 description: the wrong way first, then wind: the slingshot flings the ball onto the paddle fan far to the right, and the boat sails the pot to Moss
-status: idea
+status: built
 parts: [ball, slingshot, paddle-fan, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---

@@ -15,6 +15,9 @@ const WHEEL_RADIUS := 76.0
 const BALL_RADIUS := 44.0
 ## How long the fan blows, in seconds.
 @export var blow_time := 2.6
+## How the ball leaves the paddles (slow, dropping through). A level can send it the
+## other way, so it doesn't land somewhere it would get stuck.
+var drop_velocity := Vector2(70, 120)
 
 var ball: RigidBody2D
 var armed := false
@@ -98,7 +101,7 @@ func _hit() -> void:
 	Audio.play("fan_clack")
 	Audio.play("fan_whirr")
 	# the paddles take the ball's speed and let it drop through, slowly
-	ball.linear_velocity = Vector2(70, 120)
+	ball.linear_velocity = drop_velocity
 	ball.angular_velocity = 4.0
 	_spin = 14.0
 	blowing = true
