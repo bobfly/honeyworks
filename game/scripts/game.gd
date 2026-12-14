@@ -15,6 +15,7 @@ const LEVELS := [
 	"res://levels/10-bridge-and-blocks.tscn",
 	"res://levels/11-slingshot-sail.tscn",
 	"res://levels/12-bumper-blocks.tscn",
+	"res://levels/13-four-piece-puzzle.tscn",
 ]
 const TITLE := "res://scenes/title.tscn"
 const SAVE_PATH := "user://progress.cfg"
@@ -114,6 +115,8 @@ func start_level() -> int:
 			return 11
 		"solve12", "fail12a", "fail12b", "fail12c", "dump12":
 			return 12
+		"solve13", "fail13a", "fail13b", "fail13c", "fail13d", "dump13":
+			return 13
 	return 0
 
 ## The level Continue opens: the highest one reached.

@@ -1,7 +1,7 @@
 ---
 title: 13 - Four-Piece Puzzle
 description: the first level with four pieces: bridge, slingshot, a block in the row, and a springboard that bounces the POT itself up to Moss
-status: idea
+status: built
 parts: [ball, plank, slingshot, block, pip-tail-spring, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---
