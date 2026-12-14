@@ -6,6 +6,7 @@ The table FX at the bottom lists every sound with a one-line description; that t
 is also what CREDITS.md is written from.
 """
 import numpy as np
+from scipy import signal
 
 from synth import *
 
@@ -403,18 +404,45 @@ def moss_pat():
 
 
 def moss_burp():
-    """After the chug (one of three, picked at random): a big, round, friendly burp.
-    Pitched up and brightened (2026-12-14): the first version sat near 90 Hz, which a
-    tablet's small speakers barely play, so on the iPad it was nearly silent."""
-    d = 0.66
+    """After the chug (one of three, picked at random): a big, funny, human-style burp.
+    A burp is the gullet rattling, not a voice: an irregular train of low pulses
+    (jittery spacing and loudness, now and then a skipped or doubled beat) shaped by an
+    open "uRRP" mouth. Starts with a little gulp of air, swells, wobbles down in pitch
+    and ends in a creaky tail. Formants and a bright edge keep it loud on tablet speakers."""
+    rng = R(194)
+    d = 0.78
     n = n_of(d)
-    t = secs(n, SR)
-    f = np.interp(t, [0, 0.07, 0.42, 0.66], [150, 178, 158, 128])
-    f = f * (1 + 0.08 * np.sin(TAU * 27 * t))   # the rattly croak of a burp
-    x = voice(f, [(560, 200, 1.0), (1250, 300, 0.6), (2400, 420, 0.18)], d, attack=0.015, release=0.16, breath=0.08,
-              seed=94, harmonics=18, tilt=0.9)
-    x *= 1 + 0.5 * np.sin(TAU * 23 * t)
-    return lowpass(x, 3600, SR)
+    buf = np.zeros(n)
+    t = 0.035                       # a tiny gap after the little air gulp
+    while t < d - 0.02:
+        u = t / d
+        f0 = np.interp(u, [0, 0.12, 0.55, 0.85, 1.0], [95, 128, 112, 84, 62])
+        period = (1.0 / f0) * (1 + rng.normal(0, 0.16))          # heavy jitter = rattle
+        if rng.random() < 0.07:
+            period *= 1.9                                         # a skipped beat
+        amp = np.interp(u, [0, 0.1, 0.6, 0.9, 1.0], [0.3, 1.0, 0.9, 0.45, 0.0]) * (0.6 + 0.4 * rng.random())
+        i = int(t * SR)
+        if i < n:
+            buf[i] += amp
+        t += max(period, 0.004)
+    # each pulse rings through the throat and an open "uh-rr" mouth
+    out = np.zeros(n)
+    for fc, bw, g in [(420, 140, 1.0), (980, 220, 1.1), (2300, 380, 0.55), (180, 90, 0.3)]:
+        r = np.exp(-np.pi * bw / SR)
+        a1 = -2 * r * np.cos(2 * np.pi * fc / SR)
+        out += g * signal.lfilter([1 - r], [1, a1, r * r], buf)
+    # a breathy, wet hiss under it
+    noise = rng.normal(0, 1, n)
+    noise = signal.sosfilt(signal.butter(2, [300, 2500], "band", fs=SR, output="sos"), noise)
+    env = np.interp(secs(n, SR), [0, 0.04, 0.1, 0.6, d], [0.0, 0.5, 0.25, 0.15, 0.0])
+    out = out / (np.abs(out).max() + 1e-9) + noise * env * 0.12
+    # the little gulp of air right at the start
+    g = secs(n_of(0.03), SR)
+    gulp = np.sin(2 * np.pi * (300 - 2500 * g) * g) * np.exp(-g * 90) * 0.35
+    out[:len(gulp)] += gulp
+    fade = np.ones(n)
+    fade[-n_of(0.05):] = np.linspace(1, 0, n_of(0.05))
+    return out * fade
 
 
 def moss_nom():

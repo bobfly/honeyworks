@@ -63,7 +63,7 @@ const BANK := {
 	"moss_gulp": {"file": "moss-gulp", "db": -1.0, "max": 1},
 	"honey_glug": {"file": "honey-glug", "db": -5.0, "max": 2},
 	"moss_pat": {"file": "moss-pat", "db": -3.0, "max": 2},
-	"moss_burp": {"file": "moss-burp", "db": 1.0, "max": 1},
+	"moss_burp": {"file": "moss-burp", "db": 2.5, "max": 1},
 	"moss_nom": {"file": "moss-nom", "db": 1.0, "max": 1},
 	"moss_yum": {"file": "moss-yum", "db": -2.0, "max": 1},
 	"moss_hmm": {"file": "moss-hmm", "db": -3.0, "max": 1},
