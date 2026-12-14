@@ -90,7 +90,7 @@ func topple() -> void:
 		if last:
 			reached_end.emit(blocks[i])
 			return
-		Audio.play("block_tok_%d" % mini(i, 5))
+		_tok(i)
 		if not next_there:
 			stopped.emit(i + 1)
 			running = false
@@ -115,3 +115,13 @@ func stand_up() -> void:
 		await t.finished
 	else:
 		t.kill()
+
+## Each block's tok is a little higher than the one before.
+static func _tok(i: int) -> void:
+	match mini(i, 5):
+		0: Audio.play("block_tok_0")
+		1: Audio.play("block_tok_1")
+		2: Audio.play("block_tok_2")
+		3: Audio.play("block_tok_3")
+		4: Audio.play("block_tok_4")
+		_: Audio.play("block_tok_5")
