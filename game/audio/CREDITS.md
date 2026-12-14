@@ -37,6 +37,13 @@ encode Ogg Vorbis.
 | `sfx/stop-tok.wav` | level 05: the ball bonks the stop post and turns round | `_tools/audio/fx.py` `stop_tok()` | original, synthesized | owned by the project |
 | `sfx/sling-stretch.wav` | level 06: the slingshot's band stretches back | `_tools/audio/fx.py` `sling_stretch()` | original, synthesized | owned by the project |
 | `sfx/sling-twang.wav` | level 06: the slingshot flings the ball | `_tools/audio/fx.py` `sling_twang()` | original, synthesized | owned by the project |
+| `sfx/block-tok-0.wav` | level 08: domino block 1 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
+| `sfx/block-tok-1.wav` | level 08: domino block 2 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
+| `sfx/block-tok-2.wav` | level 08: domino block 3 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
+| `sfx/block-tok-3.wav` | level 08: domino block 4 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
+| `sfx/block-tok-4.wav` | level 08: domino block 5 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
+| `sfx/block-tok-5.wav` | level 08: domino block 6 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |
+| `sfx/block-clonk.wav` | level 08: the last block falls on the honey pot | `_tools/audio/fx.py` `block_clonk()` | original, synthesized | owned by the project |
 | `sfx/fan-clack.wav` | level 07: the ball lands on the paddle wheel and spins it | `_tools/audio/fx.py` `fan_clack()` | original, synthesized | owned by the project |
 | `sfx/fan-whirr.wav` | level 07: the fan blows the leaf boat along | `_tools/audio/fx.py` `fan_whirr()` | original, synthesized | owned by the project |
 | `sfx/seesaw-thump.wav` | level 03: the ball slams the seesaw's end down | `_tools/audio/fx.py` `seesaw_thump()` | original, synthesized | owned by the project |

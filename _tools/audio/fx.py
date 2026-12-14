@@ -310,6 +310,19 @@ def fan_whirr():
     return (air * 0.7 + hum * 0.25 * flutter) * env
 
 
+def block_tok(step):
+    """Level 08: one domino block falls on the next - a dry wooden tok, a little higher each step."""
+    return woodblock(520 * 1.07 ** step, 0.16, 0.03, seed=210 + step, click=0.45)
+
+
+def block_clonk():
+    """Level 08: the last, biggest block falls on the pot - a deep hollow clonk."""
+    buf = np.zeros(n_of(0.5))
+    place(buf, woodblock(260, 0.45, 0.08, seed=220, click=0.6), 0.0, 1.0)
+    place(buf, woodblock(390, 0.3, 0.05, seed=221, click=0.2), 0.01, 0.5)
+    return buf
+
+
 def pot_launch():
     """Level 03: the pot is flung up - a rising slide-whistle 'fwoop' with air."""
     n = n_of(0.5)
@@ -541,6 +554,8 @@ FX = {
     "stop_tok": (stop_tok, "level 05: the ball bonks the stop post and turns round"),
     "sling_stretch": (sling_stretch, "level 06: the slingshot's band stretches back"),
     "sling_twang": (sling_twang, "level 06: the slingshot flings the ball"),
+    **{f"block_tok_{i}": ((lambda i=i: block_tok(i)), f"level 08: domino block {i + 1} of the row falls") for i in range(6)},
+    "block_clonk": (block_clonk, "level 08: the last block falls on the honey pot"),
     "fan_clack": (fan_clack, "level 07: the ball lands on the paddle wheel and spins it"),
     "fan_whirr": (fan_whirr, "level 07: the fan blows the leaf boat along"),
     "seesaw_thump": (seesaw_thump, "level 03: the ball slams the seesaw's end down"),

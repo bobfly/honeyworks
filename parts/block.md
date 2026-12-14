@@ -1,7 +1,7 @@
 ---
 title: Block
 description: a tall wooden block that stands on its end; tips over when bumped and knocks the next one
-status: idea
+status: built
 ---
 # Block
 

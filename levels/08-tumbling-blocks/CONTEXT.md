@@ -1,7 +1,7 @@
 ---
 title: 08 - Tumbling Blocks
 description: a row of tall wooden blocks; the child stands two missing ones in the gaps so the whole row topples domino-style into the pot
-status: idea
+status: built
 parts: [ball, block, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---
