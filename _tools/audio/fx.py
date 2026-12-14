@@ -258,6 +258,33 @@ def seesaw_thump():
     return buf
 
 
+def stop_tok():
+    """Level 05: the ball bonks the stop post - a bright, hollow wooden 'tok'."""
+    buf = np.zeros(n_of(0.35))
+    place(buf, woodblock(520, 0.22, 0.05, seed=94, click=0.6), 0, 1.0)
+    place(buf, thud(160, 70, 0.2, 0.05, seed=95, grit=0.3, grit_lp=1500), 0, 0.5)
+    return buf
+
+
+def sling_stretch():
+    """Level 06: the slingshot's band stretches back - a rubbery, rising creak."""
+    n = n_of(0.45)
+    t = secs(n, SR)
+    f = sweep(140, 260, n, SR, "ease") * (1 + 0.05 * np.sin(TAU * 31 * t))
+    x = additive(f, n, SR, [(1, 1.0, None), (2, 0.5, None), (3, 0.35, None), (5, 0.15, None)])
+    x = x * env_adsr(n, SR, 0.05, 0.1, 0.8, 0.1) * (0.6 + 0.4 * np.abs(np.sin(TAU * 13 * t)))
+    return x * 0.6
+
+
+def sling_twang():
+    """Level 06: the slingshot lets go - a twangy 'TWANG' then an airy 'fwip'."""
+    n = n_of(0.7)
+    t = secs(n, SR)
+    f = 180 * (1 + 0.25 * np.exp(-t * 18)) * (1 + 0.03 * np.sin(TAU * 9 * t))
+    tw = additive(f, n, SR, [(1, 1.0, None), (2, 0.6, None), (3, 0.4, None), (4, 0.25, None)]) * np.exp(-t * 5.5)
+    return mix((tw, 0.7), (whoosh(600, 2200, 0.45, seed=96, attack=0.03), 0.45))
+
+
 def pot_launch():
     """Level 03: the pot is flung up - a rising slide-whistle 'fwoop' with air."""
     n = n_of(0.5)
@@ -376,15 +403,18 @@ def moss_pat():
 
 
 def moss_burp():
-    """After the chug (one of three, picked at random): a big, round, friendly burp."""
-    d = 0.62
+    """After the chug (one of three, picked at random): a big, round, friendly burp.
+    Pitched up and brightened (2026-12-14): the first version sat near 90 Hz, which a
+    tablet's small speakers barely play, so on the iPad it was nearly silent."""
+    d = 0.66
     n = n_of(d)
     t = secs(n, SR)
-    f = np.interp(t, [0, 0.08, 0.45, 0.62], [88, 104, 92, 78])
-    f = f * (1 + 0.06 * np.sin(TAU * 31 * t))   # the rattly croak of a burp
-    x = voice(f, [(420, 180, 1.0), (1050, 260, 0.35)], d, attack=0.02, release=0.18, breath=0.06, seed=94, harmonics=14, tilt=1.1)
-    x *= 1 + 0.35 * np.sin(TAU * 17 * t)
-    return lowpass(x, 1800, SR)
+    f = np.interp(t, [0, 0.07, 0.42, 0.66], [150, 178, 158, 128])
+    f = f * (1 + 0.08 * np.sin(TAU * 27 * t))   # the rattly croak of a burp
+    x = voice(f, [(560, 200, 1.0), (1250, 300, 0.6), (2400, 420, 0.18)], d, attack=0.015, release=0.16, breath=0.08,
+              seed=94, harmonics=18, tilt=0.9)
+    x *= 1 + 0.5 * np.sin(TAU * 23 * t)
+    return lowpass(x, 3600, SR)
 
 
 def moss_nom():
@@ -393,10 +423,10 @@ def moss_nom():
     for i, (at, pitch) in enumerate([(0.0, 150), (0.28, 142), (0.56, 156)]):
         d = 0.24
         t = secs(n_of(d), SR)
-        f = np.interp(t, [0, 0.06, 0.24], [pitch * 0.9, pitch * 1.08, pitch])
-        hum = voice(f, [(270, 150, 1.0), (850, 260, 0.25)], d, attack=0.015, release=0.08, breath=0.03, seed=95 + i,
-                    harmonics=10, tilt=1.5)
-        place(buf, lowpass(hum, 1600, SR), at, 0.9)
+        f = np.interp(t, [0, 0.06, 0.24], [pitch * 1.25, pitch * 1.45, pitch * 1.35])
+        hum = voice(f, [(480, 180, 1.0), (1150, 280, 0.5), (2300, 400, 0.12)], d, attack=0.015, release=0.08, breath=0.04,
+                    seed=95 + i, harmonics=14, tilt=1.0)
+        place(buf, lowpass(hum, 3200, SR), at, 0.9)
         place(buf, thud(170, 110, 0.06, 0.015, seed=98 + i, grit=0.2), at + 0.02, 0.35)   # the chomp
     return buf
 
@@ -471,6 +501,9 @@ FX = {
     "glove_boing": (glove_boing, "spring glove punches out: boing"),
     "tail_boing": (tail_boing, "ball lands on Pip's tail springboard: big BOING"),
     "bumper_ding": (bumper_ding, "level 04: the ball hits the honey bumper: DING-boing"),
+    "stop_tok": (stop_tok, "level 05: the ball bonks the stop post and turns round"),
+    "sling_stretch": (sling_stretch, "level 06: the slingshot's band stretches back"),
+    "sling_twang": (sling_twang, "level 06: the slingshot flings the ball"),
     "seesaw_thump": (seesaw_thump, "level 03: the ball slams the seesaw's end down"),
     "pot_launch": (pot_launch, "level 03: the seesaw flings the honey pot up"),
     "pip_eep": (pip_eep, "Pip's surprised 'eep' (synth squeak)"),

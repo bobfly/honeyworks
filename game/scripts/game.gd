@@ -7,6 +7,8 @@ const LEVELS := [
 	"res://levels/02-pips-bouncy-tail.tscn",
 	"res://levels/03-honey-seesaw.tscn",
 	"res://levels/04-bumper-bounce.tscn",
+	"res://levels/05-zigzag-honey.tscn",
+	"res://levels/06-slingshot-fling.tscn",
 ]
 const TITLE := "res://scenes/title.tscn"
 const SAVE_PATH := "user://progress.cfg"
@@ -90,6 +92,10 @@ func start_level() -> int:
 			return 3
 		"solve4", "fail4a", "fail4b", "dump4":
 			return 4
+		"solve5", "fail5", "dump5":
+			return 5
+		"solve6", "fail6a", "fail6b", "dump6":
+			return 6
 	return 0
 
 ## The level Continue opens: the highest one reached.

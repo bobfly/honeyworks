@@ -63,6 +63,9 @@ Today every sound is rule 1: synthesized by our own code. No samples, recordings
 | `box_whack`, `glove_boing` | level 02: the stick whacks the spring box; the glove punches out |
 | `tail_boing` | level 02: the ball lands on Pip's tail springboard |
 | `bumper_ding` | level 04: the ball hits the honey bumper (bright two-note bell over a short rubbery boing) |
+| `stop_tok` | level 05: the ball bonks the stop post and turns round |
+| `sling_stretch` | level 06: the slingshot's band stretches back (rubbery creak) |
+| `sling_twang` | level 06: the slingshot lets go (TWANG, then an airy fwip) |
 | `seesaw_thump` | level 03: the ball slams the seesaw's raised end down (big hollow wooden thump) |
 | `pot_launch` | level 03: the seesaw flings the honey pot up (rising slide-whistle "fwoop") |
 | `pip_eep`, `hat_pop` | Pip's boing reaction (synth squeak, hat pops up); `hat_pop` also when he pushes his hat back up (idle) |

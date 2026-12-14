@@ -34,6 +34,9 @@ encode Ogg Vorbis.
 | `sfx/glove-boing.wav` | spring glove punches out: boing | `_tools/audio/fx.py` `glove_boing()` | original, synthesized | owned by the project |
 | `sfx/tail-boing.wav` | ball lands on Pip's tail springboard: big BOING | `_tools/audio/fx.py` `tail_boing()` | original, synthesized | owned by the project |
 | `sfx/bumper-ding.wav` | level 04: the ball hits the honey bumper: DING-boing | `_tools/audio/fx.py` `bumper_ding()` | original, synthesized | owned by the project |
+| `sfx/stop-tok.wav` | level 05: the ball bonks the stop post and turns round | `_tools/audio/fx.py` `stop_tok()` | original, synthesized | owned by the project |
+| `sfx/sling-stretch.wav` | level 06: the slingshot's band stretches back | `_tools/audio/fx.py` `sling_stretch()` | original, synthesized | owned by the project |
+| `sfx/sling-twang.wav` | level 06: the slingshot flings the ball | `_tools/audio/fx.py` `sling_twang()` | original, synthesized | owned by the project |
 | `sfx/seesaw-thump.wav` | level 03: the ball slams the seesaw's end down | `_tools/audio/fx.py` `seesaw_thump()` | original, synthesized | owned by the project |
 | `sfx/pot-launch.wav` | level 03: the seesaw flings the honey pot up | `_tools/audio/fx.py` `pot_launch()` | original, synthesized | owned by the project |
 | `sfx/pip-eep.wav` | Pip's surprised 'eep' (synth squeak) | `_tools/audio/fx.py` `pip_eep()` | original, synthesized | owned by the project |

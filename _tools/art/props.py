@@ -253,6 +253,39 @@ def bumper_bee():
     return svg("\n".join(out), (0, 0, 48, 40))
 
 
+def slingshot():
+    """Level 06's slingshot (parts/slingshot.md): a chunky Y-shaped branch with a leaf on
+    one prong and a red grip wrap. The band and pouch are separate (they stretch).
+    200 x 260, centre (100, 130); the band ties on at (47, 42) and (153, 42)."""
+    branch = [(84, 256, "c"), (86, 178), (62, 124), (32, 58, "c"), (34, 36, "c"), (58, 36, "c"), (66, 58), (88, 112),
+              (100, 128), (112, 112), (134, 58), (142, 36, "c"), (166, 36, "c"), (168, 58, "c"), (138, 124), (114, 178),
+              (116, 256, "c")]
+    inner = [brush([(96, 240), (94, 200)], 3, BARK[1], (0.2, 0.2), opacity=0.8),
+             brush([(52, 70), (68, 104)], 3, BARK[1], (0.2, 0.2), opacity=0.8),
+             brush([(150, 64), (140, 92)], 3, BARK[1], (0.2, 0.2), opacity=0.7),
+             outline(ellipse_pts(104, 224, 5, 3.5), 2.5, 0.2, BARK[1])]
+    # grip wrap
+    for y in (188, 198, 208):
+        inner.append(brush([(87, y), (100, y + 3), (114, y)], 6, STRING, (0.05, 0.05)))
+    out = [contact_shadow(96, 256, 40, 6, 0.3),
+           shaded(branch, BARK, 7, inner="\n".join(inner), shadow=0.18, light=0.14, var=0.4),
+           # band ties at the prong tips
+           shaded(ellipse_pts(47, 42, 9, 7), BALL, 3.5, shadow=0.15, light=0, rim=False),
+           shaded(ellipse_pts(153, 42, 9, 7), BALL, 3.5, shadow=0.15, light=0, rim=False),
+           # a leaf sprouting from the right prong
+           brush([(164, 66), (176, 62)], 3, BARK[1], (0, 0.3)),
+           shaded(ellipse_pts(188, 58, 14, 7, rot=-0.4), LEAF, 3.5, shadow=0.15, light=0.15, rim=False,
+                  inner=brush([(176, 62), (198, 53)], 2, LEAF[1], (0.1, 0.3)))]
+    return svg("\n".join(out), (0, 0, 210, 262))
+
+
+def sling_pouch():
+    """The slingshot's leather pouch: holds the ball while the band stretches. 80 x 44, centre (40, 22)."""
+    pouch = [(4, 14, "c"), (40, 6), (76, 14, "c"), (70, 34, "c"), (40, 40), (10, 34, "c")]
+    stitches = "".join(brush([(x, 12 + abs(x - 40) * 0.1), (x + 5, 12 + abs(x - 40) * 0.1)], 2, CLOTH[0], (0, 0)) for x in range(14, 66, 10))
+    return svg(shaded(pouch, ("#8a5a34", "#68401f", "#b27b4a"), 5, inner=stitches, shadow=0.2, light=0.15, rim=False), (0, 0, 80, 44))
+
+
 def files():
     reset_ids()
     return {
@@ -260,4 +293,5 @@ def files():
         "tail-spring/base.svg": spring_base(), "tail-spring/coil.svg": spring_coil(), "tail-spring/tail.svg": spring_tail(),
         "sparkle.svg": sparkle(), "hand.svg": hint_glove(), "crate.svg": crate(), "glove-pad.svg": glove_pad(),
         "bumper/bumper.svg": bumper(), "bumper/flash.svg": bumper_flash(), "bumper/bee.svg": bumper_bee(),
+        "slingshot/branch.svg": slingshot(), "slingshot/pouch.svg": sling_pouch(),
     }

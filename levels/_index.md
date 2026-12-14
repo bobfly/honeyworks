@@ -5,3 +5,5 @@
 - [02 - Pip's Bouncy Tail](02-pips-bouncy-tail/CONTEXT.md) - bridge a gap, then bounce the ball off Pip's tail up to the honey shelf (built)
 - [03 - Honey Seesaw](03-honey-seesaw/CONTEXT.md) - a plank laid over a rock is a seesaw; the ball thumps one end and the pot flies off the other to Moss (built)
 - [04 - Bumper Bounce](04-bumper-bounce/CONTEXT.md) - bounce the ball straight up off Pip's tail, then a bumper pings it sideways onto the high honey shelf (built)
+- [05 - Zigzag Honey](05-zigzag-honey/CONTEXT.md) - the ball rolls away from Moss first, bonks a stop, and rolls back toward him; one plank bridges the way back (built)
+- [06 - Slingshot Fling](06-slingshot-fling/CONTEXT.md) - send the ball the wrong way into a slingshot, which flings it back high over everything to the honey shelf (built)

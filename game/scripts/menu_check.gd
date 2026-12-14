@@ -2,7 +2,7 @@ extends Node
 ## The title screen check:
 ##   godot --headless --path game -- --autotest=menu
 ## Fresh data: no Continue; New game goes straight to level 01. After a level-01 win the
-## house button leads to the title, where Continue shows 2 of 4 dots and opens level 02.
+## house button leads to the title, where Continue shows 2 of 6 dots and opens level 02.
 ## New game with progress asks first: the cross keeps the progress, the check resets it
 ## and opens level 01. Back goes level -> title, closes Settings, asks to exit. The
 ## sliders change the bus volumes live and are still there after a reload; the speaker
@@ -36,8 +36,8 @@ func _run() -> void:
 	_check("level 01 won", l1.state == LevelBase.State.WON)
 	l1.press_title(l1.corner_home)
 	t = await _title()
-	_check("after a level-01 win: Continue shows, with 2 of 4 dots filled", t.continue_button != null
-		and t.continue_button.dots == 4 and t.continue_button.dots_filled == 2)
+	_check("after a level-01 win: Continue shows, with 2 of 6 dots filled", t.continue_button != null
+		and t.continue_button.dots == 6 and t.continue_button.dots_filled == 2)
 	_check("after a win: New game is the second (orange) button", t.new_button.tone == "orange")
 	t.press_continue()
 	var l2 := await _level(2)

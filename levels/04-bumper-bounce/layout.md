@@ -18,6 +18,6 @@ As built (2026-12-14). Stage 1920x1200, ground top at y=1040. Godot: `game/level
 - Fails (reset by themselves 2 s after Moss shrugs; placed pieces stay):
   - Springboard only: boing up high, back down onto the tail, boing lower (top at y 420), boing lower again (y 640), then the ball settles on the tail.
   - Bumper only: the ball drops onto the grass and rolls away.
-- After the win: the big green button replays level 04 (the last level for now); the small house goes to the title.
+- After the win: the green arrow goes on to level 05; the small house goes to the title.
 - Sound cues: the same piece, button, roll, pot and chug sounds as before, plus `tail_boing` with Pip's "eep" and hat pop, and the new `bumper_ding` (a bright two-note bell over a short rubbery boing).
 - Checks: `godot --headless --path game -- --autotest=solve4` (sloppy drops, wrong spot refused, Go waits, one boing then a ping, Pip stays on his shelf, win, sounds), `--autotest=fail4a` (springboard only: exactly three boings, no win, reset), `--autotest=fail4b` (bumper only); both fails then add the missing piece and must win. The memory soak plays level 04 too.

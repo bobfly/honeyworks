@@ -5,8 +5,9 @@ extends Node
 ## One cycle: level 01 miss, retry with the plank, win, next button ->
 ## level 02 miss with one piece, add the other, win, next button ->
 ## level 03 miss with one plank, add the other, win, next button ->
-## level 04 miss with one piece, add the other, win, play-again button ->
-## level 04 again, quick win, house button -> title screen: Settings, move both
+## level 04 miss with one piece, add the other, win, next button ->
+## levels 05 and 06 the same way (06 ends with play again) ->
+## level 06 again, quick win, house button -> title screen: Settings, move both
 ## sliders, back, New game, yes -> level 01.
 ## Every time a level opens it logs the object counts; it passes only if the counts
 ## settle (no upward trend from the early cycles to the last) and orphans stay at 0.
@@ -25,7 +26,7 @@ const OBJECT_SLACK := 10
 const MEM_SLACK_MB := 0.08
 
 var cycles := 50
-## "L1"/"L2"/"L3"/"L4"/"L4b"/"T" -> {early, last, peak}: the floors (lowest counts) of the two
+## "L1".."L6"/"L6b"/"T" -> {early, last, peak}: the floors (lowest counts) of the two
 ## windows. Only these few are kept: storing every sample would itself grow memory
 ## and hide (or fake) a leak.
 var _samples := {}
@@ -57,18 +58,26 @@ func _run() -> void:
 		var l3 := await _level_opened("L3", c)
 		await _miss_then_win(l3, c)
 		l3.press_again()
-		# level 04: miss with one piece, add the other, win, play again
+		# level 04: miss with one piece, add the other, win, next
 		var l4 := await _level_opened("L4", c)
 		await _miss_then_win(l4, c)
 		l4.press_again()
-		# level 04 replayed: straight win, then the house button
-		var l4b := await _level_opened("L4b", c)
-		await _place(l4b, l4b.soak_pieces())
-		l4b.press_go()
-		await _run_over(l4b)
-		_expect(l4b.state == LevelBase.State.WON, "cycle %d L4 replay won" % c)
-		await _until(func(): return l4b.home_button.visible, 10.0)
-		l4b.press_home()
+		# level 05: miss without the plank, add it, win, next
+		var l5 := await _level_opened("L5", c)
+		await _miss_then_win(l5, c)
+		l5.press_again()
+		# level 06: miss with one piece, add the other, win, play again
+		var l6 := await _level_opened("L6", c)
+		await _miss_then_win(l6, c)
+		l6.press_again()
+		# level 06 replayed: straight win, then the house button
+		var l6b := await _level_opened("L6b", c)
+		await _place(l6b, l6b.soak_pieces())
+		l6b.press_go()
+		await _run_over(l6b)
+		_expect(l6b.state == LevelBase.State.WON, "cycle %d L6 replay won" % c)
+		await _until(func(): return l6b.home_button.visible, 10.0)
+		l6b.press_home()
 		# title screen: open Settings, move both sliders, back; New game, yes -> level 01
 		var t := await _title_opened(c)
 		t.open_settings()
