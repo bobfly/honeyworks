@@ -159,18 +159,76 @@ def glove_pad():
 
 
 def bumper():
-    """Level 04's honey bumper (parts/honey-bumper.md): a honey drum in a fat red rubber
-    ring, honeycomb on its face. 160 x 160, centre (80, 80); about 140 px across in the game."""
-    ring = ellipse_pts(80, 80, 70, 70, 20)
-    drum = ellipse_pts(80, 80, 50, 50, 18)
+    """Level 04's honey bumper (parts/honey-bumper.md), drawn to look solid: a fat red rubber
+    ring shaded like a doughnut (dark rim, light band toward the sun, a glossy streak), a
+    recessed honey dome in its middle with a cast shadow from the ring's lip, a honeycomb
+    on the dome, a little brass cap, and a soft drop shadow to the lower left (the sun is
+    upper right). 160 x 160, centre (80, 80); about 140 px across in the game."""
+    c = 80
+    g_ring, g_dome, g_cap, g_shadow, g_lip, clip = uid("g"), uid("g"), uid("g"), uid("g"), uid("g"), uid("c")
+    ring = ellipse_pts(c, c, 70, 70, 20)
+    hole = ellipse_pts(c, c, 46, 46, 18)
+    # honeycomb on the dome: flat-top hexagon cells, a little smaller toward the edge
     hexes = []
-    for cx, cy in [(80, 80), (62, 70), (98, 70), (62, 90), (98, 90), (80, 60), (80, 100)]:
-        hx = [(cx + 10 * math.cos(math.pi / 3 * i), cy + 10 * math.sin(math.pi / 3 * i) * 0.9) for i in range(6)]
-        hexes.append(outline(hx, 2.4, 0.2, HONEY[1]))
-    out = [contact_shadow(84, 150, 54, 7, 0.18),
-           shaded(ring, BALL, 9, shadow=0.16, light=0.14, hi_size=0.55),
-           brush([(104, 24), (132, 48)], 7, "#ffffff", (0.3, 0.3), opacity=0.55),
-           shaded(drum, HONEY, 7, shadow=0.18, light=0.16, hi_size=0.5, inner="".join(hexes))]
+    r = 8.5
+    for col in range(-4, 5):
+        for row in range(-4, 5):
+            hx = c + col * 1.5 * r
+            hy = c + row * math.sqrt(3) * r + (math.sqrt(3) * r / 2 if col % 2 else 0)
+            d = math.hypot(hx - c, hy - c)
+            if d > 50:
+                continue
+            k = 1.0 - 0.25 * (d / 50) ** 2
+            pts = [(c + (hx - c) * 0.97 + r * k * math.cos(math.pi / 3 * i), c + (hy - c) * 0.97 + r * k * math.sin(math.pi / 3 * i))
+                   for i in range(6)]
+            hexes.append(outline(pts, 1.8, 0.15, HONEY[1]))
+    out = [
+        # gradients: the torus (dark inner edge, base, light band, dark outer edge), lit from upper right
+        f'<radialGradient id="{g_ring}" cx="0.5" cy="0.5" r="0.5" fx="0.62" fy="0.38">'
+        f'<stop offset="0.62" stop-color="{BALL[1]}"/><stop offset="0.72" stop-color="{BALL[0]}"/>'
+        f'<stop offset="0.82" stop-color="{BALL[2]}"/><stop offset="0.9" stop-color="{BALL[0]}"/>'
+        f'<stop offset="1" stop-color="#8f1a24"/></radialGradient>',
+        # the dome: bright toward the sun, deep honey on the far side
+        f'<radialGradient id="{g_dome}" cx="0.5" cy="0.5" r="0.55" fx="0.66" fy="0.32">'
+        f'<stop offset="0" stop-color="#fff1b0"/><stop offset="0.35" stop-color="{HONEY[2]}"/>'
+        f'<stop offset="0.7" stop-color="{HONEY[0]}"/><stop offset="1" stop-color="{HONEY[1]}"/></radialGradient>',
+        f'<radialGradient id="{g_cap}" cx="0.5" cy="0.5" r="0.5" fx="0.65" fy="0.35">'
+        f'<stop offset="0" stop-color="#fffbe0"/><stop offset="0.45" stop-color="{STAR[0]}"/>'
+        f'<stop offset="1" stop-color="{STAR[1]}"/></radialGradient>',
+        f'<radialGradient id="{g_shadow}"><stop offset="0" stop-color="{INK}" stop-opacity="0.32"/>'
+        f'<stop offset="0.7" stop-color="{INK}" stop-opacity="0.12"/><stop offset="1" stop-color="{INK}" stop-opacity="0"/></radialGradient>',
+        # the ring's lip shades the dome on the sun's side (it sits lower than the ring)
+        f'<radialGradient id="{g_lip}" cx="0.5" cy="0.5" r="0.5" fx="0.5" fy="0.5">'
+        f'<stop offset="0.72" stop-color="{INK}" stop-opacity="0"/><stop offset="1" stop-color="{INK}" stop-opacity="0.45"/></radialGradient>',
+        f'<clipPath id="{clip}"><path d="{path_d(hole)}"/></clipPath>',
+        # drop shadow, down and to the left, away from the sun
+        f'<ellipse cx="{c - 12}" cy="{c + 14}" rx="76" ry="74" fill="url(#{g_shadow})"/>',
+        # the rubber ring
+        f'<path d="{path_d(ring)}" fill="url(#{g_ring})"/>',
+        # the recessed honey dome
+        f'<g clip-path="url(#{clip})">',
+        f'<rect x="0" y="0" width="160" height="160" fill="url(#{g_dome})"/>',
+        "".join(hexes),
+        # lip shadow: a crescent on the upper right, inside the hole
+        f'<ellipse cx="{c - 7}" cy="{c + 7}" rx="52" ry="52" fill="none" stroke="{INK}" stroke-opacity="0.28" stroke-width="16"/>',
+        f'<circle cx="{c}" cy="{c}" r="46" fill="url(#{g_lip})"/>',
+        "</g>",
+        # the dark inner edge where the dome meets the ring
+        outline(hole, 4.5, 0.3, INK_SOFT),
+        # brass cap in the middle, with its own little shadow
+        f'<ellipse cx="{c - 3}" cy="{c + 4}" rx="13" ry="12" fill="{INK}" opacity="0.25"/>',
+        f'<circle cx="{c}" cy="{c}" r="12" fill="url(#{g_cap})"/>',
+        outline(ellipse_pts(c, c, 12, 12, 12), 3.2, 0.25, INK),
+        f'<ellipse cx="{c + 4}" cy="{c - 4}" rx="4" ry="3" fill="#ffffff" opacity="0.85"/>',
+        # glossy streak on the rubber, upper right, and a softer one on the dome
+        brush([(104, 22), (124, 34), (136, 52)], 8, "#ffffff", (0.35, 0.35), opacity=0.7),
+        brush([(112, 28), (122, 35)], 3.5, "#ffffff", (0.2, 0.2), opacity=0.95),
+        brush([(88, 48), (102, 54), (110, 66)], 6, "#ffffff", (0.4, 0.4), opacity=0.45),
+        # a darker rim on the lower left of the rubber (the side away from the sun)
+        brush([(24, 104), (40, 128), (66, 144)], 7, "#7a1520", (0.3, 0.3), opacity=0.35),
+        # ink outline on top
+        outline(ring, 8.5, 0.45, INK),
+    ]
     return svg("\n".join(out), (0, 0, 160, 160))
 
 
@@ -187,7 +245,8 @@ def bumper_bee():
     wing_l = ellipse_pts(16, 10, 7, 9, 10, rot=-0.5)
     wing_r = ellipse_pts(31, 10, 7, 9, 10, rot=0.5)
     stripes = brush([(20, 13), (19, 35)], 4.5, INK, (0, 0)) + brush([(29, 13), (30, 35)], 4.5, INK, (0, 0))
-    out = [shaded(wing_l, ("#ffffff", "#d9e9ef", "#ffffff"), 3, shadow=0.1, light=0, rim=False),
+    out = [contact_shadow(20, 37, 14, 3.5, 0.3),
+           shaded(wing_l, ("#ffffff", "#d9e9ef", "#ffffff"), 3, shadow=0.1, light=0, rim=False),
            shaded(wing_r, ("#ffffff", "#d9e9ef", "#ffffff"), 3, shadow=0.1, light=0, rim=False),
            shaded(body, STAR, 4, shadow=0.15, light=0.18, inner=stripes, hi_size=0.45),
            fill(ellipse_pts(35, 21, 2.2, 2.6), INK)]
