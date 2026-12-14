@@ -32,7 +32,18 @@ Setup details (SDK, JDK, debug keystore, emulator): [setup/dev-environment.md](s
 ## iPad / iOS
 
 Exporting for iPad needs a Mac with Xcode and Godot 4.8 (with its iOS export templates),
-plus an Apple developer account to sign and install on a device. Not set up yet.
+plus an Apple developer account to sign and install on a device. Set up on Bob's Mac
+(Xcode 27.2, Godot 4.8 from Homebrew, team QY76X6Z282). The "iOS" export preset writes an
+Xcode project to `build/ios/`. With the iPad plugged in and unlocked:
+
+```bash
+setup/run-on-ipad.sh
+```
+
+The game is laid out on a 1920x1200 stage. On the iPad's 4:3 screen the stage sits in
+the middle and sky and grass fill the extra space (`Game.margin`); the top corner buttons
+move to the real screen corners. The official templates have no arm64 simulator build,
+so test on the real iPad rather than the iOS Simulator.
 
 ## Tools
 
