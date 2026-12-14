@@ -344,7 +344,7 @@ func _autotest(mode: String, checks: Array) -> void:
 		checks.append(["the seesaw flung the pot while Pip stayed on his shelf", launched and pip_at_thump.distance_to(PIP_AT) < 1.0])
 		checks.append(["level won (%.1f s)" % waited, won])
 		await wait(4.0)
-		checks.append(["play-again button shows (last level)", again_button.visible and again_button.icon == "retry"])
+		checks.append(["next-level button shows, with the arrow", again_button.visible and again_button.icon == "next"])
 		checks.append(["small home button shows", home_button.visible])
 		check_sounds(checks, ["ui_denied", "hint_twinkle", "piece_pick", "piece_wrong", "piece_back", "piece_snap", "pot_clink",
 			"ui_go", "pip_aim", "pip_strike", "ball_roll", "seesaw_thump", "pot_launch", "pip_eep", "hat_pop", "pot_fall",

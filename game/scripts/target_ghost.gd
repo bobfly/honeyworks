@@ -6,6 +6,8 @@ extends Node2D
 
 var size := Vector2(392, 42)
 var always_shown := true
+## A round outline (for round pieces like the bumper) instead of a box.
+var round := false
 var glow := 0.0:
 	set(v):
 		if is_equal_approx(v, glow):
@@ -37,6 +39,9 @@ func _draw() -> void:
 	var fade := 1.0 if always_shown else smoothstep(0.0, 0.45, g)
 	if fade <= 0.0:
 		return
+	if round:
+		_draw_round(g, breathe, fade)
+		return
 	var r := Rect2(-size / 2, size)
 	# outer glow
 	for i in 3:
@@ -49,3 +54,17 @@ func _draw() -> void:
 	var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
 	for i in 4:
 		draw_dashed_line(pts[i], pts[(i + 1) % 4], c, w, 18.0, true, true)
+
+func _draw_round(g: float, breathe: float, fade: float) -> void:
+	var rad := size.x / 2.0
+	for i in 3:
+		var grow := 8.0 + i * 9.0 + 6.0 * g
+		draw_arc(Vector2.ZERO, rad + grow, 0.0, TAU, 48, Color(1, 0.95, 0.5, (0.08 + 0.12 * g) * (1.0 - i * 0.3) * fade), 9.0, true)
+	draw_circle(Vector2.ZERO, rad, Color(1, 1, 1, (0.18 + 0.12 * breathe + 0.3 * g) * fade))
+	var c := Color(1, 1, 1, 0.75 + 0.25 * g).lerp(Color("ffd23f"), g)
+	c.a *= fade
+	var w := 6.0 + 3.0 * g
+	var dashes := 16
+	for i in dashes:
+		var a0 := TAU * i / dashes
+		draw_arc(Vector2.ZERO, rad, a0, a0 + TAU / dashes * 0.55, 6, c, w, true)

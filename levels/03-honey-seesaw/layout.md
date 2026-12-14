@@ -20,6 +20,6 @@ As built (2026-12-14). Stage 1920x1200, ground top at y=1040. Godot: `game/level
 - Fails (reset by themselves 2 s after Moss shrugs; placed planks stay, the seesaw tips back under the pot):
   - Only the bridge: the ball drops off the middle shelf beside the bare rock and rolls away.
   - Only the seesaw: the ball drops into the gap.
-- After the win: the big green button replays level 03 (the last level for now); the small orange house goes to the title. The house in the top-right corner works any time.
+- After the win: the big green arrow goes on to [level 04](../04-bumper-bounce/CONTEXT.md); the small orange house goes to the title. The house in the top-right corner works any time.
 - Sound cues: the same piece, button, roll and chug sounds as levels 01 and 02, plus a pot clink when it hops on or off the seesaw, a big wooden `seesaw_thump`, Pip's "eep" and hat pop, a rising `pot_launch` "fwoop", and the falling `pot_fall` whistle into Moss's paws.
 - Checks: `godot --headless --path game -- --autotest=solve3` (planks swapped: the second plank on the rock, the first on the bridge, sloppy drops, taken spot refused, Go waits, Pip stays on his shelf, win, sounds), `--autotest=fail3a` (bridge only), `--autotest=fail3b` (seesaw only); both fails then add the missing plank and must win. The memory soak plays level 03 too.

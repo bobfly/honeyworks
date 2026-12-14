@@ -241,6 +241,15 @@ def tail_boing():
     return buf
 
 
+def bumper_ding():
+    """Level 04: the ball hits the honey bumper - a bright 'DING' with a short rubbery boing under it."""
+    buf = np.zeros(n_of(0.8))
+    place(buf, twinkle([84, 91], gap=0.035, dur=0.8, vel=0.8), 0, 0.8)
+    place(buf, boing(260, 0.35, depth=0.18, rate=20, rise=1.3, seed=103, metal=0.05), 0, 0.6)
+    place(buf, thud(200, 120, 0.06, 0.015, seed=104, grit=0.2), 0, 0.4)
+    return buf
+
+
 def seesaw_thump():
     """Level 03: the ball slams the seesaw's end down - a big hollow wooden THUMP."""
     buf = np.zeros(n_of(0.5))
@@ -461,6 +470,7 @@ FX = {
     "box_whack": (box_whack, "stick whacks the spring box"),
     "glove_boing": (glove_boing, "spring glove punches out: boing"),
     "tail_boing": (tail_boing, "ball lands on Pip's tail springboard: big BOING"),
+    "bumper_ding": (bumper_ding, "level 04: the ball hits the honey bumper: DING-boing"),
     "seesaw_thump": (seesaw_thump, "level 03: the ball slams the seesaw's end down"),
     "pot_launch": (pot_launch, "level 03: the seesaw flings the honey pot up"),
     "pip_eep": (pip_eep, "Pip's surprised 'eep' (synth squeak)"),

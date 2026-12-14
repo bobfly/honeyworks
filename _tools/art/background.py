@@ -16,6 +16,8 @@ SCENERY = {
         "hills": [((420, 1200), 380), ((1500, 1260), 440)], "far": [((150, 1130), 430), ((1050, 1110), 500)]},
     3: {"clouds": [(300, 130, 0.85), (880, 220, 1.0), (1380, 140, 0.7)],
         "hills": [((200, 1240), 420), ((1250, 1220), 380)], "far": [((700, 1120), 480), ((1600, 1140), 460)]},
+    4: {"clouds": [(330, 120, 0.8), (1050, 250, 0.9), (1500, 110, 0.75)],
+        "hills": [((600, 1230), 400), ((1700, 1250), 420)], "far": [((250, 1130), 450), ((1250, 1120), 500)]},
 }
 
 
@@ -202,6 +204,17 @@ def rock(cx, hw, h, ground):
             + shaded(pts, STONE, 8, shadow=0.24, light=0.14, inner="".join(inner), var=0.35))
 
 
+def peg(post_x, y, tip_x):
+    """A round wooden arm sticking out of a post, with a knob at its tip (a bumper hangs there)."""
+    x0, x1 = (post_x, tip_x) if tip_x > post_x else (tip_x, post_x)
+    arm = [(x0, y - 9, "c"), (x1, y - 9, "c"), (x1, y + 9, "c"), (x0, y + 9, "c")]
+    out = [shaded(arm, WOOD, 6, shadow=0.2, light=0, var=0.3,
+                  inner=brush([(x0 + 10, y - 2), (x1 - 10, y - 3)], 2.4, GRAIN, (0.2, 0.2), opacity=0.7))]
+    out.append(shaded(ellipse_pts(tip_x, y, 16, 16, 12), WOOD, 6, shadow=0.2, light=0.15, var=0.3))
+    out.append(nail(post_x + (13 if tip_x > post_x else -13), y))
+    return "".join(out)
+
+
 def tray(x, y, w, h):
     """An open wooden toolbox: back wall inside, a lower front board with nails."""
     back = [(x, y, "c"), (x + w, y, "c"), (x + w, y + h, "c"), (x, y + h, "c")]
@@ -242,6 +255,8 @@ def level_svg(level):
         out.append(post(px, py, pw, ph, ground))
     for s in g["shelves"]:
         out.append(shelf(*s, g["posts"]))
+    for peg_x, peg_y, tip_x in g.get("pegs", []):
+        out.append(peg(peg_x, peg_y, tip_x))
     for cx, hw, h in g.get("rocks", []):
         out.append(rock(cx, hw, h, ground))
     for px, py, pw, ph in g["posts"]:

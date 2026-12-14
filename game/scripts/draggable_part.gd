@@ -14,6 +14,8 @@ extends StaticBody2D
 @export var grab_extents := Vector2(230, 80)
 ## Size of the dashed outline that shows where it goes.
 @export var ghost_size := Vector2(392, 42)
+## Round outline instead of a box (round pieces).
+@export var ghost_round := false
 @export var sparkle_extents := Vector2(190, 18)
 ## Drawn this much smaller while it waits in the tray.
 @export var tray_scale := 1.0
@@ -74,6 +76,7 @@ func attach_helpers(level: Node2D, ghost_always_shown: bool) -> void:
 	target = Node2D.new()
 	target.set_script(preload("res://scripts/target_ghost.gd"))
 	target.size = ghost_size
+	target.round = ghost_round
 	target.always_shown = ghost_always_shown
 	target.position = goal_pos
 	target.rotation = goal_rot

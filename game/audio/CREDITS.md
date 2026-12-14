@@ -33,6 +33,7 @@ encode Ogg Vorbis.
 | `sfx/box-whack.wav` | stick whacks the spring box | `_tools/audio/fx.py` `box_whack()` | original, synthesized | owned by the project |
 | `sfx/glove-boing.wav` | spring glove punches out: boing | `_tools/audio/fx.py` `glove_boing()` | original, synthesized | owned by the project |
 | `sfx/tail-boing.wav` | ball lands on Pip's tail springboard: big BOING | `_tools/audio/fx.py` `tail_boing()` | original, synthesized | owned by the project |
+| `sfx/bumper-ding.wav` | level 04: the ball hits the honey bumper: DING-boing | `_tools/audio/fx.py` `bumper_ding()` | original, synthesized | owned by the project |
 | `sfx/seesaw-thump.wav` | level 03: the ball slams the seesaw's end down | `_tools/audio/fx.py` `seesaw_thump()` | original, synthesized | owned by the project |
 | `sfx/pot-launch.wav` | level 03: the seesaw flings the honey pot up | `_tools/audio/fx.py` `pot_launch()` | original, synthesized | owned by the project |
 | `sfx/pip-eep.wav` | Pip's surprised 'eep' (synth squeak) | `_tools/audio/fx.py` `pip_eep()` | original, synthesized | owned by the project |

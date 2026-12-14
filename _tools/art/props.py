@@ -158,10 +158,47 @@ def glove_pad():
     return svg("\n".join(out), (0, 0, 186, 186))
 
 
+def bumper():
+    """Level 04's honey bumper (parts/honey-bumper.md): a honey drum in a fat red rubber
+    ring, honeycomb on its face. 160 x 160, centre (80, 80); about 140 px across in the game."""
+    ring = ellipse_pts(80, 80, 70, 70, 20)
+    drum = ellipse_pts(80, 80, 50, 50, 18)
+    hexes = []
+    for cx, cy in [(80, 80), (62, 70), (98, 70), (62, 90), (98, 90), (80, 60), (80, 100)]:
+        hx = [(cx + 10 * math.cos(math.pi / 3 * i), cy + 10 * math.sin(math.pi / 3 * i) * 0.9) for i in range(6)]
+        hexes.append(outline(hx, 2.4, 0.2, HONEY[1]))
+    out = [contact_shadow(84, 150, 54, 7, 0.18),
+           shaded(ring, BALL, 9, shadow=0.16, light=0.14, hi_size=0.55),
+           brush([(104, 24), (132, 48)], 7, "#ffffff", (0.3, 0.3), opacity=0.55),
+           shaded(drum, HONEY, 7, shadow=0.18, light=0.16, hi_size=0.5, inner="".join(hexes))]
+    return svg("\n".join(out), (0, 0, 160, 160))
+
+
+def bumper_flash():
+    """The ring lighting up on a hit: a bright soft ring laid over the bumper."""
+    return svg(f'<circle cx="80" cy="80" r="66" fill="none" stroke="{STAR[2]}" stroke-width="16" opacity="0.95"/>'
+               f'<circle cx="80" cy="80" r="66" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.9"/>',
+               (0, 0, 160, 160))
+
+
+def bumper_bee():
+    """The little bee light on top of the bumper (blinks on a hit). 48 x 40, centre (24, 22)."""
+    body = ellipse_pts(24, 24, 15, 12, 14)
+    wing_l = ellipse_pts(16, 10, 7, 9, 10, rot=-0.5)
+    wing_r = ellipse_pts(31, 10, 7, 9, 10, rot=0.5)
+    stripes = brush([(20, 13), (19, 35)], 4.5, INK, (0, 0)) + brush([(29, 13), (30, 35)], 4.5, INK, (0, 0))
+    out = [shaded(wing_l, ("#ffffff", "#d9e9ef", "#ffffff"), 3, shadow=0.1, light=0, rim=False),
+           shaded(wing_r, ("#ffffff", "#d9e9ef", "#ffffff"), 3, shadow=0.1, light=0, rim=False),
+           shaded(body, STAR, 4, shadow=0.15, light=0.18, inner=stripes, hi_size=0.45),
+           fill(ellipse_pts(35, 21, 2.2, 2.6), INK)]
+    return svg("\n".join(out), (0, 0, 48, 40))
+
+
 def files():
     reset_ids()
     return {
         "ball.svg": ball(), "ball-shine.svg": ball_shine(), "honey-pot.svg": honey_pot(), "plank.svg": plank(),
         "tail-spring/base.svg": spring_base(), "tail-spring/coil.svg": spring_coil(), "tail-spring/tail.svg": spring_tail(),
         "sparkle.svg": sparkle(), "hand.svg": hint_glove(), "crate.svg": crate(), "glove-pad.svg": glove_pad(),
+        "bumper/bumper.svg": bumper(), "bumper/flash.svg": bumper_flash(), "bumper/bee.svg": bumper_bee(),
     }
