@@ -1,7 +1,7 @@
 ---
 title: 12 - Bumper Blocks
 description: three pieces in a vertical chain: boing up, ding sideways onto a high shelf, and a row of blocks with a gap topples into the pot
-status: idea
+status: built
 parts: [ball, pip-tail-spring, honey-bumper, block, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---
