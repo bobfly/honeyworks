@@ -1,7 +1,7 @@
 ---
 title: Paddle fan
 description: a paddle wheel with a little fan on top; a ball falling on the paddles spins it, and the fan blows wind to one side
-status: idea
+status: built
 ---
 # Paddle fan
 

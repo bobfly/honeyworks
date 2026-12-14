@@ -207,7 +207,7 @@ func _autotest(mode: String, checks: Array) -> void:
 		checks.append(["Pip spun round to watch it fly", pip_turned and pip.scale.x < 0.0])
 		checks.append(["level won (%.1f s)" % waited, won])
 		await wait(4.0)
-		checks.append(["play-again button shows (last level)", again_button.visible and again_button.icon == "retry"])
+		checks.append(["the big button shows (arrow on, or play again on the last level)", again_button.visible and again_button.icon == expected_again_icon()])
 		checks.append(["small home button shows", home_button.visible])
 		check_sounds(checks, ["ui_denied", "hint_twinkle", "piece_pick", "piece_wrong", "piece_back", "piece_snap", "ui_go",
 			"pip_aim", "pip_strike", "ball_roll", "sling_stretch", "sling_twang", "pot_clink",

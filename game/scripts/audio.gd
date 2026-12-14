@@ -46,6 +46,8 @@ const BANK := {
 	"tail_boing": {"file": "tail-boing", "db": 0.0, "max": 1},
 	"bumper_ding": {"file": "bumper-ding", "db": -1.0, "max": 1},
 	"seesaw_thump": {"file": "seesaw-thump", "db": 0.0, "max": 1},
+	"fan_clack": {"file": "fan-clack", "db": -2.0, "max": 1},
+	"fan_whirr": {"file": "fan-whirr", "db": -3.0, "max": 1},
 	"stop_tok": {"file": "stop-tok", "db": -2.0, "max": 1},
 	"sling_stretch": {"file": "sling-stretch", "db": -3.0, "max": 1},
 	"sling_twang": {"file": "sling-twang", "db": 0.0, "max": 1},

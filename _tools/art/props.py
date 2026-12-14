@@ -286,6 +286,86 @@ def sling_pouch():
     return svg(shaded(pouch, ("#8a5a34", "#68401f", "#b27b4a"), 5, inner=stitches, shadow=0.2, light=0.15, rim=False), (0, 0, 80, 44))
 
 
+def fan_stand():
+    """Paddle fan (parts/paddle-fan.md): the wooden stand with the belt between the two
+    axles. 200 x 280; the wheel's axle at (100, 200), the fan's at (100, 62)."""
+    legs = [(52, 276, "c"), (88, 196), (112, 196), (148, 276, "c"), (130, 276, "c"), (100, 222), (70, 276, "c")]
+    post = [(92, 60), (108, 60), (110, 206), (90, 206)]
+    out = [contact_shadow(100, 276, 64, 7, 0.3),
+           shaded(post, WOOD, 6, shadow=0.15, light=0.1, inner=brush([(100, 90), (100, 180)], 2.5, GRAIN, (0.2, 0.2))),
+           shaded(legs, WOOD, 6, shadow=0.15, light=0.1),
+           # the belt: two straps from the fan's pulley down to the wheel's
+           brush([(92, 62), (84, 200)], 5, INK, (0, 0)), brush([(108, 62), (116, 200)], 5, INK, (0, 0)),
+           brush([(92, 62), (84, 200)], 2.5, STRING, (0, 0)), brush([(108, 62), (116, 200)], 2.5, STRING, (0, 0))]
+    return svg("\n".join(out), (0, 0, 200, 280))
+
+
+def fan_wheel():
+    """The paddle wheel: six wooden paddles round a hub. 160 x 160, centre (80, 80)."""
+    out = [fill(ellipse_pts(80, 80, 56, 56, 24), INK, 0.25)]
+    for i in range(6):
+        a = math.pi / 3 * i
+        ca, sa = math.cos(a), math.sin(a)
+        def P(r, t):   # r along the spoke, t across it
+            return (80 + ca * r - sa * t, 80 + sa * r + ca * t)
+        paddle = [P(14, -6), P(66, -6), P(74, -14, ), P(76, 14), P(66, 8), P(14, 6)]
+        paddle = [P(16, -7), P(58, -7), P(58, -16), P(76, -16, ), P(76, 16), P(58, 16), P(58, 7), P(16, 7)]
+        out.append(shaded(paddle, WOOD, 4.5, shadow=0.12, light=0.1, rim=False, var=0.3))
+    out.append(shaded(ellipse_pts(80, 80, 18, 18, 16), METAL, 4, shadow=0.15, light=0.2, rim=False))
+    out.append(nail(80, 80, 5))
+    return svg("\n".join(out), (0, 0, 160, 160))
+
+
+def fan_blades():
+    """The fan on top: three round petal blades, seen face on. 140 x 140, centre (70, 70)."""
+    out = []
+    for i in range(3):
+        a = 2 * math.pi / 3 * i - math.pi / 2
+        out.append(shaded(ellipse_pts(70 + math.cos(a) * 34, 70 + math.sin(a) * 34, 30, 17, 16, rot=a),
+                          LEAF, 4.5, shadow=0.15, light=0.18, rim=False, var=0.3))
+    out.append(shaded(ellipse_pts(70, 70, 14, 14, 14), STAR, 4, shadow=0.15, light=0.2, rim=False))
+    return svg("\n".join(out), (0, 0, 140, 140))
+
+
+def wind_puff():
+    """One curly wind line (the fan blows these toward the boat). 120 x 50."""
+    pts = [(6, 34), (40, 30), (70, 26), (92, 18), (100, 8), (90, 4), (84, 14), (94, 22)]
+    return svg(brush(pts, 7, "#ffffff", (0.3, 0.1), opacity=0.9) + brush([(20, 44), (60, 42)], 5, "#ffffff", (0.3, 0.3), opacity=0.7),
+               (0, 0, 120, 50))
+
+
+def boat_hull():
+    """The leaf boat's hull: a big green leaf curled up at both ends, with a twig mast.
+    300 x 140; the deck line is y 86, the mast foot at (150, 90)."""
+    hull = [(6, 54, "c"), (40, 84), (150, 92), (260, 84), (294, 50, "c"), (270, 108), (210, 128, "c"), (90, 128, "c"), (30, 108)]
+    veins = [brush([(30, 100), (150, 112), (270, 100)], 3, LEAF[1], (0.2, 0.2))]
+    for x in (70, 110, 150, 190, 230):
+        veins.append(brush([(x, 110), (x + 16, 92)], 2.4, LEAF[1], (0.1, 0.3), opacity=0.8))
+    out = [shaded(hull, LEAF, 6, inner="".join(veins), shadow=0.18, light=0.15, var=0.35)]
+    return svg("\n".join(out), (0, 0, 300, 140))
+
+
+def boat_sail():
+    """The boat's sail on its twig mast: cloth tied to the mast. 160 x 200; the mast foot at (40, 196)."""
+    mast = [(36, 196), (36, 8), (44, 8), (44, 196)]
+    sail = [(46, 16), (110, 30), (146, 92), (120, 150), (46, 160)]
+    patch = shaded(ellipse_pts(92, 90, 14, 12), CLOTH, 3, shadow=0.1, light=0, rim=False,
+                   inner=brush([(84, 86), (100, 94)], 2, STRING, (0, 0)))
+    out = [shaded(mast, BARK, 4.5, shadow=0.15, light=0.1, rim=False),
+           shaded(sail, CLOTH, 5, shadow=0.15, light=0.18, inner=patch, var=0.35),
+           brush([(46, 16), (36, 12)], 3, STRING, (0, 0)), brush([(46, 160), (40, 166)], 3, STRING, (0, 0))]
+    return svg("\n".join(out), (0, 0, 160, 200))
+
+
+def block(dot):
+    """A tall wooden domino block (parts/block.md), 56 x 168, with a painted dot near the top."""
+    body = [(8, 14, "c"), (14, 6), (42, 6), (48, 14, "c"), (48, 154, "c"), (42, 162), (14, 162), (8, 154, "c")]
+    grain = "".join(brush([(x, 26), (x + 2, 80), (x - 1, 146)], 2.2, GRAIN, (0.2, 0.2), opacity=0.55) for x in (18, 36))
+    dot_ = shaded(ellipse_pts(28, 36, 11, 11, 12), dot, 3.5, shadow=0.15, light=0.25, rim=False)
+    out = [shaded(body, WOOD, 5.5, inner=grain + dot_, shadow=0.2, light=0.14, var=0.25)]
+    return svg("\n".join(out), (0, 0, 56, 168))
+
+
 def files():
     reset_ids()
     return {
@@ -294,4 +374,7 @@ def files():
         "sparkle.svg": sparkle(), "hand.svg": hint_glove(), "crate.svg": crate(), "glove-pad.svg": glove_pad(),
         "bumper/bumper.svg": bumper(), "bumper/flash.svg": bumper_flash(), "bumper/bee.svg": bumper_bee(),
         "slingshot/branch.svg": slingshot(), "slingshot/pouch.svg": sling_pouch(),
+        "fan/stand.svg": fan_stand(), "fan/wheel.svg": fan_wheel(), "fan/blades.svg": fan_blades(), "fan/wind.svg": wind_puff(),
+        "boat/hull.svg": boat_hull(),
+        "block/red.svg": block(BALL), "block/yellow.svg": block(STAR), "block/green.svg": block(LEAF), "boat/sail.svg": boat_sail(),
     }

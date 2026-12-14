@@ -641,6 +641,11 @@ func _maybe_autotest() -> void:
 	Game.quit(0 if ok else 1)
 
 ## Checks that each of these sounds played at least once since the test started.
+## The icon the big button after a win should show: an arrow on to the next level,
+## or "play again" on the last one.
+func expected_again_icon() -> String:
+	return "next" if level_number < Game.LEVELS.size() else "retry"
+
 func check_sounds(checks: Array, ids: Array) -> void:
 	var silent := ids.filter(func(id): return not Audio.played.has(id))
 	checks.append(["every event made its sound %s" % [("- silent: %s" % [silent]) if silent else "(%d sounds)" % ids.size()], silent.is_empty()])

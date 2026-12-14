@@ -1,7 +1,7 @@
 ---
 title: 07 - Windy Sail
 description: the ball never touches the pot - it spins a paddle wheel, the wheel turns a fan, and the wind sails a little leaf boat with the pot to Moss
-status: idea
+status: built
 parts: [ball, paddle-fan, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---

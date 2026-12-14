@@ -37,6 +37,8 @@ encode Ogg Vorbis.
 | `sfx/stop-tok.wav` | level 05: the ball bonks the stop post and turns round | `_tools/audio/fx.py` `stop_tok()` | original, synthesized | owned by the project |
 | `sfx/sling-stretch.wav` | level 06: the slingshot's band stretches back | `_tools/audio/fx.py` `sling_stretch()` | original, synthesized | owned by the project |
 | `sfx/sling-twang.wav` | level 06: the slingshot flings the ball | `_tools/audio/fx.py` `sling_twang()` | original, synthesized | owned by the project |
+| `sfx/fan-clack.wav` | level 07: the ball lands on the paddle wheel and spins it | `_tools/audio/fx.py` `fan_clack()` | original, synthesized | owned by the project |
+| `sfx/fan-whirr.wav` | level 07: the fan blows the leaf boat along | `_tools/audio/fx.py` `fan_whirr()` | original, synthesized | owned by the project |
 | `sfx/seesaw-thump.wav` | level 03: the ball slams the seesaw's end down | `_tools/audio/fx.py` `seesaw_thump()` | original, synthesized | owned by the project |
 | `sfx/pot-launch.wav` | level 03: the seesaw flings the honey pot up | `_tools/audio/fx.py` `pot_launch()` | original, synthesized | owned by the project |
 | `sfx/pip-eep.wav` | Pip's surprised 'eep' (synth squeak) | `_tools/audio/fx.py` `pip_eep()` | original, synthesized | owned by the project |

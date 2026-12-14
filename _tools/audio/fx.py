@@ -286,6 +286,30 @@ def sling_twang():
     return mix((tw, 0.7), (whoosh(600, 2200, 0.45, seed=96, attack=0.03), 0.45))
 
 
+def fan_clack():
+    """Level 07: the ball lands on the paddle wheel - a run of quick wooden clacks, slowing."""
+    buf = np.zeros(n_of(1.4))
+    t = 0.0
+    gap = 0.05
+    for i in range(10):
+        place(buf, woodblock(430 + 20 * (i % 2), 0.08, 0.02, seed=200 + i, click=0.5), t, 1.0 - i * 0.07)
+        t += gap
+        gap *= 1.18
+    return buf
+
+
+def fan_whirr():
+    """Level 07: the fan spins and blows - a soft airy whirr with a gentle wobble, 2.8 s."""
+    d = 2.8
+    n = n_of(d)
+    t = secs(n, SR)
+    air = whoosh(500, 900, d, seed=201, attack=0.25)
+    hum = additive(np.full(n, 170.0) * (1 + 0.04 * np.sin(TAU * 1.3 * t)), n, SR, [(1, 1.0, None), (2, 0.4, None), (3, 0.2, None)])
+    flutter = 0.75 + 0.25 * np.sin(TAU * 14 * t)
+    env = np.interp(t, [0, 0.3, d - 0.8, d], [0, 1, 0.8, 0])
+    return (air * 0.7 + hum * 0.25 * flutter) * env
+
+
 def pot_launch():
     """Level 03: the pot is flung up - a rising slide-whistle 'fwoop' with air."""
     n = n_of(0.5)
@@ -517,6 +541,8 @@ FX = {
     "stop_tok": (stop_tok, "level 05: the ball bonks the stop post and turns round"),
     "sling_stretch": (sling_stretch, "level 06: the slingshot's band stretches back"),
     "sling_twang": (sling_twang, "level 06: the slingshot flings the ball"),
+    "fan_clack": (fan_clack, "level 07: the ball lands on the paddle wheel and spins it"),
+    "fan_whirr": (fan_whirr, "level 07: the fan blows the leaf boat along"),
     "seesaw_thump": (seesaw_thump, "level 03: the ball slams the seesaw's end down"),
     "pot_launch": (pot_launch, "level 03: the seesaw flings the honey pot up"),
     "pip_eep": (pip_eep, "Pip's surprised 'eep' (synth squeak)"),
