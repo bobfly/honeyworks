@@ -2,7 +2,8 @@
 python3 -I _tools/art/icon.py
 Builds game/art/icon/: background.png and foreground.png (432 px, the Android adaptive
 icon layers; everything that matters sits inside the 288 px middle the launchers show),
-icon-192.png (legacy launcher icon) and icon.png (512 px, the project icon). The faces are the rigs' own parts
+icon-192.png (legacy launcher icon), icon.png (512 px, the project icon) and icon-ios.png
+(1024 px, square and opaque: iPadOS rounds the corners itself). The faces are the rigs' own parts
 (game/art/rigs), composited with rsvg-convert and ImageMagick."""
 import math, pathlib, subprocess, sys, tempfile
 HERE = pathlib.Path(__file__).resolve().parent
@@ -75,6 +76,8 @@ def compose(tmp):
     run("magick", "-size", "512x512", "xc:none", "-fill", "white", "-draw", "roundrectangle 0,0 511,511 112,112", str(tmp / "mask.png"))
     run("magick", str(full), "-alpha", "set", str(tmp / "mask.png"), "-compose", "DstIn", "-composite", str(OUT / "icon.png"))
     run("magick", str(OUT / "icon.png"), "-resize", "192x192", str(OUT / "icon-192.png"))
+    run("magick", str(OUT / "background.png"), str(fg), "-composite", "-gravity", "center", "-crop", "312x312+0+0", "+repage",
+        "-resize", "1024x1024", "-background", "#f6c453", "-alpha", "remove", "-alpha", "off", str(OUT / "icon-ios.png"))
 
 
 def main():
@@ -82,7 +85,7 @@ def main():
     reset_ids()
     with tempfile.TemporaryDirectory() as t:
         compose(pathlib.Path(t))
-    print("icon: background.png foreground.png icon.png icon-192.png")
+    print("icon: background.png foreground.png icon.png icon-192.png icon-ios.png")
 
 
 if __name__ == "__main__":

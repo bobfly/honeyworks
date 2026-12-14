@@ -222,7 +222,8 @@ func _build_confirm() -> void:
 func _dim() -> ColorRect:
 	var dim := ColorRect.new()
 	dim.color = Color(INK, 0.45)
-	dim.size = Vector2(1920, 1200)
+	dim.position = -Game.margin   # the whole screen, also past the stage on a 4:3 iPad
+	dim.size = Game.STAGE + Game.margin * 2.0
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return dim
 

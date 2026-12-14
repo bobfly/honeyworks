@@ -317,8 +317,9 @@ func _build_ui() -> void:
 	corner_home.radius = 46.0
 	corner_home.icon = "home"
 	corner_home.tone = "orange"
-	corner_home.position = Vector2(1740, 66)
 	add_child(corner_home)
+	_place_corner_home()
+	Game.screen_fitted.connect(_place_corner_home)
 
 	# small house button, only after a win on later levels: back to the title screen
 	home_button = Node2D.new()
@@ -329,6 +330,10 @@ func _build_ui() -> void:
 	home_button.position = AGAIN_POS + Vector2(-260, 60)
 	home_button.visible = false
 	add_child(home_button)
+
+## Next to the speaker button, in the top right corner of the real screen.
+func _place_corner_home() -> void:
+	corner_home.position = Vector2(1740 + Game.margin.x, 66 - Game.margin.y)
 
 # ---------- input ----------
 

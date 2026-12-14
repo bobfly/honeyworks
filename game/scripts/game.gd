@@ -37,6 +37,17 @@ var _layer: CanvasLayer
 var _wipe: ColorRect
 var _mat: ShaderMaterial
 
+## Every screen is laid out on a 1920x1200 stage. A screen of another shape (the iPad
+## is 4:3) shows more than the stage: the stage sits in the middle and this is how far
+## the screen reaches past it on each side (0 on a 16:10 tablet).
+const STAGE := Vector2(1920, 1200)
+var margin := Vector2.ZERO
+## Sent when margin changes, so corner buttons can move to the real screen corners.
+signal screen_fitted
+var _backdrop: TextureRect
+var _backdrop_grad: Gradient
+var _sun_glow: TextureRect
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for a in OS.get_cmdline_user_args():
@@ -50,7 +61,10 @@ func _ready() -> void:
 		perf = true
 	if autotest_mode == "":
 		_load()
+	_build_backdrop()
 	_build_wipe()
+	get_viewport().size_changed.connect(_fit_screen)
+	_fit_screen()
 	if autotest_mode == "soak":
 		add_child(preload("res://scripts/soak.gd").new())
 	elif autotest_mode == "audio":
@@ -207,6 +221,61 @@ func _open(center: Vector2) -> void:
 	_wipe.visible = false
 	busy = false
 
+## Sky above and grass below, filling the screen past the stage's edges.
+func _build_backdrop() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = -100
+	add_child(layer)
+	_backdrop_grad = Gradient.new()
+	var tex := GradientTexture2D.new()
+	tex.gradient = _backdrop_grad
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	tex.width = 4
+	tex.height = 512
+	_backdrop = TextureRect.new()
+	_backdrop.texture = tex
+	_backdrop.stretch_mode = TextureRect.STRETCH_SCALE
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_backdrop)
+	# the sun's soft glow, carried on above the stage (the backgrounds put it at 1730, 232)
+	var glow := Gradient.new()
+	glow.colors = PackedColorArray([Color("fff8d8", 0.75), Color("fff8d8", 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = glow
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 256
+	gt.height = 256
+	_sun_glow = TextureRect.new()
+	_sun_glow.texture = gt
+	_sun_glow.stretch_mode = TextureRect.STRETCH_SCALE
+	_sun_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sun_glow.size = Vector2(660, 660)
+	layer.add_child(_sun_glow)
+
+## Centres the stage on the screen and moves everything that hangs off the edges.
+func _fit_screen() -> void:
+	var vp := get_viewport()
+	var screen := vp.get_visible_rect().size
+	var m := ((screen - STAGE) / 2.0).max(Vector2.ZERO).floor()
+	vp.canvas_transform = Transform2D(0.0, m)
+	_layer.offset = m
+	_wipe.position = -m
+	_wipe.size = STAGE + m * 2.0
+	_mat.set_shader_parameter("rect_origin", -m)
+	_mat.set_shader_parameter("rect_size", _wipe.size)
+	_backdrop.size = screen
+	_sun_glow.position = m + Vector2(1730 - 330, 232 - 330)
+	var h := screen.y
+	var ground := (m.y + 1040.0) / h
+	_backdrop_grad.offsets = PackedFloat32Array([0.0, m.y / h, ground - 0.001, ground, 1.0])
+	_backdrop_grad.colors = PackedColorArray([Color("9fd6ee"), Color("9fd6ee"), Color("dff2f4"), Color("67a947"), Color("66a846")])
+	if m != margin:
+		margin = m
+		screen_fitted.emit()
+
 func _build_wipe() -> void:
 	_layer = CanvasLayer.new()
 	_layer.layer = 100
@@ -220,9 +289,11 @@ shader_type canvas_item;
 uniform vec2 center = vec2(960.0, 600.0);
 uniform float radius = 1.0;   // 1.0 = half the screen's diagonal
 uniform vec4 tint : source_color;
+uniform vec2 rect_origin = vec2(0.0, 0.0);   // where the rect starts, in stage pixels
+uniform vec2 rect_size = vec2(1920.0, 1200.0);
 void fragment() {
-	vec2 p = UV * vec2(1920.0, 1200.0);
-	float r = radius * 1132.0;
+	vec2 p = rect_origin + UV * rect_size;
+	float r = radius * length(rect_size) * 0.5;
 	float edge = smoothstep(r - 3.0, r + 3.0, distance(p, center));
 	COLOR = vec4(tint.rgb, edge);
 }

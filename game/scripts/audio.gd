@@ -338,8 +338,14 @@ func _build_button() -> void:
 	add_child(layer)
 	_button = Node2D.new()
 	_button.set_script(preload("res://scripts/sound_button.gd"))
-	_button.position = Vector2(1856, 66)
 	layer.add_child(_button)
+	Game.screen_fitted.connect(_place_button.bind(layer))
+	_place_button(layer)
+
+## Top right corner of the real screen, also on a 4:3 iPad.
+func _place_button(layer: CanvasLayer) -> void:
+	layer.offset = Game.margin
+	_button.position = Vector2(1856 + Game.margin.x, 66 - Game.margin.y)
 
 ## Taps on the speaker button never reach the level underneath.
 func _input(event: InputEvent) -> void:
