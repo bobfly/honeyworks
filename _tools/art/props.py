@@ -1,0 +1,167 @@
+"""Props: ball, honey pot, plank, Pip's tail springboard, the spring box, sparkles, hint glove.
+Each keeps the size and footprint of the v3 file it replaces, so collisions still match."""
+import math
+from ink import *
+from palette import *
+
+
+def ball():
+    """The pattern that rolls (stripes on red); ball_shine() sits on top and stays upright."""
+    c = (50, 50)
+    disc = ellipse_pts(50, 50, 44, 44, 16)
+    cid = uid("c")
+    stripes = [
+        f'<clipPath id="{cid}"><path d="{path_d(disc)}"/></clipPath>',
+        fill(disc, BALL[0]),
+        f'<g clip-path="url(#{cid})">',
+        brush([(4, 58), (30, 46), (50, 44), (70, 46), (96, 58)], 16, BALL_STRIPE, (0, 0), tension=1),
+        brush([(4, 74), (30, 64), (50, 62), (70, 64), (96, 74)], 7, BALL_TEAL, (0, 0)),
+        brush([(4, 34), (30, 26), (50, 25), (70, 26), (96, 34)], 7, BALL_TEAL, (0, 0)),
+        "</g>",
+    ]
+    return svg("\n".join(stripes), (0, 0, 100, 100))
+
+
+def ball_shine():
+    disc = ellipse_pts(50, 50, 44, 44, 16)
+    cid = uid("c")
+    lit = transform(disc, 10, -10, 1.0, 1.0)
+    out = [f'<clipPath id="{cid}"><path d="{path_d(disc)}"/></clipPath>', f'<g clip-path="url(#{cid})">']
+    # shadow: everything outside the lit circle, half transparent so the stripes show
+    out.append(f'<path d="{path_d(disc)} {path_d(list(reversed(lit)))}" fill="{BALL[1]}" opacity="0.55" fill-rule="evenodd"/>')
+    out.append("</g>")
+    out.append(fill(ellipse_pts(64, 30, 13, 8, rot=-0.6), "#ffffff", 0.85))
+    out.append(fill(ellipse_pts(77, 44, 3.5, 3.5), "#ffffff", 0.8))
+    out.append(rim_light(disc, "#ffffff", 3.5, reach=0.6))
+    out.append(outline(disc, 8, 0.5))
+    return svg("\n".join(out), (0, 0, 100, 100))
+
+
+def honey_pot():
+    body = [(30, 52), (18, 86), (16, 118), (30, 144), (56, 154), (104, 154), (130, 144), (144, 118), (142, 86), (130, 52)]
+    inner = [
+        # honey drips from under the lid
+        shaded([(36, 52), (40, 72), (46, 80, "c"), (50, 66), (58, 60), (64, 84), (70, 94, "c"), (76, 80), (82, 62), (94, 70),
+                (100, 86, "c"), (106, 70), (116, 58), (124, 66), (128, 52)], HONEY, 4, shadow=0.15, light=0.2, rim=False, var=0.2),
+        # bee emblem: round body, stripes, two wings
+        shaded(ellipse_pts(80, 116, 19, 14), HONEY, 4.5, shadow=0.15, light=0, rim=False, var=0.2,
+               inner=brush([(74, 102), (74, 130)], 5, INK, (0, 0)) + brush([(86, 102), (86, 130)], 5, INK, (0, 0))),
+        shaded(ellipse_pts(71, 98, 9, 6.5, rot=-0.4), (EYE[0], EYE[1], EYE[2]), 3.5, shadow=0, light=0, rim=False),
+        shaded(ellipse_pts(89, 98, 9, 6.5, rot=0.4), (EYE[0], EYE[1], EYE[2]), 3.5, shadow=0, light=0, rim=False),
+        brush([(30, 132), (56, 142), (90, 144)], 3, CLAY[1], (0.3, 0.3), opacity=0.8),
+    ]
+    out = [shaded(body, CLAY, 8, inner="\n".join(inner), shadow=0.14, light=0.12, hi_size=0.45)]
+    # cloth lid, tied with string
+    cloth = [(20, 50), (26, 30), (52, 20), (80, 18), (108, 20), (134, 30), (140, 50), (128, 58, "c"), (118, 52), (106, 60, "c"),
+             (94, 52), (80, 60, "c"), (66, 52), (54, 60, "c"), (42, 52), (32, 58, "c")]
+    out.append(shaded(cloth, CLOTH, 7, shadow=0.15, light=0.15, hi_size=0.5,
+                      inner=brush([(46, 26), (52, 46)], 3, CLOTH[1], (0.3, 0.3)) + brush([(108, 26), (104, 46)], 3, CLOTH[1], (0.3, 0.3))))
+    out.append(brush([(22, 44), (50, 49), (80, 50), (110, 49), (138, 44)], 7, STRING, (0.05, 0.05)))
+    out.append(shaded([(76, 44), (62, 36), (60, 50), (76, 48), (84, 48), (100, 50), (98, 36), (84, 44)], (STRING, "#952f24", "#e2766a"), 3.5,
+                      shadow=0.1, light=0, rim=False))
+    out.append(brush([(78, 50), (70, 64), (66, 70)], 4, STRING, (0, 0.4)))
+    out.append(brush([(82, 50), (90, 64), (96, 68)], 4, STRING, (0, 0.4)))
+    return svg("\n".join(out), (0, 0, 160, 160))
+
+
+def plank():
+    board = [(6, 8, "c"), (394, 6, "c"), (396, 44, "c"), (4, 46, "c")]
+    inner = [fill([(6, 8), (394, 6), (394, 16), (6, 18)], WOOD[2], 0.7),
+             brush([(40, 24), (90, 22), (150, 25)], 3.5, GRAIN, (0.2, 0.2)),
+             brush([(200, 34), (260, 32), (330, 35)], 3.5, GRAIN, (0.2, 0.2)),
+             brush([(110, 36), (150, 35)], 3, GRAIN, (0.2, 0.2), opacity=0.7),
+             outline(ellipse_pts(252, 22, 9, 5), 3, 0.2, GRAIN)]
+    out = [shaded(board, WOOD, 7, inner="\n".join(inner), shadow=0.08, light=0.0, var=0.5)]
+    for x in (22, 378):
+        out.append(nail(x, 27))
+    return svg("\n".join(out), (0, 0, 400, 50))
+
+
+def nail(x, y, r=5.0):
+    return (fill(ellipse_pts(x, y, r + 1.5, r + 1.5), INK) + fill(ellipse_pts(x, y, r, r), METAL[0]) +
+            fill(ellipse_pts(x + r * 0.3, y - r * 0.3, r * 0.45, r * 0.45), METAL[2]))
+
+
+def spring_base():
+    board = [(6, 8, "c"), (214, 8, "c"), (214, 44, "c"), (6, 44, "c")]
+    inner = [fill([(6, 8), (214, 8), (214, 17), (6, 17)], WOOD[2], 0.7),
+             brush([(30, 26), (90, 25)], 3.5, GRAIN, (0.2, 0.2)), brush([(130, 34), (190, 33)], 3.5, GRAIN, (0.2, 0.2))]
+    return svg(shaded(board, WOOD, 7, inner="\n".join(inner), shadow=0.1, light=0) + nail(22, 27) + nail(198, 27), (0, 0, 220, 48))
+
+
+def spring_coil():
+    zig = [(60, 6), (100, 18), (20, 34), (100, 50), (20, 66), (100, 82), (60, 94)]
+    d = "M" + " L".join(f"{x} {y}" for x, y in zig)
+    return svg(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>'
+               f'<path d="{d}" fill="none" stroke="{METAL[1]}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>'
+               f'<path d="{d}" fill="none" stroke="{METAL[0]}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>'
+               + "".join(brush([(a[0] + (b[0] - a[0]) * 0.25, a[1] + (b[1] - a[1]) * 0.25 - 2),
+                                (a[0] + (b[0] - a[0]) * 0.7, a[1] + (b[1] - a[1]) * 0.7 - 2)], 3, METAL[2], (0.3, 0.3))
+                         for a, b in zip(zig, zig[1:])),
+               (0, 0, 120, 100))
+
+
+def spring_tail():
+    shape = [(14, 44), (24, 22), (70, 13), (125, 12), (180, 13), (226, 22), (236, 44), (226, 66), (180, 75), (125, 76), (70, 75), (24, 66)]
+    inner = []
+    for i in range(-4, 14):
+        x = i * 20
+        inner.append(brush([(x, 0), (x + 60, 90)], 3, PIP_TAIL[1], (0.1, 0.1), opacity=0.8))
+        inner.append(brush([(x + 60, 0), (x, 90)], 3, PIP_TAIL[1], (0.1, 0.1), opacity=0.8))
+    return svg(shaded(shape, PIP_TAIL, 8, inner="\n".join(inner), shadow=0.14, light=0.14, hi_size=0.5), (0, 0, 250, 100))
+
+
+def sparkle():
+    s = [(32, 3, "c"), (37, 25), (61, 32, "c"), (37, 39), (32, 61, "c"), (27, 39), (3, 32, "c"), (27, 25)]
+    return svg(shaded(s, STAR, 3.5, shadow=0.15, light=0.15, hi_size=0.4, rim=False, var=0.3), (0, 0, 64, 64))
+
+
+def hint_glove():
+    """White cartoon glove, finger pointing up; the fingertip at (71, 6) is its origin."""
+    finger = [(58, 96), (58, 20), (64, 6), (71, 3), (78, 6), (84, 20), (84, 96)]
+    hand = [(40, 100), (46, 88), (58, 86), (84, 84), (88, 92), (94, 82), (108, 84), (110, 94), (116, 86), (128, 94),
+            (128, 140), (120, 166), (96, 176), (66, 176), (44, 164), (36, 140)]
+    thumb = [(44, 122), (26, 112), (10, 122), (14, 140), (32, 152), (48, 154)]
+    cuff = [(46, 168, "c"), (130, 168, "c"), (128, 194, "c"), (48, 194, "c")]
+    white = ("#ffffff", "#dfe6ee", "#ffffff")
+    out = [shaded(finger, white, 7, shadow=0.12, light=0, rim=False),
+           shaded(hand, white, 7, shadow=0.12, light=0, rim=False,
+                  inner=brush([(86, 100), (86, 118)], 4, "#c9d3de", (0.3, 0.3)) + brush([(108, 102), (108, 120)], 4, "#c9d3de", (0.3, 0.3))
+                  + "".join(brush([(x, 136), (x, 154)], 4, "#c9d3de", (0.3, 0.3)) for x in (74, 92, 110))),
+           shaded(thumb, white, 7, shadow=0.12, light=0, rim=False),
+           shaded(cuff, ("#eef3f8", "#c9d3de", "#ffffff"), 7, shadow=0.15, light=0, rim=False)]
+    return svg("\n".join(out), (0, 0, 160, 200))
+
+
+def crate():
+    """Level 02's spring box, a wooden crate. Drawn in pusher.gd local units: block
+    (-50, -70) to (-4, 0), at 4x so it stays crisp."""
+    box = [(4, 4, "c"), (180, 4, "c"), (180, 276, "c"), (4, 276, "c")]
+    inner = [fill([(4, 4), (180, 4), (180, 30), (4, 30)], WOOD[2], 0.6),
+             brush([(24, 90), (90, 86), (160, 92)], 8, GRAIN, (0.2, 0.2)),
+             brush([(20, 200), (100, 196), (150, 202)], 8, GRAIN, (0.2, 0.2)),
+             brush([(4, 140), (180, 140)], 10, WOOD[1], (0, 0)),
+             fill([(4, 132), (180, 132), (180, 140), (4, 140)], WOOD[2], 0.5)]
+    out = [shaded(box, WOOD, 22, inner="\n".join(inner), shadow=0.08, light=0, var=0.4)]
+    for x, y in ((28, 28), (156, 28), (28, 252), (156, 252)):
+        out.append(nail(x, y, 12))
+    return svg("\n".join(out), (0, 0, 184, 280))
+
+
+def glove_pad():
+    """The red boxing-glove pad on the end of the spring (centre at its middle), at 4x."""
+    glove = [(20, 100), (14, 60), (34, 24), (80, 10), (130, 20), (166, 56), (172, 104), (150, 150), (100, 172), (50, 164)]
+    thumb = [(40, 120), (56, 96), (86, 104), (90, 132), (66, 148)]
+    out = [shaded(glove, ("#e63946", "#b8232f", "#ff8a93"), 16, shadow=0.14, light=0.14, hi_size=0.45),
+           shaded(thumb, ("#e63946", "#b8232f", "#ff8a93"), 10, shadow=0.1, light=0.1, rim=False),
+           brush([(110, 40), (140, 70)], 10, "#ffffff", (0.3, 0.3), opacity=0.6)]
+    return svg("\n".join(out), (0, 0, 186, 186))
+
+
+def files():
+    reset_ids()
+    return {
+        "ball.svg": ball(), "ball-shine.svg": ball_shine(), "honey-pot.svg": honey_pot(), "plank.svg": plank(),
+        "tail-spring/base.svg": spring_base(), "tail-spring/coil.svg": spring_coil(), "tail-spring/tail.svg": spring_tail(),
+        "sparkle.svg": sparkle(), "hand.svg": hint_glove(), "crate.svg": crate(), "glove-pad.svg": glove_pad(),
+    }

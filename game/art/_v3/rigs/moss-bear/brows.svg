@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="164 88 192 31" width="192" height="31">
+<defs>
+  <radialGradient id="fur" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#b07443"/><stop offset="0.7" stop-color="#8b5530"/><stop offset="1" stop-color="#6e3f20"/></radialGradient>
+  <radialGradient id="belly" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#fbe3bb"/><stop offset="1" stop-color="#e2b882"/></radialGradient>
+  <radialGradient id="honey" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffe27a"/><stop offset="0.6" stop-color="#ffb81f"/><stop offset="1" stop-color="#e08a00"/></radialGradient>
+  <radialGradient id="pot" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f0a35a"/><stop offset="1" stop-color="#b8611f"/></radialGradient>
+  <clipPath id="bodyClip"><path id="bodyP" d="M260 250 C370 245 440 340 430 445 C420 530 350 560 260 560 C170 560 100 530 90 445 C80 340 150 255 260 250 Z"/></clipPath>
+  <clipPath id="headClip"><path id="headP" d="M260 55 C370 50 430 120 425 200 C440 215 440 235 418 240 C400 300 330 330 260 330 C190 330 120 300 102 240 C80 235 80 215 95 200 C90 120 150 60 260 55 Z"/></clipPath>
+</defs>
+<g stroke="#2a160a" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M175 108 C195 95 220 97 235 105" fill="none" stroke-width="9"/>
+  <path d="M285 105 C300 97 325 95 345 108" fill="none" stroke-width="9"/>
+</g>
+</svg>

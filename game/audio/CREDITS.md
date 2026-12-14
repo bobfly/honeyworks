@@ -1,0 +1,55 @@
+# Audio credits
+
+Every sound in the game was synthesized from scratch by code in this project
+(`_tools/audio/`, run `_tools/audio/run.sh build.py`). No samples, recordings, sound
+libraries or AI models were used. The project owns all of it outright, so it is
+royalty-free and safe to ship. Rules: `_shared/audio.md`.
+
+Tools used to make the files (none of them puts a license on what they output):
+numpy and scipy (BSD-3-Clause) for the maths, ffmpeg with libvorbis (BSD-style) to
+encode Ogg Vorbis.
+
+| File | What it is | Made by | Source | License |
+|---|---|---|---|---|
+| `music/meadow-tea.ogg` | background music loop, 'Meadow Tea', 100 BPM, 32 bars, 76.8 s, seamless | `_tools/audio/music.py` `render_loop()` | original, synthesized | owned by the project |
+| `music/win.ogg` | win jingle, about 2.8 s | `_tools/audio/music.py` `win_jingle()` | original, synthesized | owned by the project |
+| `music/fail.ogg` | soft 'aww' fail sting, about 1.7 s | `_tools/audio/music.py` `fail_sting()` | original, synthesized | owned by the project |
+| `sfx/ball-roll.wav` | ball rolling loop (pitch and volume follow speed) | `_tools/audio/fx.py` `ball_roll()` | original, synthesized | owned by the project |
+| `sfx/ball-bounce.wav` | ball bounce / thud (volume follows impact) | `_tools/audio/fx.py` `ball_bounce()` | original, synthesized | owned by the project |
+| `sfx/ball-squeak.wav` | rubber squeak when the ball squashes hard | `_tools/audio/fx.py` `ball_squeak()` | original, synthesized | owned by the project |
+| `sfx/piece-pick.wav` | pick up a piece: pop | `_tools/audio/fx.py` `piece_pick()` | original, synthesized | owned by the project |
+| `sfx/piece-lift.wav` | piece lifts: small rising whoosh | `_tools/audio/fx.py` `piece_lift()` | original, synthesized | owned by the project |
+| `sfx/piece-snap.wav` | piece snaps in: click, pop and sparkle twinkle | `_tools/audio/fx.py` `piece_snap()` | original, synthesized | owned by the project |
+| `sfx/piece-back.wav` | piece slides back to the tray: falling whoosh | `_tools/audio/fx.py` `piece_back()` | original, synthesized | owned by the project |
+| `sfx/piece-wrong.wav` | piece dropped in the wrong place: soft bonk | `_tools/audio/fx.py` `piece_wrong()` | original, synthesized | owned by the project |
+| `sfx/ui-go.wav` | Go button press: chunky boop | `_tools/audio/fx.py` `ui_go()` | original, synthesized | owned by the project |
+| `sfx/ui-denied.wav` | grey Go pressed: two low 'nuh-uh' bonks | `_tools/audio/fx.py` `ui_denied()` | original, synthesized | owned by the project |
+| `sfx/ui-again.wav` | play-again button: marimba run | `_tools/audio/fx.py` `ui_again()` | original, synthesized | owned by the project |
+| `sfx/ui-tap.wav` | arrow and house buttons: wooden tap | `_tools/audio/fx.py` `ui_tap()` | original, synthesized | owned by the project |
+| `sfx/ui-pop.wav` | a button pops in | `_tools/audio/fx.py` `ui_pop()` | original, synthesized | owned by the project |
+| `sfx/ui-wipe.wav` | circle wipe between levels: whoosh in, whoosh out | `_tools/audio/fx.py` `ui_wipe()` | original, synthesized | owned by the project |
+| `sfx/pip-aim.wav` | Pip's aiming wiggle: tiny wooden rattle | `_tools/audio/fx.py` `pip_aim()` | original, synthesized | owned by the project |
+| `sfx/pip-strike.wav` | Pip's cue strike: wooden tock | `_tools/audio/fx.py` `pip_strike()` | original, synthesized | owned by the project |
+| `sfx/box-whack.wav` | stick whacks the spring box | `_tools/audio/fx.py` `box_whack()` | original, synthesized | owned by the project |
+| `sfx/glove-boing.wav` | spring glove punches out: boing | `_tools/audio/fx.py` `glove_boing()` | original, synthesized | owned by the project |
+| `sfx/tail-boing.wav` | ball lands on Pip's tail springboard: big BOING | `_tools/audio/fx.py` `tail_boing()` | original, synthesized | owned by the project |
+| `sfx/pip-eep.wav` | Pip's surprised 'eep' (synth squeak) | `_tools/audio/fx.py` `pip_eep()` | original, synthesized | owned by the project |
+| `sfx/hat-pop.wav` | Pip's hat pops up | `_tools/audio/fx.py` `hat_pop()` | original, synthesized | owned by the project |
+| `sfx/pip-cheer.wav` | Pip cheers: three rising squeaks | `_tools/audio/fx.py` `pip_cheer()` | original, synthesized | owned by the project |
+| `sfx/pip-gnaw.wav` | Pip gnaws his stick: one crunch | `_tools/audio/fx.py` `pip_gnaw()` | original, synthesized | owned by the project |
+| `sfx/pip-tail-pat.wav` | Pip's tail pats the ground | `_tools/audio/fx.py` `pip_tail_pat()` | original, synthesized | owned by the project |
+| `sfx/moss-lick.wav` | Moss licks honey off his paw: slurp | `_tools/audio/fx.py` `moss_lick()` | original, synthesized | owned by the project |
+| `sfx/moss-yawn.wav` | Moss yawns: soft low hum | `_tools/audio/fx.py` `moss_yawn()` | original, synthesized | owned by the project |
+| `sfx/moss-tap.wav` | Moss taps his foot | `_tools/audio/fx.py` `moss_tap()` | original, synthesized | owned by the project |
+| `sfx/moss-catch.wav` | Moss catches the pot: soft thump | `_tools/audio/fx.py` `moss_catch()` | original, synthesized | owned by the project |
+| `sfx/moss-gulp.wav` | Moss gulps honey | `_tools/audio/fx.py` `moss_gulp()` | original, synthesized | owned by the project |
+| `sfx/honey-glug.wav` | honey glugs out of the pot | `_tools/audio/fx.py` `honey_glug()` | original, synthesized | owned by the project |
+| `sfx/moss-pat.wav` | Moss pats his belly | `_tools/audio/fx.py` `moss_pat()` | original, synthesized | owned by the project |
+| `sfx/moss-mmm.wav` | Moss's satisfied 'mmm' hum | `_tools/audio/fx.py` `moss_mmm()` | original, synthesized | owned by the project |
+| `sfx/moss-hmm.wav` | Moss shrugs: puzzled 'hmm?' | `_tools/audio/fx.py` `moss_hmm()` | original, synthesized | owned by the project |
+| `sfx/pot-clink.wav` | honey pot wobbles / is set down: clay clink | `_tools/audio/fx.py` `pot_clink()` | original, synthesized | owned by the project |
+| `sfx/pot-fall.wav` | honey pot falls: gentle slide-whistle whoosh | `_tools/audio/fx.py` `pot_fall()` | original, synthesized | owned by the project |
+| `sfx/hint-twinkle.wav` | hint sparkle twinkle | `_tools/audio/fx.py` `hint_twinkle()` | original, synthesized | owned by the project |
+| `sfx/hint-tap.wav` | hint glove taps | `_tools/audio/fx.py` `hint_tap()` | original, synthesized | owned by the project |
+
+Third-party audio (CC0 / public domain only, with exact URL): none so far.

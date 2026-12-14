@@ -1,0 +1,256 @@
+"""Each level's still picture, baked into one 1920 x 1200 texture: sky, sun, clouds,
+far hills, tree line, near hills, meadow with grass tufts and flowers, the wooden
+shelves and posts, and the toolbox tray. Shelf, post and tray shapes come from the
+level itself (godot ... --autotest=dumpN), so the picture always matches the physics."""
+import json, math, pathlib, random, subprocess
+from ink import *
+from palette import *
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+W, H = 1920, 1200
+
+SCENERY = {
+    1: {"clouds": [(420, 170, 1.0), (1420, 120, 0.9), (980, 260, 0.75)],
+        "hills": [((300, 1180), 360), ((1250, 1250), 420)], "far": [((800, 1120), 520), ((1700, 1150), 420)]},
+    2: {"clouds": [(560, 150, 0.95), (1000, 270, 0.75), (1560, 110, 0.9)],
+        "hills": [((420, 1200), 380), ((1500, 1260), 440)], "far": [((150, 1130), 430), ((1050, 1110), 500)]},
+}
+
+
+def geometry(level):
+    out = subprocess.run(["godot", "--headless", "--path", str(ROOT / "game"), "--", f"--autotest=dump{level}"],
+                         capture_output=True, text=True).stdout
+    line = next(l for l in out.splitlines() if l.startswith("GEOMETRY "))
+    return json.loads(line[len("GEOMETRY "):])
+
+
+def sky(ground):
+    gid, sid = uid("g"), uid("g")
+    return (f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SKY_TOP}"/>'
+            f'<stop offset="1" stop-color="{SKY_LOW}"/></linearGradient>'
+            f'<rect x="0" y="0" width="{W}" height="{ground}" fill="url(#{gid})"/>'
+            f'<radialGradient id="{sid}"><stop offset="0" stop-color="#fff8d8" stop-opacity="0.75"/>'
+            f'<stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></radialGradient>'
+            f'<circle cx="{SUN[0]}" cy="{SUN[1]}" r="330" fill="url(#{sid})"/>')
+
+
+SUN = (1730, 232)   # clear of the speaker and house buttons in the top-right corner
+
+
+def sun():
+    disc = ellipse_pts(SUN[0], SUN[1], 68, 68, 16)
+    return shaded(disc, ("#ffe066", "#f7c844", "#fff6b0"), 7, shadow=0.08, light=0.12, hi_size=0.5, var=0.3,
+                  rim=False).replace(INK, INK_SOFT)
+
+
+def cloud(cx, cy, k):
+    bumps = [(-92, 18, 44), (-44, -10, 58), (16, -30, 66), (76, -4, 54), (118, 22, 40), (10, 26, 60), (-40, 30, 46), (70, 30, 46)]
+    bumps = [(cx + dx * k, cy + dy * k, r * k) for dx, dy, r in bumps]
+    out = []
+    for x, y, r in bumps:   # soft ink around the whole cloud
+        out.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r + 5)}" fill="{INK_SOFT}" opacity="0.55"/>')
+    for x, y, r in bumps:
+        out.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}" fill="{CLOUD[1]}"/>')
+    for x, y, r in bumps:   # lit tops, towards the sun
+        out.append(f'<circle cx="{f(x + r * 0.12)}" cy="{f(y - r * 0.16)}" r="{f(r * 0.9)}" fill="{CLOUD[0]}"/>')
+    x, y, r = bumps[2]
+    out.append(brush([(x - r * 0.2, y - r * 0.55), (x + r * 0.25, y - r * 0.62), (x + r * 0.55, y - r * 0.4)], 6 * k, "#ffffff", (0.3, 0.3)))
+    return "\n".join(out)
+
+
+def hill(cx, cy, r, tones, opacity=1.0, line=0.35, rng=None):
+    pts = ellipse_pts(cx, cy, r * 1.4, r, 14)
+    gid = uid("g")
+    g = (f'<linearGradient id="{gid}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="{tones[2]}"/>'
+         f'<stop offset="0.35" stop-color="{tones[0]}"/><stop offset="1" stop-color="{tones[1]}"/></linearGradient>')
+    out = [g, f'<path d="{path_d(pts)}" fill="url(#{gid})" opacity="{opacity}"/>']
+    if rng:   # a hint of texture: a few soft grass marks
+        for _ in range(int(r / 30)):
+            a = rng.uniform(-2.6, -0.5)
+            rr = rng.uniform(0.35, 0.85)
+            x, y = cx + math.cos(a) * r * 1.4 * rr, cy + math.sin(a) * r * rr
+            out.append(brush([(x - 9, y + 4), (x, y - 5), (x + 9, y + 4)], 3, tones[1], (0.3, 0.3), opacity=0.5))
+    out.append(f'<path d="{path_d(pts)}" fill="none" stroke="{INK_SOFT}" stroke-width="5" opacity="{line}"/>')
+    return "\n".join(out)
+
+
+def tree_line(rng, ground):
+    pts = [(-20, ground + 10)]
+    x = -20
+    while x < W + 40:
+        h = rng.uniform(40, 85)
+        w = rng.uniform(60, 110)
+        pts += [(x + w * 0.15, ground - h * 0.7), (x + w * 0.5, ground - h), (x + w * 0.85, ground - h * 0.75)]
+        x += w * 0.8
+    pts += [(W + 40, ground + 10)]
+    shape = pts
+    gid = uid("g")
+    return (f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{TREES[2]}"/>'
+            f'<stop offset="0.4" stop-color="{TREES[0]}"/><stop offset="1" stop-color="{TREES[1]}"/></linearGradient>'
+            f'<path d="{path_d(shape, tension=0.8)}" fill="url(#{gid})"/>'
+            f'<path d="{path_d(shape, tension=0.8)}" fill="none" stroke="{INK_SOFT}" stroke-width="4" opacity="0.3"/>')
+
+
+def meadow(ground, rng, keep_clear):
+    gid = uid("g")
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{GRASS[2]}"/>'
+           f'<stop offset="0.12" stop-color="{GRASS[0]}"/><stop offset="1" stop-color="{GRASS[1]}"/></linearGradient>',
+           f'<rect x="0" y="{ground}" width="{W}" height="{H - ground}" fill="url(#{gid})"/>']
+    # soft grass marks in the meadow
+    for _ in range(46):
+        x, y = rng.uniform(0, W), rng.uniform(ground + 30, H - 10)
+        out.append(brush([(x - 10, y + 5), (x, y - 6), (x + 10, y + 5)], 3.5, GRASS[1], (0.3, 0.3), opacity=0.55))
+    # the ground line
+    out.append(brush([(-10, ground + 1), (W / 2, ground), (W + 10, ground + 1)], 7, INK, (0, 0)))
+    # grass tufts breaking the ground line
+    x = 10
+    while x < W:
+        if not any(a <= x <= b for a, b in keep_clear):
+            k = rng.uniform(0.7, 1.2)
+            for dx, h, lean in ((-8, 18, -6), (0, 26, 2), (8, 17, 7)):
+                out.append(brush([(x + dx * k, ground + 6), (x + dx * k + lean * 0.4 * k, ground - h * 0.5 * k),
+                                  (x + dx * k + lean * k, ground - h * k)], 6 * k, GRASS[1], (0.0, 0.7)))
+                out.append(brush([(x + dx * k, ground + 6), (x + dx * k + lean * 0.4 * k, ground - h * 0.5 * k),
+                                  (x + dx * k + lean * k, ground - h * k)], 3 * k, GRASS[2], (0.0, 0.7), opacity=0.8))
+        x += rng.uniform(38, 80)
+    # flowers
+    placed = 0
+    tries = 0
+    while placed < 9 and tries < 200:
+        tries += 1
+        x = rng.uniform(60, W - 60)
+        if any(a - 30 <= x <= b + 30 for a, b in keep_clear):
+            continue
+        y = ground + rng.uniform(-6, 26)
+        out.append(flower(x, y, rng.choice([PETAL, PETAL, PETAL_PINK]), rng.uniform(0.8, 1.15)))
+        placed += 1
+    return "\n".join(out)
+
+
+def flower(x, y, petal, k):
+    out = [brush([(x, y + 22 * k), (x - 2 * k, y + 8 * k), (x, y)], 4 * k, GRASS[1], (0, 0.2))]
+    for i in range(5):
+        a = -math.pi / 2 + i * 2 * math.pi / 5
+        px, py = x + math.cos(a) * 9 * k, y + math.sin(a) * 9 * k
+        p = ellipse_pts(px, py, 7 * k, 5.5 * k, 8, rot=a)
+        out.append(fill(p, petal) + outline(p, 2.6 * k, 0.2, INK_SOFT))
+    out.append(fill(ellipse_pts(x, y, 5 * k, 5 * k), FLOWER_MID) + outline(ellipse_pts(x, y, 5 * k, 5 * k), 2.4 * k, 0.2, INK_SOFT))
+    return "\n".join(out)
+
+
+def nail(x, y, r=4.5):
+    return (fill(ellipse_pts(x, y, r + 1.6, r + 1.6), INK) + fill(ellipse_pts(x, y, r, r), METAL[0]) +
+            fill(ellipse_pts(x + r * 0.3, y - r * 0.3, r * 0.45, r * 0.45), METAL[2]))
+
+
+def post(x, y, w, h, ground):
+    pts = [(x, y, "c"), (x + w, y, "c"), (x + w, y + h, "c"), (x, y + h, "c")]
+    inner = [brush([(x + w * 0.35, y + 30), (x + w * 0.4, y + h * 0.4), (x + w * 0.32, y + h * 0.7)], 2.6, GRAIN, (0.2, 0.2), opacity=0.8),
+             brush([(x + w * 0.7, y + h * 0.45), (x + w * 0.66, y + h - 30)], 2.4, GRAIN, (0.2, 0.2), opacity=0.7)]
+    out = [contact_shadow(x + w / 2 + 4, ground + 4, w * 2.2, 9, 0.3),
+           shaded(pts, (WOOD[1], "#7a4c26", WOOD[0]), 6, inner="\n".join(inner), shadow=0.25, light=0.0, var=0.4)]
+    return "\n".join(out)
+
+
+def bracket(x, y, w):
+    """A metal plate where a post meets its shelf."""
+    plate = [(x - 8, y - 2, "c"), (x + w + 8, y - 2, "c"), (x + w + 8, y + 26, "c"), (x - 8, y + 26, "c")]
+    return shaded(plate, METAL, 4.5, shadow=0.2, light=0, var=0.3) + nail(x + 2, y + 12, 3.2) + nail(x + w - 2, y + 12, 3.2)
+
+
+def shelf(x0, y0, x1, y1, t, posts):
+    d = t
+    board = [(x0, y0, "c"), (x1, y1, "c"), (x1, y1 + d, "c"), (x0, y0 + d, "c")]
+    slope = (y1 - y0) / (x1 - x0)
+
+    def at(x, dy):
+        return (x, y0 + (x - x0) * slope + dy)
+    inner = [f'<path d="{poly_d([at(x0, 0), at(x1, 0), at(x1, 9), at(x0, 9)])}" fill="{WOOD[2]}" opacity="0.8"/>',
+             brush([at(x0 + 4, 9), at(x1 - 4, 9)], 2.5, WOOD[1], (0.05, 0.05), opacity=0.7)]
+    rng = random.Random(int(x0 * 7 + y0))
+    x = x0 + 30
+    while x < x1 - 80:
+        ln = rng.uniform(50, 120)
+        dy = rng.uniform(14, d - 6)
+        inner.append(brush([at(x, dy), at(x + ln * 0.5, dy - 1.5), at(x + ln, dy)], 2.8, GRAIN, (0.25, 0.25), opacity=0.85))
+        x += ln + rng.uniform(30, 90)
+    shadow = [at(x0 + 10, d), at(x1 - 6, d), at(x1 - 6, d + 16), at(x0 + 10, d + 16)]
+    out = [f'<path d="{poly_d(shadow)}" fill="{INK}" opacity="0.13"/>',
+           shaded(board, WOOD, 8, inner="\n".join(inner), shadow=0.0, light=0.0, var=0.5)]
+    for nx in [x0 + 16, x1 - 16] + [px + pw / 2 for px, py, pw, ph in posts if x0 < px + pw / 2 < x1]:
+        out.append(nail(*at(nx, d * 0.6)))
+    return "\n".join(out)
+
+
+def tray(x, y, w, h):
+    """An open wooden toolbox: back wall inside, a lower front board with nails."""
+    back = [(x, y, "c"), (x + w, y, "c"), (x + w, y + h, "c"), (x, y + h, "c")]
+    front_top = y + h * 0.58
+    front = [(x - 6, front_top, "c"), (x + w + 6, front_top, "c"), (x + w + 6, y + h + 4, "c"), (x - 6, y + h + 4, "c")]
+    inner_back = [f'<rect x="{x}" y="{y}" width="{w}" height="{h * 0.25}" fill="{INK}" opacity="0.12"/>',
+                  brush([(x + 30, y + 30), (x + w * 0.4, y + 28)], 2.5, "#6e4826", (0.2, 0.2), opacity=0.7),
+                  brush([(x + w * 0.55, y + 52), (x + w - 30, y + 50)], 2.5, "#6e4826", (0.2, 0.2), opacity=0.7)]
+    inner_front = [fill([(x - 6, front_top), (x + w + 6, front_top), (x + w + 6, front_top + 8), (x - 6, front_top + 8)], WOOD[2], 0.8),
+                   brush([(x + 40, front_top + 26), (x + w * 0.35, front_top + 24)], 2.8, GRAIN, (0.2, 0.2)),
+                   brush([(x + w * 0.5, front_top + 34), (x + w - 50, front_top + 32)], 2.8, GRAIN, (0.2, 0.2))]
+    out = [contact_shadow(x + w / 2 + 6, y + h + 6, w * 0.6, 14, 0.3),
+           shaded(back, ("#a8713f", "#8a5a30", "#c48a52"), 9, inner="\n".join(inner_back), shadow=0.0, light=0, var=0.4),
+           shaded(front, WOOD, 9, inner="\n".join(inner_front), shadow=0.12, light=0, var=0.4)]
+    for nx in (x + 12, x + w - 12):
+        out.append(nail(nx, front_top + 26))
+    return "\n".join(out)
+
+
+def level_svg(level):
+    reset_ids()
+    g = geometry(level)
+    sc = SCENERY[level]
+    ground = g["ground_y"]
+    rng = random.Random(level * 101)
+    tx, ty, tw, th = g["tray"]
+    out = [sky(ground), sun()]
+    for c in sc["clouds"]:
+        out.append(cloud(*c))
+    for (cx, cy), r in sc["far"]:
+        out.append(hill(cx, cy, r, (HILLS[2], HILLS[0], "#e3efd0"), 0.9, 0.2))
+    for (cx, cy), r in sc["hills"]:
+        out.append(hill(cx, cy, r, HILLS, 1.0, 0.35, rng))
+    out.append(tree_line(rng, ground))
+    keep = [(tx - 10, tx + tw + 10), (g["go"][0] - 120, g["go"][0] + 120)]
+    out.append(meadow(ground, rng, keep))
+    for px, py, pw, ph in g["posts"]:
+        out.append(post(px, py, pw, ph, ground))
+    for s in g["shelves"]:
+        out.append(shelf(*s, g["posts"]))
+    for px, py, pw, ph in g["posts"]:
+        # the plate sits where the post goes under the board
+        for x0, y0, x1, y1, t in g["shelves"]:
+            if x0 <= px + pw / 2 <= x1:
+                top = y0 + (px + pw / 2 - x0) * (y1 - y0) / (x1 - x0) + t
+                if abs(top - py) < 40:
+                    out.append(bracket(px, top - 2, pw))
+    out.append(tray(tx, ty, tw, th))
+    return svg("\n".join(out), (0, 0, W, H))
+
+
+def title_svg():
+    """The title screen: the same meadow with no shelves, posts or tray."""
+    reset_ids()
+    ground = 1040
+    rng = random.Random(7)
+    out = [sky(ground), sun()]
+    for c in [(250, 150, 0.9), (1560, 300, 0.8), (1150, 90, 0.6)]:
+        out.append(cloud(*c))
+    for (cx, cy), r in [((350, 1110), 480), ((1550, 1130), 500)]:
+        out.append(hill(cx, cy, r, (HILLS[2], HILLS[0], "#e3efd0"), 0.9, 0.2))
+    for (cx, cy), r in [((-40, 1220), 400), ((960, 1300), 460), ((1980, 1230), 400)]:
+        out.append(hill(cx, cy, r, HILLS, 1.0, 0.35, rng))
+    out.append(tree_line(rng, ground))
+    out.append(meadow(ground, rng, []))
+    return svg("\n".join(out), (0, 0, W, H))
+
+
+def files():
+    out = {f"bg/level-{n:02d}.svg": level_svg(n) for n in SCENERY}
+    out["bg/title.svg"] = title_svg()
+    return out

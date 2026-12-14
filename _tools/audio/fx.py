@@ -1,0 +1,434 @@
+"""Every sound effect in the game, synthesized from scratch. Cartoon, soft, non-verbal.
+
+Each function returns a mono float array at SR. build.py adds a touch of shared room
+reverb, trims, normalizes and writes game/audio/sfx/<name>.wav.
+The table FX at the bottom lists every sound with a one-line description; that table
+is also what CREDITS.md is written from.
+"""
+import numpy as np
+
+from synth import *
+
+SR = 32000
+
+
+def R(seed):
+    return np.random.default_rng(seed)
+
+
+def n_of(d):
+    return samples(d, SR)
+
+
+def thud(f0=140, f1=60, dur=0.22, tau=0.06, seed=1, grit=0.25, grit_lp=900):
+    """A soft body hitting something: falling sine plus a dull noise puff."""
+    n = n_of(dur)
+    x = sine(sweep(f0, f1, n, SR), n, SR) * env_exp(n, SR, 0.002, tau)
+    nz = lowpass(noise(n, R(seed)), grit_lp, SR) * env_exp(n, SR, 0.001, tau * 0.35)
+    return x + grit * nz / (np.max(np.abs(nz)) + 1e-9)
+
+
+def woodblock(f=800, dur=0.18, tau=0.035, seed=2, click=0.3):
+    n = n_of(dur)
+    x = additive(f, n, SR, [(1, 1.0, tau), (1.72, 0.45, tau * 0.6), (2.93, 0.2, tau * 0.35)])
+    x *= env_exp(n, SR, 0.0008, 10)
+    k = n_of(0.004)
+    c = bandpass(noise(k, R(seed)), 800, 4000, SR) * np.linspace(1, 0, k)
+    x[:k] += click * c / (np.max(np.abs(c)) + 1e-9)
+    return x
+
+
+def whoosh(f0, f1, dur, seed, q=1.6, attack=0.4, level=1.0):
+    """Air moving: noise through a bandpass that slides from f0 to f1."""
+    n = n_of(dur)
+    nz = noise(n, R(seed))
+    x = swept_bandpass(nz, sweep(f0, f1, n, SR), SR, q=q)
+    e = env_adsr(n, SR, dur * attack, dur * 0.1, 0.8, dur * (0.9 - attack - 0.1))
+    x *= e
+    return lowpass(x, 5000, SR) * level
+
+
+def bloop(f0, f1, dur, tau=None, harm=0.15):
+    """A bubbly pop: a quick pitch glide with a short tail."""
+    n = n_of(dur)
+    f = sweep(f0, f1, n, SR)
+    x = additive(f, n, SR, [(1, 1.0, None), (2, harm, None)])
+    return x * env_exp(n, SR, 0.002, tau or dur * 0.35)
+
+
+def boing(base, dur, depth=0.25, rate=14, rise=1.25, seed=3, metal=0.12):
+    """A spring: pitch wobbles fast and settles, rising a little, ringing out."""
+    n = n_of(dur)
+    t = secs(n, SR)
+    wob = 1 + depth * np.exp(-t / (dur * 0.35)) * np.sin(TAU * rate * t)
+    f = base * sweep(1.0, rise, n, SR) * wob
+    x = additive(f, n, SR, [(1, 1.0, None), (2, 0.25, dur * 0.3), (2.9, metal, dur * 0.15)])
+    x *= env_exp(n, SR, 0.003, dur * 0.38)
+    return lowpass(x, 4500, SR)
+
+
+def voice(f, peaks, dur, attack=0.03, release=0.08, breath=0.04, seed=4, harmonics=16, tilt=1.2):
+    """A wordless cartoon voice: a buzzy tone shaped by formants (vowel colour)."""
+    n = n_of(dur)
+    f = np.broadcast_to(np.asarray(f, dtype=float), (n,))
+    src = soft_saw(f, n, SR, harmonics=harmonics, tilt=tilt)
+    src += breath * lowpass(noise(n, R(seed)), 3000, SR)
+    x = formants(src, SR, peaks)
+    x *= env_adsr(n, SR, attack, 0.05, 0.85, release)
+    return lowpass(x, 4500, SR)
+
+
+def twinkle(notes, gap=0.06, dur=0.9, vel=0.7):
+    n = n_of(dur)
+    x = np.zeros(n)
+    for k, m in enumerate(notes):
+        g = glock(midi_hz(m), SR, vel * (1 - 0.12 * k), length=dur)
+        s = n_of(k * gap)
+        x[s:] += g[:n - s]
+    return x
+
+
+def mix(*items):
+    """Adds sounds of different lengths: mix(a, (b, 0.5), ...)."""
+    items = [i if isinstance(i, tuple) else (i, 1.0) for i in items]
+    out = np.zeros(max(len(x) for x, _ in items))
+    for x, g in items:
+        out[:len(x)] += x * g
+    return out
+
+
+def place(buf, x, at, gain=1.0):
+    s = n_of(at)
+    e = min(len(buf), s + len(x))
+    buf[s:e] += x[:e - s] * gain
+    return buf
+
+
+# ---------- ball ----------
+
+def ball_roll():
+    """1.2 s seamless loop: a soft wooden rumble with little bumps. Pitch and volume follow speed in game."""
+    n = n_of(1.2)
+    rng = R(10)
+    body = loop_noise(n, SR, rng, lambda f: np.where(f < 30, 0, 1 / (1 + (f / 180) ** 2)) * (1 + 0.6 * np.exp(-((f - 140) / 50) ** 2)))
+    mid = loop_noise(n, SR, rng, lambda f: np.exp(-((f - 700) / 300) ** 2))
+    t = secs(n, SR)
+    # bumps: 12 per loop (a whole number, so the loop stays seamless), uneven strengths
+    bumps = np.zeros(n)
+    for k in range(12):
+        c = k / 12 * 1.2 + rng.uniform(-0.015, 0.015)
+        bumps += rng.uniform(0.3, 1.0) * np.exp(-(((t - c + 0.6) % 1.2 - 0.6) / 0.012) ** 2)
+    x = body * (0.8 + 0.2 * np.sin(TAU * 5 * t / 1.2)) + 0.25 * mid * (0.4 + bumps)
+    return x
+
+
+def ball_bounce():
+    return mix(thud(170, 70, 0.26, 0.07, seed=11, grit=0.35),
+               (bloop(330, 240, 0.12, 0.04), 0.35))        # the rubbery 'bonk' on top
+
+
+def ball_squeak():
+    n = n_of(0.16)
+    t = secs(n, SR)
+    f = 950 + 380 * np.sin(np.pi * np.clip(t / 0.13, 0, 1)) ** 1.5
+    x = additive(f, n, SR, [(1, 1.0, None), (2, 0.18, None), (3, 0.05, None)])
+    return x * env_adsr(n, SR, 0.012, 0.03, 0.8, 0.05) * 0.8
+
+
+# ---------- pieces ----------
+
+def piece_pick():
+    x = bloop(320, 760, 0.11, 0.035)
+    return place(x, woodblock(1300, 0.04, 0.008, seed=20, click=0.4), 0, 0.15)
+
+
+def piece_lift():
+    return whoosh(450, 1500, 0.3, seed=21, attack=0.5, level=0.8)
+
+
+def piece_snap():
+    buf = np.zeros(n_of(0.95))
+    place(buf, woodblock(1100, 0.06, 0.012, seed=22, click=0.8), 0, 0.5)      # click
+    place(buf, bloop(620, 300, 0.16, 0.05, harm=0.3), 0.012, 0.9)             # pop
+    place(buf, thud(110, 70, 0.14, 0.04, seed=23, grit=0.2), 0.0, 0.5)        # weight
+    place(buf, twinkle([96, 100, 103], gap=0.055, dur=0.8, vel=0.6), 0.07, 0.35)   # sparkle (C7 E7 G7)
+    return buf
+
+
+def piece_back():
+    return whoosh(1600, 420, 0.42, seed=24, attack=0.25, level=0.8)
+
+
+def piece_wrong():
+    n = n_of(0.3)
+    f = sweep(250, 170, n, SR)
+    x = additive(f, n, SR, [(1, 1.0, 0.09), (2.4, 0.35, 0.03), (3.1, 0.15, 0.02)]) * env_exp(n, SR, 0.002, 10)
+    return mix(x, (thud(130, 70, 0.3, 0.05, seed=25, grit=0.3), 0.4))
+
+
+# ---------- buttons ----------
+
+def ui_go():
+    n = n_of(0.3)
+    f = sweep(200, 280, n, SR, "ease")
+    x = additive(f, n, SR, [(1, 1.0, None), (2, 0.35, 0.06), (3, 0.25, 0.04), (5, 0.08, 0.02)])
+    x *= env_exp(n, SR, 0.004, 0.09)
+    return mix(lowpass(x, 3000, SR), (thud(120, 60, 0.3, 0.06, seed=30, grit=0.15), 0.5))
+
+
+def ui_denied():
+    buf = np.zeros(n_of(0.42))
+    for k, (a, b) in enumerate([(200, 180), (170, 150)]):
+        n = n_of(0.16)
+        x = additive(sweep(a, b, n, SR), n, SR, [(1, 1.0, None), (2, 0.5, None), (3, 0.25, None)])
+        x *= env_adsr(n, SR, 0.008, 0.04, 0.7, 0.07)
+        place(buf, lowpass(x, 1500, SR), k * 0.17, 1.0)
+    return buf
+
+
+def ui_again():
+    buf = np.zeros(n_of(1.0))
+    for k, m in enumerate([72, 76, 79, 84]):
+        place(buf, marimba(midi_hz(m), SR, 0.9, R(31), length=0.9), k * 0.075, 1.0 - 0.1 * k)
+    return buf
+
+
+def ui_tap():
+    return mix(woodblock(700, 0.14, 0.03, seed=32, click=0.25), (bloop(500, 650, 0.06, 0.02), 0.3))
+
+
+def ui_pop():
+    return bloop(380, 900, 0.12, 0.04, harm=0.1) * 0.8
+
+
+def ui_wipe():
+    """The circle closes and opens again (about 0.45 s each way)."""
+    buf = np.zeros(n_of(1.15))
+    place(buf, whoosh(1800, 500, 0.5, seed=33, attack=0.6), 0, 1.0)
+    place(buf, whoosh(450, 1400, 0.55, seed=34, attack=0.3), 0.5, 0.8)
+    return buf
+
+
+# ---------- Pip ----------
+
+def pip_aim():
+    buf = np.zeros(n_of(0.16))
+    for k in range(4):
+        place(buf, woodblock(1900 + 150 * k, 0.03, 0.006, seed=40 + k, click=0.6), k * 0.03, 0.6 - 0.08 * k)
+    return lowpass(buf, 5000, SR)
+
+
+def pip_strike():
+    return mix(woodblock(820, 0.2, 0.04, seed=45, click=0.35), (thud(180, 100, 0.12, 0.03, seed=46, grit=0.2), 0.25))
+
+
+def box_whack():
+    x = woodblock(330, 0.24, 0.05, seed=47, click=0.5)
+    return mix(x, (thud(150, 70, 0.24, 0.06, seed=48, grit=0.5, grit_lp=1400), 0.7))
+
+
+def glove_boing():
+    buf = np.zeros(n_of(0.6))
+    place(buf, boing(310, 0.55, depth=0.2, rate=16, rise=1.15, seed=49), 0, 0.8)
+    place(buf, thud(160, 80, 0.15, 0.04, seed=50, grit=0.4), 0.0, 0.6)     # the punch
+    return buf
+
+
+def tail_boing():
+    buf = np.zeros(n_of(0.95))
+    place(buf, boing(175, 0.9, depth=0.3, rate=10, rise=1.6, seed=51, metal=0.08), 0, 1.0)
+    place(buf, thud(120, 55, 0.25, 0.07, seed=52, grit=0.3), 0, 0.5)
+    return buf
+
+
+def pip_eep():
+    """A tiny surprised squeak, rising: a synth 'eep', no words."""
+    n = n_of(0.22)
+    t = secs(n, SR)
+    f = sweep(820, 1450, n, SR, "ease") * (1 + 0.02 * np.sin(TAU * 28 * t))
+    return voice(f, [(1300, 700, 1.0), (2600, 900, 0.35)], 0.22, attack=0.01, release=0.06, harmonics=6, tilt=1.5) * 1.3
+
+
+def hat_pop():
+    n = n_of(0.1)
+    x = bloop(700, 1500, 0.08, 0.02, harm=0.05)
+    k = n_of(0.006)
+    x[:k] += 0.5 * bandpass(noise(k, R(53)), 600, 2500, SR) * np.linspace(1, 0, k)
+    return x
+
+
+def pip_cheer():
+    """Three playful rising squeaks: 'wee-wee-wee!'"""
+    buf = np.zeros(n_of(0.62))
+    for k, (a, b) in enumerate([(640, 900), (760, 1080), (880, 1320)]):
+        n = n_of(0.15)
+        t = secs(n, SR)
+        f = sweep(a, b, n, SR, "ease") * (1 + 0.025 * np.sin(TAU * 22 * t))
+        v = voice(f, [(1100, 700, 1.0), (2300, 800, 0.3)], 0.15, attack=0.012, release=0.05, harmonics=7, tilt=1.4)
+        place(buf, v, k * 0.17, 0.8 + 0.1 * k)
+    return buf
+
+
+def pip_gnaw():
+    """One crunch of teeth on wood: a little burst of crackle."""
+    n = n_of(0.12)
+    rng = R(54)
+    crack = np.zeros(n)
+    for _ in range(14):
+        i = int(rng.uniform(0, 0.08) * SR)
+        crack[i] += rng.uniform(0.4, 1.0) * rng.choice([-1, 1])
+    crack = bandpass(crack, 1200, 4200, SR)
+    body = bandpass(noise(n, rng), 300, 1200, SR) * env_exp(n, SR, 0.002, 0.03)
+    x = (crack / (np.max(np.abs(crack)) + 1e-9) + 0.4 * body / (np.max(np.abs(body)) + 1e-9)) * env_exp(n, SR, 0.003, 0.045)
+    return x
+
+
+def pip_tail_pat():
+    return thud(150, 80, 0.12, 0.03, seed=55, grit=0.6, grit_lp=1600)
+
+
+# ---------- Moss ----------
+
+def moss_lick():
+    """A happy slurp: a wet, gurgly whoosh that rises."""
+    n = n_of(0.42)
+    t = secs(n, SR)
+    nz = noise(n, R(60))
+    x = swept_bandpass(nz, sweep(380, 1300, n, SR, "ease"), SR, q=5)
+    x *= (0.55 + 0.45 * np.sin(TAU * 23 * t)) * env_adsr(n, SR, 0.06, 0.1, 0.8, 0.15)
+    tone = sine(sweep(300, 520, n, SR), n, SR) * env_adsr(n, SR, 0.05, 0.1, 0.5, 0.15) * 0.25
+    return lowpass(x / (np.max(np.abs(x)) + 1e-9) + tone, 3500, SR)
+
+
+def moss_yawn():
+    """A big soft yawn-hum: 'aaa-ohh', low and slow. No words."""
+    d = 1.5
+    n = n_of(d)
+    t = secs(n, SR)
+    f = np.interp(t, [0, 0.3, 0.9, 1.5], [125, 150, 118, 95]) * (1 + 0.012 * np.sin(TAU * 4.5 * t))
+    a = voice(f, [(720, 250, 1.0), (1150, 300, 0.45)], d, attack=0.25, release=0.5, breath=0.12, seed=61)
+    o = voice(f, [(450, 200, 1.0), (800, 250, 0.4)], d, attack=0.25, release=0.5, breath=0.12, seed=61)
+    blend = np.clip((t - 0.5) / 0.6, 0, 1)
+    return lowpass(a * (1 - blend) + o * blend, 2200, SR)
+
+
+def moss_tap():
+    return thud(110, 70, 0.1, 0.025, seed=62, grit=0.35, grit_lp=1100)
+
+
+def moss_catch():
+    buf = thud(95, 55, 0.3, 0.08, seed=63, grit=0.45)
+    return place(buf, pot_tonk(0.6), 0.01, 0.25)
+
+
+def pot_tonk(vel=1.0):
+    """The clay honey pot: a dull ceramic 'tonk'."""
+    n = n_of(0.3)
+    x = additive(620, n, SR, [(1, 1.0, 0.06), (2.32, 0.5, 0.035), (3.6, 0.25, 0.02), (5.1, 0.1, 0.012)])
+    return x * env_exp(n, SR, 0.0008, 10) * vel
+
+
+def moss_gulp():
+    """A big round gulp: a throat bloop falling in pitch."""
+    n = n_of(0.24)
+    t = secs(n, SR)
+    f = np.interp(t, [0, 0.05, 0.24], [170, 210, 95])
+    x = voice(f, [(420, 220, 1.0), (900, 300, 0.3)], 0.24, attack=0.01, release=0.08, harmonics=8, tilt=1.6, breath=0.02)
+    return mix((x, 1.2), (bloop(520, 260, 0.08, 0.025), 0.35))
+
+
+def honey_glug():
+    """Thick honey pouring: three slow, irregular bubbles."""
+    buf = np.zeros(n_of(0.42))
+    for k, (at, a, b) in enumerate([(0.0, 260, 470), (0.11, 230, 420), (0.24, 280, 520)]):
+        place(buf, bloop(a, b, 0.11, 0.035, harm=0.08), at, 0.9 - 0.1 * k)
+    return lowpass(buf, 1800, SR)
+
+
+def moss_pat():
+    return thud(85, 55, 0.12, 0.03, seed=64, grit=0.5, grit_lp=700)
+
+
+def moss_mmm():
+    """A satisfied, closed-mouth 'mmm': warm hum that lifts and settles."""
+    d = 1.0
+    n = n_of(d)
+    t = secs(n, SR)
+    f = np.interp(t, [0, 0.25, 0.6, 1.0], [128, 152, 150, 132]) * (1 + 0.015 * np.sin(TAU * 5 * t))
+    x = voice(f, [(250, 160, 1.0), (1000, 300, 0.12)], d, attack=0.08, release=0.35, breath=0.03, seed=65, harmonics=10, tilt=1.6)
+    return lowpass(x, 1400, SR)
+
+
+def moss_hmm():
+    """A puzzled 'hmm?' that rises at the end."""
+    d = 0.7
+    n = n_of(d)
+    t = secs(n, SR)
+    f = np.interp(t, [0, 0.35, 0.7], [118, 116, 175])
+    x = voice(f, [(260, 160, 1.0), (900, 300, 0.15)], d, attack=0.06, release=0.2, breath=0.04, seed=66, harmonics=10, tilt=1.5)
+    return lowpass(x, 1500, SR)
+
+
+# ---------- pot and hints ----------
+
+def pot_clink():
+    return mix(pot_tonk(1.0), (thud(200, 140, 0.1, 0.02, seed=70, grit=0.2), 0.3))
+
+
+def pot_fall():
+    """A gentle falling slide-whistle with a little air."""
+    n = n_of(0.65)
+    t = secs(n, SR)
+    f = sweep(1150, 480, n, SR, "ease") * (1 + 0.01 * np.sin(TAU * 6 * t))
+    x = additive(f, n, SR, [(1, 1.0, None), (2, 0.08, None)]) * env_adsr(n, SR, 0.05, 0.1, 0.8, 0.2)
+    return mix((x, 0.6), (whoosh(1200, 500, 0.65, seed=71, attack=0.3), 0.35))
+
+
+def hint_twinkle():
+    return twinkle([88, 91, 95, 100], gap=0.09, dur=1.2, vel=0.6)
+
+
+def hint_tap():
+    return woodblock(520, 0.1, 0.02, seed=72, click=0.15)
+
+
+# name: (function, description for CREDITS.md and _shared/audio.md)
+FX = {
+    "ball_roll": (ball_roll, "ball rolling loop (pitch and volume follow speed)"),
+    "ball_bounce": (ball_bounce, "ball bounce / thud (volume follows impact)"),
+    "ball_squeak": (ball_squeak, "rubber squeak when the ball squashes hard"),
+    "piece_pick": (piece_pick, "pick up a piece: pop"),
+    "piece_lift": (piece_lift, "piece lifts: small rising whoosh"),
+    "piece_snap": (piece_snap, "piece snaps in: click, pop and sparkle twinkle"),
+    "piece_back": (piece_back, "piece slides back to the tray: falling whoosh"),
+    "piece_wrong": (piece_wrong, "piece dropped in the wrong place: soft bonk"),
+    "ui_go": (ui_go, "Go button press: chunky boop"),
+    "ui_denied": (ui_denied, "grey Go pressed: two low 'nuh-uh' bonks"),
+    "ui_again": (ui_again, "play-again button: marimba run"),
+    "ui_tap": (ui_tap, "arrow and house buttons: wooden tap"),
+    "ui_pop": (ui_pop, "a button pops in"),
+    "ui_wipe": (ui_wipe, "circle wipe between levels: whoosh in, whoosh out"),
+    "pip_aim": (pip_aim, "Pip's aiming wiggle: tiny wooden rattle"),
+    "pip_strike": (pip_strike, "Pip's cue strike: wooden tock"),
+    "box_whack": (box_whack, "stick whacks the spring box"),
+    "glove_boing": (glove_boing, "spring glove punches out: boing"),
+    "tail_boing": (tail_boing, "ball lands on Pip's tail springboard: big BOING"),
+    "pip_eep": (pip_eep, "Pip's surprised 'eep' (synth squeak)"),
+    "hat_pop": (hat_pop, "Pip's hat pops up"),
+    "pip_cheer": (pip_cheer, "Pip cheers: three rising squeaks"),
+    "pip_gnaw": (pip_gnaw, "Pip gnaws his stick: one crunch"),
+    "pip_tail_pat": (pip_tail_pat, "Pip's tail pats the ground"),
+    "moss_lick": (moss_lick, "Moss licks honey off his paw: slurp"),
+    "moss_yawn": (moss_yawn, "Moss yawns: soft low hum"),
+    "moss_tap": (moss_tap, "Moss taps his foot"),
+    "moss_catch": (moss_catch, "Moss catches the pot: soft thump"),
+    "moss_gulp": (moss_gulp, "Moss gulps honey"),
+    "honey_glug": (honey_glug, "honey glugs out of the pot"),
+    "moss_pat": (moss_pat, "Moss pats his belly"),
+    "moss_mmm": (moss_mmm, "Moss's satisfied 'mmm' hum"),
+    "moss_hmm": (moss_hmm, "Moss shrugs: puzzled 'hmm?'"),
+    "pot_clink": (pot_clink, "honey pot wobbles / is set down: clay clink"),
+    "pot_fall": (pot_fall, "honey pot falls: gentle slide-whistle whoosh"),
+    "hint_twinkle": (hint_twinkle, "hint sparkle twinkle"),
+    "hint_tap": (hint_tap, "hint glove taps"),
+}

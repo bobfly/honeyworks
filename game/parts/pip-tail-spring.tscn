@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tail_spring.gd" id="1"]
+
+[node name="PipTailSpring" type="StaticBody2D"]
+script = ExtResource("1")
+shape_size = Vector2(236, 166)
+grab_extents = Vector2(150, 110)
+ghost_size = Vector2(240, 172)
+sparkle_extents = Vector2(110, 60)
+tray_scale = 0.62
+friction = 0.9
+bounce = 0.1
+catch_half_width = 230.0
+launch_apex = Vector2(1372, 120)
+squash_depth = 22.0
+catch_height = 300.0

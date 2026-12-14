@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="55 306 356 78" width="356" height="78">
+<defs>
+  <radialGradient id="pfur" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#e59448"/><stop offset="0.7" stop-color="#c46a25"/><stop offset="1" stop-color="#9c4f17"/></radialGradient>
+  <radialGradient id="pbelly" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe6c2"/><stop offset="1" stop-color="#f0c28a"/></radialGradient>
+  <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b5038"/><stop offset="1" stop-color="#3d2b1c"/></linearGradient>
+  <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#f2a900"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#9a6634"/></linearGradient>
+  <clipPath id="pbody"><path id="pbodyP" d="M230 250 C320 245 360 320 352 395 C345 460 300 485 230 485 C160 485 115 460 108 395 C100 320 140 255 230 250 Z"/></clipPath>
+  <clipPath id="tailc"><path id="tailP" d="M320 420 C380 380 470 385 500 430 C515 470 480 500 430 498 C380 496 330 470 310 455 Z"/></clipPath>
+</defs>
+<g stroke="#2a160a" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M70 345 L400 320 L402 342 L72 368 Z" fill="url(#wood)" stroke-width="6"/>
+  <path d="M310 326 C315 336 325 336 330 324" fill="#fbe3bb" stroke-width="4"/>
+  <path d="M110 352 L190 346 M240 340 L290 336" stroke="#7a4a20" stroke-width="3"/>
+  <path d="M72 356 C60 350 60 365 72 368" fill="#e8c08a" stroke-width="4"/>
+  <ellipse cx="150" cy="352" rx="26" ry="22" fill="url(#pfur)" stroke-width="7"/>
+  <ellipse cx="300" cy="338" rx="26" ry="22" fill="url(#pfur)" stroke-width="7"/>
+  <path d="M140 345 L140 360 M155 343 L155 360 M290 331 L290 346 M305 329 L305 346" stroke-width="3"/>
+</g>
+</svg>

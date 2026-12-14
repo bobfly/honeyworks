@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="81 59 306 238" width="306" height="238">
+<defs>
+  <radialGradient id="pfur" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#e59448"/><stop offset="0.7" stop-color="#c46a25"/><stop offset="1" stop-color="#9c4f17"/></radialGradient>
+  <radialGradient id="pbelly" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe6c2"/><stop offset="1" stop-color="#f0c28a"/></radialGradient>
+  <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b5038"/><stop offset="1" stop-color="#3d2b1c"/></linearGradient>
+  <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#f2a900"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#9a6634"/></linearGradient>
+  <clipPath id="pbody"><path id="pbodyP" d="M230 250 C320 245 360 320 352 395 C345 460 300 485 230 485 C160 485 115 460 108 395 C100 320 140 255 230 250 Z"/></clipPath>
+  <clipPath id="tailc"><path id="tailP" d="M320 420 C380 380 470 385 500 430 C515 470 480 500 430 498 C380 496 330 470 310 455 Z"/></clipPath>
+</defs>
+<g stroke="#2a160a" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M235 70 C320 65 365 120 360 185 C355 250 300 285 235 285 C170 285 112 250 108 185 C105 120 150 75 235 70 Z" fill="url(#pfur)" stroke-width="8"/>
+  <path d="M360 160 C355 240 300 280 220 288 C330 290 370 230 360 160 Z" fill="#6b3510" opacity="0.3" stroke="none"/>
+  <path d="M110 200 C85 205 85 225 105 225 C90 235 100 250 120 240" fill="url(#pfur)" stroke-width="6"/>
+  <path d="M358 200 C383 205 383 225 363 225 C378 235 368 250 348 240" fill="url(#pfur)" stroke-width="6"/>
+  <circle cx="140" cy="100" r="24" fill="url(#pfur)" stroke-width="7"/>
+  <circle cx="330" cy="100" r="24" fill="url(#pfur)" stroke-width="7"/>
+  <circle cx="141" cy="102" r="11" fill="#e8a98a" stroke-width="4"/>
+  <circle cx="329" cy="102" r="11" fill="#e8a98a" stroke-width="4"/>
+  <path d="M235 175 C290 172 315 205 310 232 C305 262 270 272 235 272 C200 272 165 262 160 232 C155 205 180 172 235 175 Z" fill="url(#pbelly)" stroke-width="6"/>
+  <path d="M185 228 C200 262 270 262 285 228" fill="none" stroke-width="6"/>
+  <path d="M213 238 L213 282 C213 290 234 290 234 282 L234 240 Z" fill="#fffdf5" stroke-width="5"/>
+  <path d="M234 240 L234 282 C234 290 255 290 255 282 L255 238 Z" fill="#fffdf5" stroke-width="5"/>
+  <path d="M212 200 C215 185 255 185 258 200 C258 213 245 218 235 218 C225 218 212 213 212 200 Z" fill="#2a160a" stroke-width="4"/>
+  <ellipse cx="226" cy="196" rx="8" ry="4" fill="#fff" opacity="0.7" stroke="none"/>
+  <path d="M175 215 L130 205 M175 225 L128 228 M295 215 L340 205 M295 225 L342 228" stroke-width="3"/>
+  <ellipse cx="160" cy="245" rx="18" ry="10" fill="#ff7b7b" opacity="0.45" stroke="none"/>
+  <ellipse cx="310" cy="245" rx="18" ry="10" fill="#ff7b7b" opacity="0.45" stroke="none"/>
+  <ellipse cx="195" cy="148" rx="28" ry="33" fill="#fff" stroke-width="6"/>
+  <ellipse cx="275" cy="148" rx="28" ry="33" fill="#fff" stroke-width="6"/>
+</g>
+</svg>

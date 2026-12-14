@@ -1,0 +1,22 @@
+---
+title: Title screen
+description: the first screen - logo, Pip and Moss, New game / Continue / Settings / Exit
+status: built
+---
+# Title screen
+
+As built (2026-12-14). Godot: `game/scenes/title.tscn`, script `game/scripts/title.gd`. The app opens here (`game/scripts/boot.gd` -> `Game.open_start()`), with "Meadow Tea" playing; the music never restarts when screens change. Previews: [title](../previews/honeyworks-title-v4.png), [buttons before](../previews/buttons-before.png) / [after](../previews/buttons-after.png) the icon padding, [logo rounds](../previews/logo-round-1.png) ([2](../previews/logo-round-2.png), [3](../previews/logo-round-3.png)), [first Honeyworks title](../previews/honeyworks-title.png), [app icon](../previews/honeyworks-icon.png), [title before the rename](../previews/menu-title.png), [settings](../previews/menu-settings.png), [start over?](../previews/menu-confirm.png).
+
+- Look: the storybook meadow without shelves (`game/art/bg/title.svg`), the "Moss & Pip's HONEYWORKS" logo at the top (`game/art/ui/logo/`, made by `_tools/art/run.sh logo.py`): "HONEYWORKS" big on a gentle arch with a little bounce per letter, honey gradient with a gloss band and bevel, an amber 3D drop, a thick ink outline, one cream sticker outline round the whole logo and a soft shadow; the O of WORKS is an orange cog; "MOSS & PIP'S" in cream on a teal ribbon above; three twinkles. It drops in with a soft bounce when the title opens, then floats; a little bee flies figure-eights by the ribbon. Letters are the Fredoka font's outlines (SIL OFL 1.1, see `game/CREDITS.md`), which is also the font of every label in the game, Pip (left) and Moss (right) standing on the grass doing their idle animations, with their idle sounds.
+- Buttons, icon first (the label is for grown-ups). Every icon sits in its button by the padding rule in `_shared/art-style.md` (`game/scripts/icon_fit.gd`). Honey drips on the logo were tried twice (2026-12-14) and dropped at Bob's request: the lettering stays clean.
+  - Continue (green pill, bold right arrow, gently pulsing): only once a game was started. Two dots under the label show how far the child got (filled = reached). Opens the highest level reached.
+  - New game (play triangle): green and pulsing when there is no progress, then it opens level 01 straight away; orange under Continue when there is progress, then it asks first.
+  - Settings (round teal button with a gear) and Exit (round red button with a door), side by side with small captions.
+- "Start over?" / "Leave the game?": a cream board over a dimmed screen with a big green check and a big red cross (192 px). The cross (or back) closes it and changes nothing. The check on "Start over?" resets the progress to level 01 and opens it; on "Leave the game?" it closes the app. Exit always asks, so a child's tap can't close the game by accident.
+- Settings: a cream board with a gear, two big sliders (music note = music, speaker = sound effects) with 108 px knobs; touch the knob or anywhere on the track and drag. The honey fill shows the level; little ticks grow taller to the right. The far left is silent. Changes are heard live (the music plays on); letting go of the sound-effects slider plays a little test "snap". A green back arrow closes it. The default (70 %) is the designed mix; the top is +3 dB. Saved in `user://settings.cfg` with the mute.
+- The speaker button (top right corner, everywhere) still mutes everything on top of the sliders; unmuting brings the slider levels back.
+- Back (the Android back gesture, Escape on a keyboard): on the title it closes a question or Settings, or asks "Leave the game?"; in a level it goes to the title.
+- In every level a small orange house in the top-right corner (next to the speaker) goes to the title. After a win on level 02 the house next to "play again" also goes to the title (it used to go to level 01).
+- Changes between screens use the circle wipe; the music dips a little under it.
+- Progress: `user://progress.cfg` keeps `unlocked` (highest level reached) and `played` (a game was started; Continue shows).
+- Checks: `godot --headless --path game -- --autotest=menu` (26 checks: no Continue on fresh data, Continue after a level-01 win opens level 02, New game asks when there is progress and the cross keeps it, the check resets it, sliders change the buses and persist after a reload, mute over sliders, back from a level / Settings / the title, Exit asks and quits). The soak test also goes through the title and Settings every cycle.

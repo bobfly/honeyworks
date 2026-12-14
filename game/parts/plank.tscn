@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/draggable_part.gd" id="1"]
+
+[node name="Plank" type="StaticBody2D"]
+script = ExtResource("1")
+art = "res://art/plank.svg"
+art_scale = 0.98
+shape_size = Vector2(392, 36)
+grab_extents = Vector2(230, 80)
+ghost_size = Vector2(392, 42)
+sparkle_extents = Vector2(190, 18)
+tray_scale = 1.0
+friction = 0.9
+bounce = 0.05

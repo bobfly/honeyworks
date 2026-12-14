@@ -1,0 +1,37 @@
+# Godot's cache (it rebuilds it on open). The *.import files next to the assets stay in git.
+.godot/
+game/.godot/
+*.translation
+export_credentials.cfg
+
+# Builds and exports
+build/
+*.apk
+*.aab
+*.ipa
+*.idsig
+
+# Signing keys never go in git
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Python tool environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
