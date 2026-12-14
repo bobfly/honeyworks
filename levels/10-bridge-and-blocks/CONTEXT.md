@@ -1,7 +1,7 @@
 ---
 title: 10 - Bridge and Blocks
 description: three pieces of two kinds: a plank bridge gets the ball to a row of blocks with two gaps; the row topples into the pot
-status: idea
+status: built
 parts: [ball, plank, block, honey-pot]
 characters: [moss-bear, pip-beaver]
 ---

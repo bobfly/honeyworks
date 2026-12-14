@@ -124,7 +124,7 @@ func _on_run_started() -> void:
 
 func _level_process(delta: float) -> void:
 	if state == State.RUNNING and not _chain_started and not ball.freeze \
-			and ball.position.x + 44.0 >= row.first_face_x() - 3.0:
+			and absf(ball.position.y - (ROW_Y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 3.0:
 		_chain_started = true
 		ball.linear_velocity = Vector2(-140, -40)
 		moss.look_at_global(row.centre(SLOTS.size() - 1))
