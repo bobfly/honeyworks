@@ -10,3 +10,4 @@
 - [07 - Windy Sail](07-windy-sail/CONTEXT.md) - the ball never touches the pot - it spins a paddle wheel, the wheel turns a fan, and the wind sails a little leaf boat with the pot to Moss (idea)
 - [08 - Tumbling Blocks](08-tumbling-blocks/CONTEXT.md) - a row of tall wooden blocks; the child stands two missing ones in the gaps so the whole row topples domino-style into the pot (idea)
 - [09 - Big Honey Machine](09-big-honey-machine/CONTEXT.md) - a big machine with three missing pieces the child already knows - springboard, bumper and paddle fan - in one long chain (idea)
+- [10 - Bucket Lift](10-bucket-lift/CONTEXT.md) - Moss sits up in a treehouse; the ball drops into a bucket that sinks and, over the pulley, lifts the honey bucket up to him (idea)
