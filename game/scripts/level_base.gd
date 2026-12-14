@@ -23,6 +23,7 @@ var tray_rect := Rect2(40, 1066, 560, 116)
 ## texture made by _tools/art/background.py from the shapes recorded here.
 var _art_shelves: Array = []
 var _art_posts: Array = []
+var _art_rocks: Array = []
 var ball_start := Vector2.ZERO
 var pot_start := Vector2.ZERO
 ## Seconds a run may take before it counts as a miss.
@@ -130,7 +131,7 @@ func _add_background() -> void:
 func _dump_geometry() -> void:
 	var data := {"level": level_number, "ground_y": GROUND_Y, "go": [GO_POS.x, GO_POS.y],
 		"tray": [tray_rect.position.x, tray_rect.position.y, tray_rect.size.x, tray_rect.size.y],
-		"shelves": _art_shelves, "posts": _art_posts}
+		"shelves": _art_shelves, "posts": _art_posts, "rocks": _art_rocks}
 	print("GEOMETRY " + JSON.stringify(data))
 	Game.quit(0)
 
@@ -148,6 +149,16 @@ func shelf(top_left: Vector2, top_right: Vector2, thickness := 30.0) -> StaticBo
 	var d := Vector2(0, thickness)
 	_art_shelves.append([top_left.x, top_left.y, top_right.x, top_right.y, thickness])
 	return static_poly(PackedVector2Array([top_left, top_right, top_right + d, top_left + d]), Color(0, 0, 0, 0))
+
+## A round rock sitting on the ground (a seesaw's pivot): a half oval, centre x, half
+## width, height. Collision here, picture in the baked background.
+func rock(center_x: float, half_width: float, height: float) -> StaticBody2D:
+	_art_rocks.append([center_x, half_width, height])
+	var pts := PackedVector2Array()
+	for i in range(17):
+		var a := PI * float(i) / 16.0
+		pts.append(Vector2(center_x - cos(a) * half_width, GROUND_Y + 2.0 - sin(a) * (height + 2.0)))
+	return static_poly(pts, Color(0, 0, 0, 0))
 
 func static_poly(points: PackedVector2Array, color: Color) -> StaticBody2D:
 	var body := StaticBody2D.new()

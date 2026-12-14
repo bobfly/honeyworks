@@ -5,6 +5,7 @@ extends Node
 const LEVELS := [
 	"res://levels/01-honey-for-moss.tscn",
 	"res://levels/02-pips-bouncy-tail.tscn",
+	"res://levels/03-honey-seesaw.tscn",
 ]
 const TITLE := "res://scenes/title.tscn"
 const SAVE_PATH := "user://progress.cfg"
@@ -84,6 +85,8 @@ func start_level() -> int:
 			return 1
 		"solve2", "fail2a", "fail2b", "dump2":
 			return 2
+		"solve3", "fail3a", "fail3b", "dump3":
+			return 3
 	return 0
 
 ## The level Continue opens: the highest one reached.

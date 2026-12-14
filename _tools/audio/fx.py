@@ -241,6 +241,23 @@ def tail_boing():
     return buf
 
 
+def seesaw_thump():
+    """Level 03: the ball slams the seesaw's end down - a big hollow wooden THUMP."""
+    buf = np.zeros(n_of(0.5))
+    place(buf, thud(105, 48, 0.4, 0.1, seed=91, grit=0.5, grit_lp=1200), 0, 1.0)
+    place(buf, woodblock(210, 0.3, 0.06, seed=92, click=0.4), 0, 0.7)
+    return buf
+
+
+def pot_launch():
+    """Level 03: the pot is flung up - a rising slide-whistle 'fwoop' with air."""
+    n = n_of(0.5)
+    t = secs(n, SR)
+    f = sweep(430, 1250, n, SR, "ease") * (1 + 0.012 * np.sin(TAU * 7 * t))
+    x = additive(f, n, SR, [(1, 1.0, None), (2, 0.1, None)]) * env_adsr(n, SR, 0.02, 0.08, 0.8, 0.18)
+    return mix((x, 0.6), (whoosh(500, 1400, 0.5, seed=93, attack=0.1), 0.4))
+
+
 def pip_eep():
     """A tiny surprised squeak, rising: a synth 'eep', no words."""
     n = n_of(0.22)
@@ -413,6 +430,8 @@ FX = {
     "box_whack": (box_whack, "stick whacks the spring box"),
     "glove_boing": (glove_boing, "spring glove punches out: boing"),
     "tail_boing": (tail_boing, "ball lands on Pip's tail springboard: big BOING"),
+    "seesaw_thump": (seesaw_thump, "level 03: the ball slams the seesaw's end down"),
+    "pot_launch": (pot_launch, "level 03: the seesaw flings the honey pot up"),
     "pip_eep": (pip_eep, "Pip's surprised 'eep' (synth squeak)"),
     "hat_pop": (hat_pop, "Pip's hat pops up"),
     "pip_cheer": (pip_cheer, "Pip cheers: three rising squeaks"),

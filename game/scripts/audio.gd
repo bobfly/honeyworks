@@ -44,6 +44,8 @@ const BANK := {
 	"box_whack": {"file": "box-whack", "db": 0.0, "max": 1},
 	"glove_boing": {"file": "glove-boing", "db": -3.0, "max": 1},
 	"tail_boing": {"file": "tail-boing", "db": 0.0, "max": 1},
+	"seesaw_thump": {"file": "seesaw-thump", "db": 0.0, "max": 1},
+	"pot_launch": {"file": "pot-launch", "db": -4.0, "max": 1},
 	"pip_eep": {"file": "pip-eep", "db": -5.0, "max": 1},
 	"hat_pop": {"file": "hat-pop", "db": -6.0, "max": 1},
 	"pip_cheer": {"file": "pip-cheer", "db": -6.0, "max": 1, "gap": 0.4},

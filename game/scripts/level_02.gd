@@ -39,9 +39,6 @@ func _init() -> void:
 	tray_rect = Rect2(40, 1060, 790, 126)
 	run_limit = 12.0
 
-func _after_win_level() -> int:
-	return level_number   # no level 03 yet: play this one again
-
 func _build_level() -> void:
 	post(Rect2(90, 410, 26, GROUND_Y - 410))
 	post(Rect2(1010, 490, 26, GROUND_Y - 490))
@@ -188,7 +185,7 @@ func _autotest(mode: String, checks: Array) -> void:
 		checks.append(["ball bounced off Pip's tail while Pip stayed on the top shelf", bounced and pip_at_bounce.distance_to(PIP_AT) < 1.0])
 		checks.append(["level won (%.1f s)" % waited, won])
 		await wait(4.0)
-		checks.append(["play-again button shows, with the retry arrow", again_button.visible and again_button.icon == "retry"])
+		checks.append(["next-level button shows, with the arrow", again_button.visible and again_button.icon == "next"])
 		checks.append(["small home button shows", home_button.visible])
 		check_sounds(checks, ["ui_denied", "hint_twinkle", "piece_pick", "piece_wrong", "piece_back", "piece_snap", "ui_go",
 			"pip_aim", "pip_strike", "box_whack", "glove_boing", "ball_roll", "tail_boing", "pip_eep", "hat_pop", "pot_clink",

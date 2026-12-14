@@ -19,6 +19,7 @@ Each material has three tones: **base**, **shadow** (cel shadow, on the side awa
 | Flowers | `#fffaf0` | `#ffd23f` centre | `#ffa9bf` pink | |
 | Wood | `#c98d4e` | `#9c6433` | `#e6b77c` | grain `#7d4e27` |
 | Metal (brackets, nails) | `#a2adb5` | `#6f7b85` | `#e8eef2` | |
+| Stone (the seesaw rock) | `#b9b1a4` | `#8e8578` | `#dcd6cb` | warm grey, softer than the metal |
 | Honey | `#ffb81f` | `#e0890f` | `#ffe27a` | |
 | Clay (honey pot) | `#d9773a` | `#a8532a` | `#f2a066` | |
 | Cloth (pot lid) | `#f4e6c4` | `#d8c194` | `#fffaf0` | string `#c0493a` |

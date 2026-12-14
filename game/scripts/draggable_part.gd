@@ -22,6 +22,9 @@ extends StaticBody2D
 
 var tray_pos := Vector2.ZERO
 var goal_pos := Vector2.ZERO
+## The angle it snaps in at (a plank laid over a rock is tilted). In the tray and in the
+## hand it is level.
+var goal_rot := 0.0
 var snap_distance := 230.0
 ## The outline brightens when the held piece is closer than this.
 var ghost_range := 700.0
@@ -73,6 +76,7 @@ func attach_helpers(level: Node2D, ghost_always_shown: bool) -> void:
 	target.size = ghost_size
 	target.always_shown = ghost_always_shown
 	target.position = goal_pos
+	target.rotation = goal_rot
 	level.add_child(target)
 	sparkles = CPUParticles2D.new()
 	sparkles.position = goal_pos
@@ -117,13 +121,18 @@ func lift() -> void:
 	_look_tween = create_tween().set_parallel()
 	_look_tween.tween_property(look, "scale", Vector2.ONE * 1.08, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_look_tween.tween_property(shadow, "modulate:a", 0.25, 0.15)
+	if rotation != 0.0:
+		_look_tween.tween_property(self, "rotation", 0.0, 0.15)
 
 ## Glides into its spot with a squash-and-stretch pop and a burst of sparkles.
 func snap() -> void:
 	placed = true
 	_kill_tweens()
-	_move_tween = create_tween()
+	_move_tween = create_tween().set_parallel()
 	_move_tween.tween_property(self, "position", goal_pos, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_move_tween.tween_property(self, "rotation", goal_rot, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	sparkles.position = goal_pos
+	sparkles.rotation = goal_rot
 	_look_tween = create_tween()
 	_look_tween.parallel().tween_property(shadow, "modulate:a", 0.0, 0.15)
 	_look_tween.parallel().tween_property(look, "scale", Vector2(1.16, 0.78), 0.1)
@@ -142,8 +151,9 @@ func send_back() -> void:
 	_look_tween = create_tween().set_parallel()
 	_look_tween.tween_property(shadow, "modulate:a", 0.0, 0.15)
 	_look_tween.tween_property(look, "scale", Vector2.ONE * tray_scale, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_move_tween = create_tween()
+	_move_tween = create_tween().set_parallel()
 	_move_tween.tween_property(self, "position", tray_pos, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_move_tween.tween_property(self, "rotation", 0.0, 0.3)
 
 func _kill_tweens() -> void:
 	for t: Tween in [_look_tween, _move_tween]:

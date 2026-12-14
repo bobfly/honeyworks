@@ -62,6 +62,8 @@ Today every sound is rule 1: synthesized by our own code. No samples, recordings
 | `pip_strike` | Pip's cue strike (wooden tock) |
 | `box_whack`, `glove_boing` | level 02: the stick whacks the spring box; the glove punches out |
 | `tail_boing` | level 02: the ball lands on Pip's tail springboard |
+| `seesaw_thump` | level 03: the ball slams the seesaw's raised end down (big hollow wooden thump) |
+| `pot_launch` | level 03: the seesaw flings the honey pot up (rising slide-whistle "fwoop") |
 | `pip_eep`, `hat_pop` | Pip's boing reaction (synth squeak, hat pops up); `hat_pop` also when he pushes his hat back up (idle) |
 | `pip_cheer` | a piece snaps in; Pip's happy dance starts |
 | `pip_gnaw` | idle: four crunches as he gnaws his stick |

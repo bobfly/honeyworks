@@ -3,3 +3,4 @@
 
 - [01 - Honey for Moss](01-honey-for-moss/CONTEXT.md) - bridge a gap with one plank so the ball knocks the honey pot down to Moss (built)
 - [02 - Pip's Bouncy Tail](02-pips-bouncy-tail/CONTEXT.md) - bridge a gap, then bounce the ball off Pip's tail up to the honey shelf (built)
+- [03 - Honey Seesaw](03-honey-seesaw/CONTEXT.md) - a plank laid over a rock is a seesaw; the ball thumps one end and the pot flies off the other to Moss (built)

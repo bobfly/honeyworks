@@ -14,6 +14,8 @@ SCENERY = {
         "hills": [((300, 1180), 360), ((1250, 1250), 420)], "far": [((800, 1120), 520), ((1700, 1150), 420)]},
     2: {"clouds": [(560, 150, 0.95), (1000, 270, 0.75), (1560, 110, 0.9)],
         "hills": [((420, 1200), 380), ((1500, 1260), 440)], "far": [((150, 1130), 430), ((1050, 1110), 500)]},
+    3: {"clouds": [(300, 130, 0.85), (880, 220, 1.0), (1380, 140, 0.7)],
+        "hills": [((200, 1240), 420), ((1250, 1220), 380)], "far": [((700, 1120), 480), ((1600, 1140), 460)]},
 }
 
 
@@ -182,6 +184,24 @@ def shelf(x0, y0, x1, y1, t, posts):
     return "\n".join(out)
 
 
+def rock(cx, hw, h, ground):
+    """A round, friendly grey boulder half sunk in the grass (a seesaw's pivot)."""
+    pts = []
+    for i in range(17):
+        a = math.pi * i / 16
+        # a little lumpy, flatter on top where the plank rests
+        k = 1.0 + 0.04 * math.sin(i * 1.7)
+        pts.append((cx - math.cos(a) * hw * k, ground + 4 - math.sin(a) ** 0.8 * (h + 4)))
+    pts = rounded(pts, 6)
+    inner = [brush([(cx - hw * 0.45, ground - h * 0.35), (cx - hw * 0.2, ground - h * 0.5), (cx + hw * 0.05, ground - h * 0.42)],
+                   2.8, STONE[1], (0.2, 0.2), opacity=0.8),
+             brush([(cx + hw * 0.3, ground - h * 0.2), (cx + hw * 0.5, ground - h * 0.3)], 2.4, STONE[1], (0.2, 0.2), opacity=0.7),
+             fill(ellipse_pts(cx - hw * 0.5, ground - h * 0.15, 6, 4), STONE[1], 0.6),
+             fill(ellipse_pts(cx + hw * 0.15, ground - h * 0.6, 4, 3), STONE[1], 0.5)]
+    return (contact_shadow(cx + 6, ground + 4, hw * 1.15, 10, 0.3)
+            + shaded(pts, STONE, 8, shadow=0.24, light=0.14, inner="".join(inner), var=0.35))
+
+
 def tray(x, y, w, h):
     """An open wooden toolbox: back wall inside, a lower front board with nails."""
     back = [(x, y, "c"), (x + w, y, "c"), (x + w, y + h, "c"), (x, y + h, "c")]
@@ -222,6 +242,8 @@ def level_svg(level):
         out.append(post(px, py, pw, ph, ground))
     for s in g["shelves"]:
         out.append(shelf(*s, g["posts"]))
+    for cx, hw, h in g.get("rocks", []):
+        out.append(rock(cx, hw, h, ground))
     for px, py, pw, ph in g["posts"]:
         # the plate sits where the post goes under the board
         for x0, y0, x1, y1, t in g["shelves"]:

@@ -3,8 +3,9 @@ extends Node
 ## checks that nothing piles up.
 ##   godot --headless --path game --fixed-fps 60 -- --autotest=soak [--soak-cycles=50]
 ## One cycle: level 01 miss, retry with the plank, win, next button ->
-## level 02 miss with one piece, add the other, win, play-again button ->
-## level 02 again, quick win, house button -> title screen: Settings, move both
+## level 02 miss with one piece, add the other, win, next button ->
+## level 03 miss with one plank, add the other, win, play-again button ->
+## level 03 again, quick win, house button -> title screen: Settings, move both
 ## sliders, back, New game, yes -> level 01.
 ## Every time a level opens it logs the object counts; it passes only if the counts
 ## settle (no upward trend from the early cycles to the last) and orphans stay at 0.
@@ -20,7 +21,7 @@ const OBJECT_SLACK := 5
 const MEM_SLACK_MB := 0.05
 
 var cycles := 50
-## "L1"/"L2"/"L2b"/"T" -> {early, last, peak}: the floors (lowest counts) of the two
+## "L1"/"L2"/"L3"/"L3b"/"T" -> {early, last, peak}: the floors (lowest counts) of the two
 ## windows. Only these few are kept: storing every sample would itself grow memory
 ## and hide (or fake) a leak.
 var _samples := {}
@@ -44,18 +45,22 @@ func _run() -> void:
 		var l1 := await _level_opened("L1", c)
 		await _miss_then_win(l1, c)
 		l1.press_again()
-		# level 02: miss with one piece, add the other, win, play again
+		# level 02: miss with one piece, add the other, win, next
 		var l2 := await _level_opened("L2", c)
 		await _miss_then_win(l2, c)
 		l2.press_again()
-		# level 02 replayed: straight win, then the house button
-		var l2b := await _level_opened("L2b", c)
-		await _place(l2b, l2b.soak_pieces())
-		l2b.press_go()
-		await _run_over(l2b)
-		_expect(l2b.state == LevelBase.State.WON, "cycle %d L2 replay won" % c)
-		await _until(func(): return l2b.home_button.visible, 10.0)
-		l2b.press_home()
+		# level 03: miss with one plank, add the other, win, play again
+		var l3 := await _level_opened("L3", c)
+		await _miss_then_win(l3, c)
+		l3.press_again()
+		# level 03 replayed: straight win, then the house button
+		var l3b := await _level_opened("L3b", c)
+		await _place(l3b, l3b.soak_pieces())
+		l3b.press_go()
+		await _run_over(l3b)
+		_expect(l3b.state == LevelBase.State.WON, "cycle %d L3 replay won" % c)
+		await _until(func(): return l3b.home_button.visible, 10.0)
+		l3b.press_home()
 		# title screen: open Settings, move both sliders, back; New game, yes -> level 01
 		var t := await _title_opened(c)
 		t.open_settings()
@@ -129,7 +134,7 @@ func _title_opened(cycle: int) -> Node:
 ## A run with a piece missing (a miss and the automatic reset), then the full machine.
 func _miss_then_win(lvl: LevelBase, cycle: int) -> void:
 	var pieces := lvl.soak_pieces()
-	var missing := cycle % pieces.size()   # level 02 alternates which piece is left out
+	var missing := cycle % pieces.size()   # levels 02 and 03 alternate which piece is left out
 	var first := pieces.duplicate()
 	first.remove_at(missing)
 	await _place(lvl, first)

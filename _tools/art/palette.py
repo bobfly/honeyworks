@@ -11,6 +11,7 @@ PETAL, PETAL_PINK, FLOWER_MID = "#fffaf0", "#ffa9bf", "#ffd23f"
 WOOD = ("#c98d4e", "#9c6433", "#e6b77c")
 GRAIN = "#7d4e27"
 METAL = ("#a2adb5", "#6f7b85", "#e8eef2")
+STONE = ("#b9b1a4", "#8e8578", "#dcd6cb")   # the seesaw rock (level 03)
 HONEY = ("#ffb81f", "#e0890f", "#ffe27a")
 CLAY = ("#d9773a", "#a8532a", "#f2a066")
 CLOTH = ("#f4e6c4", "#d8c194", "#fffaf0")
