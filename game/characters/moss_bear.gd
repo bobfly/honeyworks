@@ -155,7 +155,7 @@ func _build_animations() -> void:
 		"Leaf:rotation": [[0.4, 0.25], [0.8, -0.15], [1.2, 0.0], [3.0, 0.2], [3.4, -0.1], [3.8, 0.0]],
 		# catch, glug-gulp three times while he chugs, set the pot down, mmm, pat-pat-pat
 		"sfx": [[0.2, "moss_catch"], [0.95, "honey_glug"], [1.1, "moss_gulp"], [1.3, "honey_glug"], [1.45, "moss_gulp"],
-			[1.65, "honey_glug"], [1.8, "moss_gulp"], [2.72, "pot_clink"], [2.75, "moss_mmm"],
+			[1.65, "honey_glug"], [1.8, "moss_gulp"], [2.72, "pot_clink"], [2.75, "moss_yum"],
 			[2.9, "moss_pat"], [3.2, "moss_pat"], [3.5, "moss_pat"]],
 	}, false, false)
 
@@ -165,6 +165,27 @@ func catch_point_global() -> Vector2:
 
 func do_shrug() -> void:
 	react("shrug", true)
+
+## After the chug Moss doesn't always say the same thing: a burp, "nom nom nom" or
+## "mm-YUM!", picked at random, never the same one twice in a row (also across levels).
+## The eat animation's track names "moss_yum"; this swaps in the pick.
+static var _last_after_chug := -1
+
+func _sfx(id: String) -> void:
+	if id != "moss_yum":
+		super(id)
+		return
+	var pick := randi() % 3
+	if pick == _last_after_chug:
+		pick = (pick + 1 + randi() % 2) % 3
+	_last_after_chug = pick
+	match pick:
+		0:
+			Audio.play("moss_burp")
+		1:
+			Audio.play("moss_nom")
+		_:
+			Audio.play("moss_yum")
 
 func catch_and_eat() -> void:
 	clear_look()

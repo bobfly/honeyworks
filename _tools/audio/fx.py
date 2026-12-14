@@ -366,14 +366,45 @@ def moss_pat():
     return thud(85, 55, 0.12, 0.03, seed=64, grit=0.5, grit_lp=700)
 
 
-def moss_mmm():
-    """A satisfied, closed-mouth 'mmm': warm hum that lifts and settles."""
-    d = 1.0
+def moss_burp():
+    """After the chug (one of three, picked at random): a big, round, friendly burp."""
+    d = 0.62
     n = n_of(d)
     t = secs(n, SR)
-    f = np.interp(t, [0, 0.25, 0.6, 1.0], [128, 152, 150, 132]) * (1 + 0.015 * np.sin(TAU * 5 * t))
-    x = voice(f, [(250, 160, 1.0), (1000, 300, 0.12)], d, attack=0.08, release=0.35, breath=0.03, seed=65, harmonics=10, tilt=1.6)
-    return lowpass(x, 1400, SR)
+    f = np.interp(t, [0, 0.08, 0.45, 0.62], [88, 104, 92, 78])
+    f = f * (1 + 0.06 * np.sin(TAU * 31 * t))   # the rattly croak of a burp
+    x = voice(f, [(420, 180, 1.0), (1050, 260, 0.35)], d, attack=0.02, release=0.18, breath=0.06, seed=94, harmonics=14, tilt=1.1)
+    x *= 1 + 0.35 * np.sin(TAU * 17 * t)
+    return lowpass(x, 1800, SR)
+
+
+def moss_nom():
+    """After the chug: 'nom nom nom' - three quick closed-mouth munches with a soft chomp."""
+    buf = np.zeros(n_of(0.95))
+    for i, (at, pitch) in enumerate([(0.0, 150), (0.28, 142), (0.56, 156)]):
+        d = 0.24
+        t = secs(n_of(d), SR)
+        f = np.interp(t, [0, 0.06, 0.24], [pitch * 0.9, pitch * 1.08, pitch])
+        hum = voice(f, [(270, 150, 1.0), (850, 260, 0.25)], d, attack=0.015, release=0.08, breath=0.03, seed=95 + i,
+                    harmonics=10, tilt=1.5)
+        place(buf, lowpass(hum, 1600, SR), at, 0.9)
+        place(buf, thud(170, 110, 0.06, 0.015, seed=98 + i, grit=0.2), at + 0.02, 0.35)   # the chomp
+    return buf
+
+
+def moss_yum():
+    """After the chug: a happy two-note 'mm-YUM!' hum that opens up and lifts (no words)."""
+    buf = np.zeros(n_of(0.95))
+    t1 = secs(n_of(0.24), SR)
+    a = voice(np.interp(t1, [0, 0.24], [138, 142]), [(260, 160, 1.0), (950, 300, 0.12)], 0.24,
+              attack=0.04, release=0.06, breath=0.03, seed=101, harmonics=10, tilt=1.6)
+    t2 = secs(n_of(0.6), SR)
+    f2 = np.interp(t2, [0, 0.15, 0.6], [165, 205, 190]) * (1 + 0.02 * np.sin(TAU * 6 * t2))
+    b = voice(f2, [(560, 190, 1.0), (1150, 280, 0.3)], 0.6, attack=0.03, release=0.25, breath=0.03, seed=102,
+              harmonics=12, tilt=1.4)
+    place(buf, lowpass(a, 1400, SR), 0.0, 0.8)
+    place(buf, lowpass(b, 2200, SR), 0.28, 1.0)
+    return buf
 
 
 def moss_hmm():
@@ -444,7 +475,9 @@ FX = {
     "moss_gulp": (moss_gulp, "Moss gulps honey"),
     "honey_glug": (honey_glug, "honey glugs out of the pot"),
     "moss_pat": (moss_pat, "Moss pats his belly"),
-    "moss_mmm": (moss_mmm, "Moss's satisfied 'mmm' hum"),
+    "moss_burp": (moss_burp, "after the chug (random pick): a big friendly burp"),
+    "moss_nom": (moss_nom, "after the chug (random pick): nom nom nom munches"),
+    "moss_yum": (moss_yum, "after the chug (random pick): a happy 'mm-YUM!' hum, no words"),
     "moss_hmm": (moss_hmm, "Moss shrugs: puzzled 'hmm?'"),
     "pot_clink": (pot_clink, "honey pot wobbles / is set down: clay clink"),
     "pot_fall": (pot_fall, "honey pot falls: gentle slide-whistle whoosh"),

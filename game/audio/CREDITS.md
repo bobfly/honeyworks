@@ -47,7 +47,9 @@ encode Ogg Vorbis.
 | `sfx/moss-gulp.wav` | Moss gulps honey | `_tools/audio/fx.py` `moss_gulp()` | original, synthesized | owned by the project |
 | `sfx/honey-glug.wav` | honey glugs out of the pot | `_tools/audio/fx.py` `honey_glug()` | original, synthesized | owned by the project |
 | `sfx/moss-pat.wav` | Moss pats his belly | `_tools/audio/fx.py` `moss_pat()` | original, synthesized | owned by the project |
-| `sfx/moss-mmm.wav` | Moss's satisfied 'mmm' hum | `_tools/audio/fx.py` `moss_mmm()` | original, synthesized | owned by the project |
+| `sfx/moss-burp.wav` | after the chug (random pick): a big friendly burp | `_tools/audio/fx.py` `moss_burp()` | original, synthesized | owned by the project |
+| `sfx/moss-nom.wav` | after the chug (random pick): nom nom nom munches | `_tools/audio/fx.py` `moss_nom()` | original, synthesized | owned by the project |
+| `sfx/moss-yum.wav` | after the chug (random pick): a happy 'mm-YUM!' hum, no words | `_tools/audio/fx.py` `moss_yum()` | original, synthesized | owned by the project |
 | `sfx/moss-hmm.wav` | Moss shrugs: puzzled 'hmm?' | `_tools/audio/fx.py` `moss_hmm()` | original, synthesized | owned by the project |
 | `sfx/pot-clink.wav` | honey pot wobbles / is set down: clay clink | `_tools/audio/fx.py` `pot_clink()` | original, synthesized | owned by the project |
 | `sfx/pot-fall.wav` | honey pot falls: gentle slide-whistle whoosh | `_tools/audio/fx.py` `pot_fall()` | original, synthesized | owned by the project |

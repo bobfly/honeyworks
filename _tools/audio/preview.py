@@ -34,7 +34,7 @@ EVENTS = [
     (7.6, "ui_go"), (7.95, "pip_aim"), (8.2, "pip_aim"), (8.4, "pip_strike"), (8.42, "ball_squeak"),
     (9.3, "ball_bounce", -6), (10.3, "pot_clink"), (10.55, "pot_fall"),
     (11.2, "moss_catch"), (11.95, "honey_glug"), (12.1, "moss_gulp"), (12.3, "honey_glug"), (12.45, "moss_gulp"),
-    (12.65, "honey_glug"), (12.8, "moss_gulp"), (13.72, "pot_clink"), (13.75, "moss_mmm"),
+    (12.65, "honey_glug"), (12.8, "moss_gulp"), (13.72, "pot_clink"), (13.75, "moss_yum"),
     (13.9, "moss_pat"), (14.2, "moss_pat"), (14.5, "moss_pat"), (11.2, "pip_cheer"),
     (17.4, "ui_pop"), (19.0, "ui_tap"), (19.02, "ui_wipe"),
     (21.0, "piece_pick"), (21.6, "piece_snap"), (21.65, "pip_cheer"),

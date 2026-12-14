@@ -5,7 +5,7 @@ status: active (2026-12-14)
 ## What it sounds like
 - Music: one gentle, cheerful storybook loop that plays all the time, "Meadow Tea": an original tune in F major at 100 BPM, 32 bars (76.8 s), looping seamlessly. Marimba melody, a soft marimba counter-line in broken chords, a little glockenspiel in the middle section and the last eight bars, plucked bass, a warm pad, shaker and brushes, a very soft kick. Calm enough to hear all day: no harsh highs (everything above about 8.5 kHz is rolled off), a gentle dynamic range.
 - Stings: a short win jingle (a marimba run up and a sparkling chord, about 2.8 s) and a soft "aww" fail sting (a falling hummed tone over two drooping notes, about 1.7 s). The music ducks under both.
-- Sound effects: cartoon, soft, non-verbal, never scary. Characters "talk" only in synth squeaks and hums (Pip's "eep" and cheer, Moss's "mmm", "hmm?" and yawn), never words.
+- Sound effects: cartoon, soft, non-verbal, never scary. Characters "talk" only in synth squeaks and hums (Pip's "eep" and cheer, Moss's "hmm?", yawn, burp, "nom nom" and "mm-yum"), never words.
 - Wordless speaker button in the top-right corner turns all sound on and off; the choice is remembered (`user://settings.cfg`).
 
 ## Licensing rules (never bend)
@@ -74,7 +74,7 @@ Today every sound is rule 1: synthesized by our own code. No samples, recordings
 | `moss_catch` | Moss catches the pot (soft thump) |
 | `honey_glug`, `moss_gulp` | the chug: glug-gulp three times |
 | `pot_clink` | the ball hits the pot (wobble); the pot lands; Moss sets the empty pot down |
-| `moss_mmm`, `moss_pat` | after the chug: satisfied hum, three belly pats |
+| `moss_burp` / `moss_nom` / `moss_yum`, `moss_pat` | after the chug, one of three at random (never the same twice in a row): a friendly burp, "nom nom nom" munches, or a happy wordless "mm-YUM!" hum; then three belly pats |
 | `moss_hmm` | Moss shrugs after a miss ("hmm?") |
 | `pot_fall` | the pot starts to fall (gentle slide-whistle whoosh) |
 | `hint_tap` | level 01: the hint hand taps (picking up the ghost plank, tapping Go) |

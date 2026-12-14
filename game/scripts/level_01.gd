@@ -170,7 +170,7 @@ func _autotest(mode: String, checks: Array) -> void:
 		checks.append(["level 2 unlocked", Game.unlocked == 2])
 		check_sounds(checks, ["hint_tap", "ui_denied", "piece_pick", "piece_lift", "piece_wrong", "piece_back", "piece_snap",
 			"pip_cheer", "ui_go", "pip_aim", "pip_strike", "ball_squeak", "ball_roll", "ball_bounce", "pot_clink", "pot_fall",
-			"moss_catch", "honey_glug", "moss_gulp", "moss_mmm", "moss_pat", "jingle_win", "ui_pop"])
+			"moss_catch", "honey_glug", "moss_gulp", "moss_pat", "jingle_win", "ui_pop"])
 	else:
 		await wait(3.6)
 		checks.append(["ball and pot glide back by themselves", state == State.EDIT

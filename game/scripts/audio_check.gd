@@ -54,6 +54,18 @@ func _run() -> void:
 				quiet.append("%s:%s" % [rig.slug, a])
 	_check("every character animation has a sound (or a reason to be silent) %s" % [quiet if quiet else ""], quiet.is_empty())
 
+	# --- Moss's after-chug sound: a random one of three, never the same twice in a row ---
+	var picks := []
+	for i in 30:
+		lvl.moss._sfx("moss_yum")
+		picks.append(lvl.moss._last_after_chug)
+	var repeats := 0
+	for i in range(1, picks.size()):
+		if picks[i] == picks[i - 1]:
+			repeats += 1
+	_check("after the chug Moss burps, nom-noms or yums at random, never twice the same in a row",
+		picks.has(0) and picks.has(1) and picks.has(2) and repeats == 0)
+
 	# --- code ---
 	var re := RegEx.create_from_string("Audio\\.(?:play|loop|stop_loop)(?:\\.bind)?\\(\"([a-z0-9_]+)\"")
 	for dir in CODE_DIRS:
