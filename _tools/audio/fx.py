@@ -404,45 +404,25 @@ def moss_pat():
 
 
 def moss_burp():
-    """After the chug (one of three, picked at random): a big, funny, human-style burp.
-    A burp is the gullet rattling, not a voice: an irregular train of low pulses
-    (jittery spacing and loudness, now and then a skipped or doubled beat) shaped by an
-    open "uRRP" mouth. Starts with a little gulp of air, swells, wobbles down in pitch
-    and ends in a creaky tail. Formants and a bright edge keep it loud on tablet speakers."""
-    rng = R(194)
-    d = 0.78
-    n = n_of(d)
-    buf = np.zeros(n)
-    t = 0.035                       # a tiny gap after the little air gulp
-    while t < d - 0.02:
-        u = t / d
-        f0 = np.interp(u, [0, 0.12, 0.55, 0.85, 1.0], [95, 128, 112, 84, 62])
-        period = (1.0 / f0) * (1 + rng.normal(0, 0.16))          # heavy jitter = rattle
-        if rng.random() < 0.07:
-            period *= 1.9                                         # a skipped beat
-        amp = np.interp(u, [0, 0.1, 0.6, 0.9, 1.0], [0.3, 1.0, 0.9, 0.45, 0.0]) * (0.6 + 0.4 * rng.random())
-        i = int(t * SR)
-        if i < n:
-            buf[i] += amp
-        t += max(period, 0.004)
-    # each pulse rings through the throat and an open "uh-rr" mouth
-    out = np.zeros(n)
-    for fc, bw, g in [(420, 140, 1.0), (980, 220, 1.1), (2300, 380, 0.55), (180, 90, 0.3)]:
-        r = np.exp(-np.pi * bw / SR)
-        a1 = -2 * r * np.cos(2 * np.pi * fc / SR)
-        out += g * signal.lfilter([1 - r], [1, a1, r * r], buf)
-    # a breathy, wet hiss under it
-    noise = rng.normal(0, 1, n)
-    noise = signal.sosfilt(signal.butter(2, [300, 2500], "band", fs=SR, output="sos"), noise)
-    env = np.interp(secs(n, SR), [0, 0.04, 0.1, 0.6, d], [0.0, 0.5, 0.25, 0.15, 0.0])
-    out = out / (np.abs(out).max() + 1e-9) + noise * env * 0.12
-    # the little gulp of air right at the start
-    g = secs(n_of(0.03), SR)
-    gulp = np.sin(2 * np.pi * (300 - 2500 * g) * g) * np.exp(-g * 90) * 0.35
-    out[:len(gulp)] += gulp
-    fade = np.ones(n)
-    fade[-n_of(0.05):] = np.linspace(1, 0, n_of(0.05))
-    return out * fade
+    """After the chug (one of three, picked at random): a real little burp. Bob asked for a
+    child's burp: this is the only recorded sound in the game, a CC0 recording from
+    BigSoundBank (see sources/README.md), trimmed and pitched up a little so it sounds
+    like a kid. Speeding up a recording raises its pitch and shortens it, like a toy tape."""
+    from pathlib import Path
+    from scipy.io import wavfile
+    sr, x = wavfile.read(Path(__file__).parent / "sources" / "burp-6-bigsoundbank-3250.wav")
+    x = x.astype(float) / 32768.0
+    if x.ndim > 1:
+        x = x.mean(axis=1)
+    up = 1.15                                     # about 2.5 semitones higher
+    x = signal.resample(x, int(len(x) * SR / sr / up))
+    # trim the quiet before and after, keep a soft edge
+    loud = np.where(np.abs(x) > np.abs(x).max() * 0.04)[0]
+    x = x[max(loud[0] - n_of(0.01), 0):min(loud[-1] + n_of(0.06), len(x))]
+    edge = n_of(0.008)
+    x[:edge] *= np.linspace(0, 1, edge)
+    x[-n_of(0.04):] *= np.linspace(1, 0, n_of(0.04))
+    return x / (np.abs(x).max() + 1e-9)
 
 
 def moss_nom():

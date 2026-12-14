@@ -1,8 +1,8 @@
 # Audio credits
 
-Every sound in the game was synthesized from scratch by code in this project
-(`_tools/audio/`, run `_tools/audio/run.sh build.py`). No samples, recordings, sound
-libraries or AI models were used. The project owns all of it outright, so it is
+Every sound in the game but one was synthesized from scratch by code in this project
+(`_tools/audio/`, run `_tools/audio/run.sh build.py`). No AI models were used. The one
+recording (Moss's burp) is CC0 public domain, listed at the bottom. All of it is
 royalty-free and safe to ship. Rules: `_shared/audio.md`.
 
 Tools used to make the files (none of them puts a license on what they output):
@@ -51,7 +51,7 @@ encode Ogg Vorbis.
 | `sfx/moss-gulp.wav` | Moss gulps honey | `_tools/audio/fx.py` `moss_gulp()` | original, synthesized | owned by the project |
 | `sfx/honey-glug.wav` | honey glugs out of the pot | `_tools/audio/fx.py` `honey_glug()` | original, synthesized | owned by the project |
 | `sfx/moss-pat.wav` | Moss pats his belly | `_tools/audio/fx.py` `moss_pat()` | original, synthesized | owned by the project |
-| `sfx/moss-burp.wav` | after the chug (random pick): a big friendly burp | `_tools/audio/fx.py` `moss_burp()` | original, synthesized | owned by the project |
+| `sfx/moss-burp.wav` | after the chug (random pick): a big friendly burp | `_tools/audio/fx.py` `moss_burp()` (trims and pitches up a recording) | BigSoundBank "Burp #6" (sound 3250) | CC0 |
 | `sfx/moss-nom.wav` | after the chug (random pick): nom nom nom munches | `_tools/audio/fx.py` `moss_nom()` | original, synthesized | owned by the project |
 | `sfx/moss-yum.wav` | after the chug (random pick): a happy 'mm-YUM!' hum, no words | `_tools/audio/fx.py` `moss_yum()` | original, synthesized | owned by the project |
 | `sfx/moss-hmm.wav` | Moss shrugs: puzzled 'hmm?' | `_tools/audio/fx.py` `moss_hmm()` | original, synthesized | owned by the project |
@@ -60,4 +60,8 @@ encode Ogg Vorbis.
 | `sfx/hint-twinkle.wav` | hint sparkle twinkle | `_tools/audio/fx.py` `hint_twinkle()` | original, synthesized | owned by the project |
 | `sfx/hint-tap.wav` | hint glove taps | `_tools/audio/fx.py` `hint_tap()` | original, synthesized | owned by the project |
 
-Third-party audio (CC0 / public domain only, with exact URL): none so far.
+Third-party audio (CC0 / public domain only, with exact URL):
+
+- `sfx/moss-burp.wav` starts from "Burp #6" by BigSoundBank, https://bigsoundbank.com/burp-6-s3250.html,
+  CC0 (public domain), no credit required. Downloaded 2026-12-14; the trimmed source is
+  `_tools/audio/sources/burp-6-bigsoundbank-3250.wav`.

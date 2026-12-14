@@ -78,7 +78,7 @@ Today every sound is rule 1: synthesized by our own code. No samples, recordings
 | `moss_catch` | Moss catches the pot (soft thump) |
 | `honey_glug`, `moss_gulp` | the chug: glug-gulp three times |
 | `pot_clink` | the ball hits the pot (wobble); the pot lands; Moss sets the empty pot down |
-| `moss_burp` / `moss_nom` / `moss_yum`, `moss_pat` | after the chug, one of three at random (never the same twice in a row): a friendly burp, "nom nom nom" munches, or a happy wordless "mm-YUM!" hum; then three belly pats |
+| `moss_burp` / `moss_nom` / `moss_yum`, `moss_pat` | after the chug, one of three at random (never the same twice in a row): a little real burp (the only recording in the game: CC0, pitched up to sound like a kid, see `_tools/audio/sources/`), "nom nom nom" munches, or a happy wordless "mm-YUM!" hum; then three belly pats |
 | `moss_hmm` | Moss shrugs after a miss ("hmm?") |
 | `pot_fall` | the pot starts to fall (gentle slide-whistle whoosh) |
 | `hint_tap` | level 01: the hint hand taps (picking up the ghost plank, tapping Go) |

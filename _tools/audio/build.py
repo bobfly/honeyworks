@@ -94,9 +94,9 @@ def write_credits():
     lines = [
         "# Audio credits",
         "",
-        "Every sound in the game was synthesized from scratch by code in this project",
-        "(`_tools/audio/`, run `_tools/audio/run.sh build.py`). No samples, recordings, sound",
-        "libraries or AI models were used. The project owns all of it outright, so it is",
+        "Every sound in the game but one was synthesized from scratch by code in this project",
+        "(`_tools/audio/`, run `_tools/audio/run.sh build.py`). No AI models were used. The one",
+        "recording (Moss's burp) is CC0 public domain, listed at the bottom. All of it is",
         "royalty-free and safe to ship. Rules: `_shared/audio.md`.",
         "",
         "Tools used to make the files (none of them puts a license on what they output):",
@@ -110,8 +110,15 @@ def write_credits():
         lines.append(f"| `music/{name}` | {desc} | `_tools/audio/music.py` `{func}()` | original, synthesized | owned by the project |")
     for name, (func, desc) in fx.FX.items():
         f = name.replace("_", "-") + ".wav"
+        if name == "moss_burp":
+            lines.append(f"| `sfx/{f}` | {desc} | `_tools/audio/fx.py` `{func.__name__}()` (trims and pitches up a recording) | "
+                         "BigSoundBank \"Burp #6\" (sound 3250) | CC0 |")
+            continue
         lines.append(f"| `sfx/{f}` | {desc} | `_tools/audio/fx.py` `{func.__name__}()` | original, synthesized | owned by the project |")
-    lines += ["", "Third-party audio (CC0 / public domain only, with exact URL): none so far."]
+    lines += ["", "Third-party audio (CC0 / public domain only, with exact URL):", "",
+              "- `sfx/moss-burp.wav` starts from \"Burp #6\" by BigSoundBank, https://bigsoundbank.com/burp-6-s3250.html,",
+              "  CC0 (public domain), no credit required. Downloaded 2026-12-14; the trimmed source is",
+              "  `_tools/audio/sources/burp-6-bigsoundbank-3250.wav`."]
     (OUT / "CREDITS.md").write_text("\n".join(lines) + "\n")
 
 
