@@ -4,7 +4,8 @@ status: active (updated 2026-12-14)
 
 ## Target device
 - Samsung Galaxy Tab A9+ Wi-Fi, SM-X210: 11 inch, 1920x1200 (16:10) screen, Snapdragon 695, launched on Android 13.
-- Godot base resolution 1920x1200, stretch mode `canvas_items`, aspect `keep`, landscape only.
+- Godot base resolution 1920x1200, stretch mode `canvas_items`, aspect `expand`, landscape only. Every screen is laid out on the 1920x1200 stage; on another shape (the iPad's 4:3) `Game` centres the stage, fills the extra space with sky and grass, and exposes `Game.margin` so corner buttons sit in the real corners. Anything full-screen (dims, the wipe) must cover the margin too.
+- Second target: iPad (9th gen, 2160x1620, 4:3). iOS preset "iOS" exports an Xcode project to `build/ios/`; `setup/run-on-ipad.sh` builds, installs and launches it (see the README).
 - Test in the Android emulator on the dev machine with an AVD set to 1920x1200, then on the real tablet.
 
 ## Engine
