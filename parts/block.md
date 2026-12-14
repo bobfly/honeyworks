@@ -9,4 +9,4 @@ status: idea
 - How the child places it: drag from the tray, drop near a gap in the row, it snaps upright into it.
 - Look: a tall wooden block (about 40 x 150 px) with rounded corners, wood grain and a coloured dot near the top (red, yellow, green in turn). Inked, three tones.
 - Sound: a wooden "tok" on each fall, rising a little in pitch along the row; a bigger "clonk" for the last one.
-- Used in: [level 08](../levels/08-tumbling-blocks/CONTEXT.md), [level 09](../levels/09-big-honey-machine/CONTEXT.md)
+- Used in: [level 08](../levels/08-tumbling-blocks/CONTEXT.md), [level 10](../levels/10-bridge-and-blocks/CONTEXT.md), [level 12](../levels/12-bumper-blocks/CONTEXT.md), [level 13](../levels/13-four-piece-puzzle/CONTEXT.md), [level 14](../levels/14-big-honey-machine/CONTEXT.md)

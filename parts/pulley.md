@@ -9,4 +9,4 @@ status: idea
 - How the child places it: drag from the tray, drop near the empty hook, it snaps on and the rope drops into its groove.
 - Look: a round wooden wheel with a deep groove and four spokes, on a metal hook. Inked, three tones. Spins while the rope moves.
 - Sound: rope creak, wheel squeak (new, synthesized).
-- Used in: [level 10](../levels/10-bucket-lift/CONTEXT.md)
+- Used in: [level 15](../levels/15-bucket-lift/CONTEXT.md)

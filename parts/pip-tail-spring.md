@@ -12,4 +12,4 @@ status: built
 - Behaviour as built: a ball falling onto it (from above, not rolling into its side) is guided to the middle of the tail, squashes it, and leaves on a fixed arc. Scripted, so the same placement always gives the same bounce.
 - Art: `game/art/tail-spring/` (tail.svg, coil.svg, base.svg; separate so the tail and coil can squash), drawn by `_tools/art/props.py` in the v4 storybook style. Script `game/scripts/tail_spring.gd`.
 - Godot scene: `game/parts/pip-tail-spring.tscn`
-- Used in: [level 02](../levels/02-pips-bouncy-tail/CONTEXT.md), [level 04](../levels/04-bumper-bounce/CONTEXT.md) (there it throws the ball almost straight up, and boings it again lower each time if nothing catches it)
+- Used in: [level 02](../levels/02-pips-bouncy-tail/CONTEXT.md), [level 04](../levels/04-bumper-bounce/CONTEXT.md) (there it throws the ball almost straight up, and boings it again lower each time if nothing catches it); planned for levels [09](../levels/09-breezy-bounce/CONTEXT.md), [12](../levels/12-bumper-blocks/CONTEXT.md), [13](../levels/13-four-piece-puzzle/CONTEXT.md) (bounces the pot), [14](../levels/14-big-honey-machine/CONTEXT.md)
