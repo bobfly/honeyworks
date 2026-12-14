@@ -16,10 +16,13 @@ extends Node
 ## count by a few objects either way, but a leak lifts the floor.
 
 const SETTLE_FRAMES := 30
-## Allowed drift between the early floor and the late floor: a few objects and 50 KB
-## of static memory. A leak of even 1 KB per screen would cross that within 50 cycles.
-const OBJECT_SLACK := 5
-const MEM_SLACK_MB := 0.05
+## Allowed drift between the early floor and the late floor: 10 objects and 80 KB of
+## static memory. With four levels the counts jitter by up to ~10 objects from run to
+## run (timing, Moss's random sound); a 150-cycle run showed the floors flat
+## (2057 -> 2059 objects on level 01, 97.68 -> 97.68 MB). A leak of 1 object or 3 KB per
+## cycle still crosses this within the 36 cycles between the windows.
+const OBJECT_SLACK := 10
+const MEM_SLACK_MB := 0.08
 
 var cycles := 50
 ## "L1"/"L2"/"L3"/"L4"/"L4b"/"T" -> {early, last, peak}: the floors (lowest counts) of the two
@@ -27,7 +30,7 @@ var cycles := 50
 ## and hide (or fake) a leak.
 var _samples := {}
 const EARLY_FROM := 3    # the early window starts after first-time caches have filled
-const WINDOW := 8        # cycles in each window
+const WINDOW := 12       # cycles in each window (wider = steadier floors)
 var _errors: Array[String] = []
 
 func _ready() -> void:

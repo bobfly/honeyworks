@@ -50,13 +50,13 @@ setup/run-on-emulator.sh
 
 The individual steps:
 
-Check the levels without a window (each must print `AUTOTEST PASS`; level 01 is `solve` and `fail`, level 02 is `solve2`, `fail2a` and `fail2b`):
+Check the levels without a window (each must print `AUTOTEST PASS`; add `--soak-cycles=150` for a long leak hunt; level 01 is `solve` and `fail`, level 02 is `solve2`, `fail2a` and `fail2b`):
 
 ```bash
 for m in audio menu solve fail solve2 fail2a fail2b; do godot --headless --path game -- --autotest=$m | grep AUTOTEST; done
 ```
 
-Memory soak (50 rounds of both levels and the title screen in about 70 s; must print `AUTOTEST PASS`):
+Memory soak (50 rounds of both levels and the title screen in about 70 s; must print `AUTOTEST PASS`; add `--soak-cycles=150` for a long leak hunt):
 
 ```bash
 godot --headless --path game --fixed-fps 60 -- --autotest=soak | grep -E "^SOAK L|AUTOTEST"
