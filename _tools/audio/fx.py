@@ -406,16 +406,21 @@ def moss_pat():
 def moss_burp():
     """After the chug (one of three, picked at random): a real little burp. Bob asked for a
     child's burp: this is the only recorded sound in the game, a CC0 recording from
-    BigSoundBank (see sources/README.md), trimmed and pitched up a little so it sounds
-    like a kid. Speeding up a recording raises its pitch and shortens it, like a toy tape."""
+    BigSoundBank (see sources/README.md), trimmed, stretched longer and pitched up a
+    little so it sounds like a kid."""
     from pathlib import Path
     from scipy.io import wavfile
-    sr, x = wavfile.read(Path(__file__).parent / "sources" / "burp-6-bigsoundbank-3250.wav")
+    import subprocess, tempfile
+    src = Path(__file__).parent / "sources" / "burp-6-bigsoundbank-3250.wav"
+    # Bob wanted it longer: stretched to about 2.8x its length (rubberband keeps it
+    # sounding like one burp, not a slowed tape), and pitched up ~2.5 semitones for a kid
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "burp.wav"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-af",
+                        "rubberband=tempo=0.36:pitch=1.15:transients=smooth:window=long",
+                        "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", str(out)], check=True)
+        sr, x = wavfile.read(out)
     x = x.astype(float) / 32768.0
-    if x.ndim > 1:
-        x = x.mean(axis=1)
-    up = 1.15                                     # about 2.5 semitones higher
-    x = signal.resample(x, int(len(x) * SR / sr / up))
     # trim the quiet before and after, keep a soft edge
     loud = np.where(np.abs(x) > np.abs(x).max() * 0.04)[0]
     x = x[max(loud[0] - n_of(0.01), 0):min(loud[-1] + n_of(0.06), len(x))]
