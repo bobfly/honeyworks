@@ -14,7 +14,7 @@ mkdir -p build/ios
 "$GODOT" --headless --path game --export-debug iOS ../build/ios/honeyworks.ipa >/dev/null
 xcodebuild -project build/ios/honeyworks.xcodeproj -scheme honeyworks -configuration Debug \
   -destination "id=$DEVICE" -derivedDataPath build/ios/dd -allowProvisioningUpdates \
-  DEVELOPMENT_TEAM=$TEAM build | grep -E "error|BUILD" || true
+  DEVELOPMENT_TEAM=$TEAM build | grep -E "error:|\*\* BUILD" || true
 APP=build/ios/dd/Build/Products/Debug-iphoneos/honeyworks.app
 [[ -x "$APP/honeyworks" ]] || { echo "Build failed (see above)."; exit 1; }
 xcrun devicectl device install app --device "$DEVICE" "$APP"
