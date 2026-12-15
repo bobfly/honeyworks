@@ -14,8 +14,12 @@ class_name DataLevel
 ##   pip         {at, facing_right, shot: [vx, vy], squash: [sx, sy]} or, with
 ##               "pusher": [x, y], Pip whacks a spring box on his shelf instead
 ##   moss, ball, pot   [x, y]          catch      [centre_x, centre_y, w, h]
-##   pieces      [{kind, tray, goal, ...}]   kinds: plank, springboard (apex), fan
-##   ending      {kind: "knock"} (the ball hits the pot) or
+##   pieces      [{kind, tray, goal, ...}]   kinds: plank (angle in degrees), springboard
+##               (apex, fallback: lower top points when nothing catches it), fan, bumper (apex)
+##   stops       [{rect: [x, y, w, h], back: [vx, vy]}]  stopper posts the ball bonks back off
+##   hedges      [{at: [x, y], size: [w, h]}]           bushes on the grass
+##   ending      {kind: "knock"} (the ball hits the pot), with "push": [vx, vy] the pot is
+##               tipped to Moss by that push when the ball reaches it, or
 ##               {kind: "cart", start, end, paws} (a fan sails the pot to Moss)
 
 const DATA_DIR := "res://levels/data/"
@@ -23,6 +27,7 @@ const PIECE_SCENES := {
 	"plank": preload("res://parts/plank.tscn"),
 	"springboard": preload("res://parts/pip-tail-spring.tscn"),
 	"fan": preload("res://parts/paddle-fan.tscn"),
+	"bumper": preload("res://parts/honey-bumper.tscn"),
 }
 
 var data: Dictionary
@@ -31,6 +36,12 @@ var cart: LeafBoat
 ## Each springboard with the top point it throws the ball to: [piece, apex].
 var _springs: Array = []
 var _fans: Array[DraggablePart] = []
+## Each bumper with the point it knocks the ball to: [piece, apex].
+var _bumpers: Array = []
+var _knocked := false
+var pinged := false
+var bonked := false
+var _boings := 0
 ## For the checks: what happened on the last run.
 var bounced := false
 var sailed := false
@@ -60,6 +71,16 @@ func _build_level() -> void:
 		peg(g[0], g[1], g[2])
 	for r in data.get("rocks", []):
 		rock(r[0], r[1], r[2])
+	for st in data.get("stops", []):
+		# a wooden stopper post: the ball bonks off it and rolls back the other way
+		var r := Rect2(st["rect"][0], st["rect"][1], st["rect"][2], st["rect"][3])
+		post(Rect2(r.position.x, r.position.y, r.size.x, GROUND_Y - r.position.y))
+		var stop := static_poly(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end,
+			r.position + Vector2(0, r.size.y)]), Color(0, 0, 0, 0))
+		stop.physics_material_override = material(0.5, 0.35)
+		stop.set_meta("stop", v(st["back"]))
+	for h in data.get("hedges", []):
+		_add_hedge(v(h["at"]), v(h.get("size", [200, 400])))
 
 	var pd: Dictionary = data["pip"]
 	if pd.has("pusher"):
@@ -78,6 +99,13 @@ func _build_level() -> void:
 			"fan":
 				_fans.append(p)
 				p.blow_started.connect(_on_blow)
+			"bumper":
+				_bumpers.append([p, v(d["apex"])])
+				p.pinged.connect(_on_ping)
+		if d.has("angle"):
+			p.goal_rot = deg_to_rad(d["angle"])
+		if d.has("fallback"):
+			p.set_meta("fallback", d["fallback"])
 
 	add_pip(v(pd["at"]), pd.get("facing_right", true))
 	add_moss(v(data["moss"]))
@@ -91,8 +119,18 @@ func _build_level() -> void:
 	else:
 		add_pot(v(data["pot"]))
 	add_pieces()
+	for p in pieces:
+		p.target.rotation = p.goal_rot
 	var c: Array = data["catch"]
 	add_catch_area(Vector2(c[0], c[1]), Vector2(c[2], c[3]))
+
+## A round green hedge on the grass that the ball can't get through.
+func _add_hedge(at: Vector2, h: Vector2) -> void:
+	var hedge := sprite("res://art/hedge/hedge.svg", h.y / 400.0)
+	hedge.position = at + Vector2(0, -210.0 * h.y / 400.0)
+	add_child(hedge)
+	static_poly(PackedVector2Array([at + Vector2(-h.x / 2, 0), at + Vector2(-h.x / 2 + 20, -h.y + 40),
+		at + Vector2(0, -h.y), at + Vector2(h.x / 2 - 20, -h.y + 40), at + Vector2(h.x / 2, 0)]), Color(0, 0, 0, 0))
 
 ## The slope of the shelf under `at` (the spring box sits flat on it).
 func _shelf_angle_at(at: Vector2) -> float:
@@ -141,9 +179,16 @@ func _on_run_started() -> void:
 	super()
 	bounced = false
 	sailed = false
+	pinged = false
+	bonked = false
+	_knocked = false
+	_boings = 0
 	for s in _springs:
 		if s[0].placed:
 			s[0].arm(ball, s[1])
+	for b in _bumpers:
+		if b[0].placed:
+			b[0].arm(ball, b[1])
 	for f in _fans:
 		if f.placed:
 			f.arm(ball)
@@ -154,12 +199,56 @@ func _on_reset() -> void:
 		s[0].disarm()
 	for f in _fans:
 		f.disarm()
+	for b in _bumpers:
+		b[0].disarm()
 
 ## The ball lands on Pip's tail: he feels it from up on his shelf.
 func _on_boing() -> void:
+	_boings += 1
+	if not bounced:
+		pip.do_boing()
 	bounced = true
 	squash_ball(Vector2(1.25, 0.72))
-	pip.do_boing()
+	# with nothing to catch it, a springboard can bounce the ball a few more times,
+	# lower each time, before it rests (a "fallback": [[x, y], ...] top points)
+	for s in _springs:
+		var fb: Array = s[0].get_meta("fallback", [])
+		if pinged or _boings > fb.size():
+			continue
+		await Delay.on(self, 0.3)
+		while state == State.RUNNING and not pinged and ball.linear_velocity.y < 0.0:
+			await get_tree().physics_frame
+		if state == State.RUNNING and not pinged:
+			s[0].arm(ball, v(fb[_boings - 1]))
+
+## The bumper knocks the ball on: the springboard under it has done its job.
+func _on_ping() -> void:
+	pinged = true
+	for s in _springs:
+		s[0].disarm()
+	squash_ball(Vector2(0.78, 1.2))
+
+## The ball bonks off a stopper post and rolls back the other way.
+func _on_ball_hit(body: Node) -> void:
+	super(body)
+	if state == State.RUNNING and body.has_meta("stop") and not bonked:
+		bonked = true
+		Audio.play("stop_tok")
+		squash_ball(Vector2(0.7, 1.2))
+		await get_tree().physics_frame
+		if state == State.RUNNING:
+			ball.linear_velocity = LevelBase.fast(body.get_meta("stop"))
+
+## A "knock" ending with a set "push": when the ball reaches the pot, the pot is
+## tipped off its shelf towards Moss with that push (sure every time).
+func _medium_process(_delta: float) -> void:
+	var ending: Dictionary = data.get("ending", {})
+	if state == State.RUNNING and not _knocked and ending.get("kind", "") == "knock" and ending.has("push") \
+			and ball_reached(pot, ending.get("reach", 96.0)):
+		_knocked = true
+		Audio.play("pot_clink")
+		pot.linear_velocity = LevelBase.fast(v(ending["push"]))
+		pot.angular_velocity = 3.0
 
 ## Whoosh: the cart sails the pot along; Pip's hat and Moss's leaf flutter.
 func _on_blow() -> void:
@@ -172,7 +261,11 @@ func _on_blow() -> void:
 func _is_miss() -> bool:
 	if sailed:
 		return pot.position.y > GROUND_Y - 80
-	return super()
+	if super():
+		return true
+	# bounced on a springboard but no bumper caught it: resting there is a miss
+	var resting := not ball.freeze and ball.get_contact_count() > 0 and ball.linear_velocity.length() < 40.0
+	return bounced and not _bumpers.is_empty() and not pinged and resting and _run_time > 2.0
 
 func _reset_props() -> void:
 	if cart:
