@@ -15,7 +15,8 @@ class_name DataLevel
 ##               "pusher": [x, y], Pip whacks a spring box on his shelf instead
 ##   moss, ball, pot   [x, y]          catch      [centre_x, centre_y, w, h]
 ##   pieces      [{kind, tray, goal, ...}]   kinds: plank (angle in degrees), springboard
-##               (apex, fallback: lower top points when nothing catches it), fan, bumper (apex)
+##               (apex, fallback: lower top points when nothing catches it), fan, bumper (apex),
+##               slingshot (apex: it flings the ball back over Pip)
 ##   stops       [{rect: [x, y, w, h], back: [vx, vy]}]  stopper posts the ball bonks back off
 ##   hedges      [{at: [x, y], size: [w, h]}]           bushes on the grass
 ##   ending      {kind: "knock"} (the ball hits the pot), with "push": [vx, vy] the pot is
@@ -28,6 +29,7 @@ const PIECE_SCENES := {
 	"springboard": preload("res://parts/pip-tail-spring.tscn"),
 	"fan": preload("res://parts/paddle-fan.tscn"),
 	"bumper": preload("res://parts/honey-bumper.tscn"),
+	"slingshot": preload("res://parts/slingshot.tscn"),
 }
 
 var data: Dictionary
@@ -38,6 +40,10 @@ var _springs: Array = []
 var _fans: Array[DraggablePart] = []
 ## Each bumper with the point it knocks the ball to: [piece, apex].
 var _bumpers: Array = []
+## Each slingshot with the top point it flings the ball to: [piece, apex].
+var _slings: Array = []
+var flung := false
+var _pip_turn: Tween
 var _knocked := false
 var pinged := false
 var bonked := false
@@ -102,6 +108,9 @@ func _build_level() -> void:
 			"bumper":
 				_bumpers.append([p, v(d["apex"])])
 				p.pinged.connect(_on_ping)
+			"slingshot":
+				_slings.append([p, v(d["apex"])])
+				p.flung.connect(_on_flung)
 		if d.has("angle"):
 			p.goal_rot = deg_to_rad(d["angle"])
 		if d.has("fallback"):
@@ -189,6 +198,10 @@ func _on_run_started() -> void:
 	for b in _bumpers:
 		if b[0].placed:
 			b[0].arm(ball, b[1])
+	flung = false
+	for sl in _slings:
+		if sl[0].placed:
+			sl[0].arm(ball, sl[1])
 	for f in _fans:
 		if f.placed:
 			f.arm(ball)
@@ -201,6 +214,9 @@ func _on_reset() -> void:
 		f.disarm()
 	for b in _bumpers:
 		b[0].disarm()
+	for sl in _slings:
+		sl[0].disarm()
+	_turn_pip(false)
 
 ## The ball lands on Pip's tail: he feels it from up on his shelf.
 func _on_boing() -> void:
@@ -227,6 +243,24 @@ func _on_ping() -> void:
 	for s in _springs:
 		s[0].disarm()
 	squash_ball(Vector2(0.78, 1.2))
+
+## The slingshot flings the ball back over Pip: he turns round to watch it go.
+func _on_flung() -> void:
+	flung = true
+	squash_ball(Vector2(0.75, 1.25))
+	await Delay.on(self, 0.35)
+	if state == State.RUNNING:
+		_turn_pip(true)
+		pip.do_cheer()
+
+func _turn_pip(round_: bool) -> void:
+	if pip == null or data["pip"].get("facing_right", true):
+		return
+	if _pip_turn:
+		_pip_turn.kill()
+	var sx := absf(pip.scale.x) * (-1.0 if round_ else 1.0)
+	_pip_turn = create_tween()
+	_pip_turn.tween_property(pip, "scale:x", sx, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 ## The ball bonks off a stopper post and rolls back the other way.
 func _on_ball_hit(body: Node) -> void:
@@ -259,6 +293,9 @@ func _on_blow() -> void:
 
 ## Once the fan blows, the ball on the grass is no miss: only the pot on the ground is.
 func _is_miss() -> bool:
+	if not _slings.is_empty() and not flung:
+		# the ball is meant to roll down to the slingshot: only rolling past it is a miss
+		return ball.position.x < 140.0 and not ball.freeze
 	if sailed:
 		return pot.position.y > GROUND_Y - 80
 	if super():

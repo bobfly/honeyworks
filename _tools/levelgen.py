@@ -279,10 +279,163 @@ def fan_cart(rng, name):
     return level
 
 
-RECIPES = [bridge, bridge, spring_up, spring_up, spring_bumper, fan_cart, fan_cart]
+def zigzag(rng, name):
+    """Pip at the top right shoots the ball AWAY from Moss: it drops to a lower shelf,
+    bonks off a stopper post, rolls back the other way and over a tilted plank to the pot."""
+    dx, dy = rng.randint(-60, 60), rng.randint(-30, 150)
+    moss = moss_at(rng.randint(1640, 1740))
+    right = moss[0] - rng.randint(150, 200)
+    top = [600 + dx, 320 + dy, 1460 + dx, 234 + dy]
+    low_left = [350 + dx, 485 + dy, 800 + dx, 530 + dy]
+    low_right = [1120 + dx, 562 + dy, right, round(562 + dy + (right - 1120 - dx) * 0.1, 1)]
+    pot_x = right - 45
+    pot = [pot_x, round(top_at(low_right, pot_x) - 48, 1)]
+    level = {
+        "background": f"backdrop-{rng.randint(1, 4)}", "tray": TRAY, "run_limit": 14,
+        "posts": [post_under(low_left, 760 + dx), post_under(low_right, 1150 + dx), post_under(low_right, right - 160),
+                  [640 + dx, 342 + dy, 26, 172], [1300 + dx, 255 + dy, 26, 325]],
+        "shelves": [top, low_left, low_right],
+        "stops": [{"rect": [318 + dx, 400 + dy, 32, 84], "back": [330, -60]}],
+        "pip": {"at": [1380 + dx, 250 + dy], "facing_right": False, "shot": [rng.choice([-450, -480, -510]), -10],
+                "squash": [0.85, 1.12]},
+        "moss": moss, "ball": [1210 + dx, 215 + dy], "pot": pot, "catch": catch(moss),
+        "pieces": with_tray([{"kind": "plank", "goal": [960 + dx, 564 + dy], "angle": 5.71}]),
+        "ending": {"kind": "knock", "push": pot_push(pot, moss)},
+        "recipe": "zigzag",
+    }
+    return level
+
+
+def sling_back(rng, name):
+    """Pip faces away from Moss: the ball rolls down a ramp to the slingshot, which flings
+    it back over Pip onto the honey shelf (sometimes with a plank to lay across a gap)."""
+    dx = rng.randint(-80, 60)
+    moss = moss_at(rng.randint(1700, 1790))
+    hy = rng.randint(260, 360)
+    hx0 = rng.randint(980, 1100)
+    pip_shelf = [820 + dx, 720, 1120 + dx, 720]
+    ramp = [330, 1012, 820 + dx, 720]
+    shelves = [pip_shelf, ramp]
+    posts = [[186, round(GROUND - 34), 28, 34], [870 + dx, 740, 26, 300], [1090 + dx, 740, 26, 300]]
+    pieces = [{"kind": "slingshot", "goal": [200, GROUND - 120], "apex": [hx0 - 200, hy - 220]}]
+    if rng.random() < 0.5:
+        hx0 = min(hx0, 1030)
+        left = [hx0, hy, hx0 + 300, hy + 20]
+        rx0 = hx0 + 620
+        right_shelf = [rx0, hy + 41.3, moss[0] - 10, round(hy + 41.3 + (moss[0] - 10 - rx0) * 0.0667, 1)]
+        if right_shelf[2] - rx0 < 150:
+            return None
+        shelves += [left, right_shelf]
+        posts += [post_under(left, hx0 + 262), post_under(right_shelf, rx0 + 30)]
+        pieces.append({"kind": "plank", "goal": [hx0 + 460, hy + 48.7], "angle": 3.815})
+        pot_x = right_shelf[2] - 40
+        pot = [pot_x, round(top_at(right_shelf, pot_x) - 48, 1)]
+    else:
+        shelf, pot = pot_shelf(hx0, hy, moss[0] - rng.randint(40, 90), 0.06)
+        shelves.append(shelf)
+        posts.append(post_under(shelf, (shelf[0] + shelf[2]) / 2))
+    level = {
+        "background": f"backdrop-{rng.randint(1, 4)}", "tray": TRAY, "run_limit": 14,
+        "posts": posts, "shelves": shelves,
+        "pip": {"at": [1030 + dx, 728], "facing_right": False, "shot": [-300, -10], "squash": [0.85, 1.12]},
+        "moss": moss, "ball": [860 + dx, 676], "pot": pot, "catch": catch(moss),
+        "pieces": with_tray(pieces),
+        "ending": {"kind": "knock", "push": pot_push(pot, moss)},
+        "recipe": "sling_back" + ("+plank" if len(pieces) > 1 else ""),
+    }
+    return level
+
+
+def cart_for(fan_x, moss_x_max=1800):
+    """A cart shelf a little right of the fan, and Moss just past its end."""
+    left = fan_x + 110
+    cstart = left + 150
+    end = cstart + 90
+    right = end + 222
+    moss = moss_at(right + 75)
+    if moss[0] > moss_x_max:
+        return None
+    shelf = [round(left), 880, round(right), 880]
+    posts = [[round(left + 40), 905, 26, 135], [round(right - 60), 905, 26, 135]]
+    ending = {"kind": "cart", "start": [round(cstart), 821], "end": [round(end), 821], "paws": [moss[0], GROUND - 280]}
+    return shelf, posts, ending, moss
+
+
+def hedge_fan(rng, name):
+    """The springboard throws the ball over a hedge onto the fan; the wind sails the cart."""
+    xs = rng.randint(400, 520)
+    st = start(rng, xs, rng.randint(400, 560), rng.uniform(0.05, 0.09), rng.choice([300, 330, 380]))
+    level = base(rng, st, [], [], moss_at(1790))
+    level["pot"] = [1500, 300]
+    level["pieces"] = []
+    level["ending"] = {"kind": "knock"}
+    land = crossing(probe(name, level), GROUND - 85 - 126, xs)
+    if land is None or land < xs + 30 or land > 760:
+        return None
+    hedge_x = land + rng.randint(210, 260)
+    spring = {"kind": "springboard", "goal": [round(land), GROUND - 85], "apex": [round(hedge_x - 40), rng.randint(330, 430)]}
+    level["hedges"] = [{"at": [round(hedge_x), GROUND], "size": [200, rng.choice([340, 400])]}]
+    level["pieces"] = with_tray([dict(spring)])
+    fall = crossing(probe(name, level, [0]), GROUND - 136, hedge_x + 110)
+    if fall is None:
+        return None
+    cart = cart_for(fall)
+    if cart is None:
+        return None
+    shelf, posts, ending, moss = cart
+    level = base(rng, st, [shelf], posts, moss)
+    level["hedges"] = [{"at": [round(hedge_x), GROUND], "size": [200, 400]}]
+    level["pieces"] = with_tray([spring, {"kind": "fan", "goal": [round(fall), GROUND - 136]}])
+    level["ending"] = ending
+    level["recipe"] = "hedge_fan"
+    return level
+
+
+def plank_fan(rng, name):
+    """A plank across a gap, then the ball drops onto the fan; the wind sails the cart."""
+    xs = rng.randint(480, 560)
+    st = start(rng, xs, rng.randint(420, 600), rng.uniform(0.05, 0.08), rng.choice([420, 480, 540]))
+    gap = rng.randint(220, 280)
+    y = st["shelf"][3]
+    mid = [round(xs + gap), round(y + 45, 1), round(xs + gap + rng.randint(160, 240)), round(y + 52, 1)]
+    plank = {"kind": "plank", "goal": [round(xs + gap / 2), round(y + 23, 1)]}
+    level = base(rng, st, [mid], [post_under(mid, (mid[0] + mid[2]) / 2 - 13)], moss_at(1790))
+    level["pot"] = [1500, 300]
+    level["ending"] = {"kind": "knock"}
+    level["pieces"] = with_tray([dict(plank)])
+    fall = crossing(probe(name, level, [0]), GROUND - 136, mid[2])
+    if fall is None:
+        return None
+    cart = cart_for(fall)
+    if cart is None:
+        return None
+    shelf, posts, ending, moss = cart
+    level = base(rng, st, [mid, shelf], [post_under(mid, (mid[0] + mid[2]) / 2 - 13)] + posts, moss)
+    level["pieces"] = with_tray([plank, {"kind": "fan", "goal": [round(fall), GROUND - 136]}])
+    level["ending"] = ending
+    level["recipe"] = "plank_fan"
+    return level
+
+
+RECIPES = [bridge, spring_up, spring_bumper, fan_cart, zigzag, sling_back, hedge_fan, plank_fan]
+## No kind may fill more than this share of a deck.
+MAX_SHARE = 0.17
+
 
 
 # ---------- one seed ----------
+
+def fix_catch(level):
+    """Moss's catch area must not already hold the pot at the start (it would never
+    'arrive'): trim its left side to just right of the pot."""
+    cx, cy, w, h = level["catch"]
+    px, py = level.get("pot", [0, 0]) if level.get("ending", {}).get("kind") != "cart" else (0, 0)
+    left, right = cx - w / 2, cx + w / 2
+    if left < px + 70 and cy - h / 2 < py < cy + h / 2:
+        left = px + 70
+        level["catch"] = [round((left + right) / 2), cy, round(right - left), h]
+    return level
+
 
 def make(seed):
     rng = random.Random(seed)
@@ -293,6 +446,7 @@ def make(seed):
         (DATA / f"{name}.json").unlink(missing_ok=True)
         return seed, None, recipe.__name__, "layout" + (f" ({level[1]})" if level else "")
     level["seed"] = seed
+    fix_catch(level)
     ok, why = play_check(name, level)
     (DATA / f"{name}.json").unlink(missing_ok=True)
     return seed, (level if ok else None), level["recipe"], why
@@ -303,13 +457,19 @@ def main():
     seed = int(sys.argv[sys.argv.index("--start") + 1]) if "--start" in sys.argv else 1
     have = len(list(DATA.glob("gen-*.json")))
     kept, tried = 0, 0
+    per_kind = {}
+    cap = max(1, math.ceil(want * MAX_SHARE))
     with ThreadPoolExecutor(WORKERS) as ex:
         while kept < want:
             batch = list(range(seed, seed + WORKERS * 2))
             seed += len(batch)
             for s, level, recipe, why in ex.map(make, batch):
                 tried += 1
+                kind = recipe.split("+")[0]
+                if level and per_kind.get(kind, 0) >= cap:
+                    level, why = None, f"enough {kind} levels already"
                 if level and kept < want:
+                    per_kind[kind] = per_kind.get(kind, 0) + 1
                     kept += 1
                     have += 1
                     write(f"gen-{have:04d}", level)
