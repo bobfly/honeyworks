@@ -210,7 +210,7 @@ func _thump() -> void:
 	pot.linear_velocity = Vector2((POT_APEX.x - from.x) / t_up, vy)
 	pot.angular_velocity = 2.5
 	LevelBase.unfreeze(ball)
-	ball.linear_velocity = Vector2(-140, -240)
+	ball.linear_velocity = LevelBase.fast(Vector2(-140, -240))
 	moss.look_at_global(pot.global_position)
 
 func g_pot() -> float:

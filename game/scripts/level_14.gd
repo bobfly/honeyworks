@@ -230,7 +230,7 @@ func _level_process(delta: float) -> void:
 	if state == State.RUNNING and pinged and not _chain_started and not ball.freeze \
 			and absf(ball.position.y - (ROW_Y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 8.0:
 		_chain_started = true
-		ball.linear_velocity = Vector2(-140, -40)
+		ball.linear_velocity = LevelBase.fast(Vector2(-140, -40))
 		moss.look_at_global(row.centre(SLOTS.size() - 1))
 		row.topple()
 	if HINT_SPARKLE_AFTER <= 0.0 or state != State.EDIT or held != null or all_placed():

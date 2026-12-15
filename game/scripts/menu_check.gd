@@ -2,7 +2,8 @@ extends Node
 ## The title screen check:
 ##   godot --headless --path game -- --autotest=menu
 ## Fresh data: no Continue; New game goes straight to level 01. After a level-01 win the
-## house button leads to the title, where Continue shows 2 of all the dots and opens level 02.
+## house button leads to the title; Continue opens the level picker (level 01 starred, 02
+## picked, 03 locked and only wiggles); a card opens its level, back goes to the title.
 ## New game with progress asks first: the cross keeps the progress, the check resets it
 ## and opens level 01. Back goes level -> title, closes Settings, asks to exit. The
 ## sliders change the bus volumes live and are still there after a reload; the speaker
@@ -36,12 +37,31 @@ func _run() -> void:
 	_check("level 01 won", l1.state == LevelBase.State.WON)
 	l1.press_title(l1.corner_home)
 	t = await _title()
-	_check("after a level-01 win: Continue shows, with 2 of all the dots filled", t.continue_button != null
-		and t.continue_button.dots == Game.LEVELS.size() and t.continue_button.dots_filled == 2)
+	_check("after a level-01 win: Continue shows, with no dots", t.continue_button != null and t.continue_button.dots == 0)
 	_check("after a win: New game is the second (orange) button", t.new_button.tone == "orange")
 	t.press_continue()
+	var pk := await _picker()
+	_check("Continue opens the level picker, a card for every level", pk != null and pk.cards.size() == Game.LEVELS.size())
+	_check("level 01 wears a star, level 02 is picked, level 03 is locked", pk.cards[0].won and not pk.cards[0].locked
+		and pk.cards[1].picked and not pk.cards[1].won and not pk.cards[1].locked and pk.cards[2].locked)
+	pk.press_card(3)
+	await _frames(10)
+	_check("a locked card only wiggles", get_tree().current_scene == pk and not Game.busy)
+	await _back()
+	t = await _title()
+	_check("back from the picker goes to the title", t != null)
+	t.press_continue()
+	pk = await _picker()
+	pk.press_card(1)
+	var l1b := await _level(1)
+	_check("a won level can be played again from the picker", l1b != null)
+	l1b.press_title(l1b.corner_home)
+	t = await _title()
+	t.press_continue()
+	pk = await _picker()
+	pk.press_card(2)
 	var l2 := await _level(2)
-	_check("Continue opens level 02", l2 != null)
+	_check("the picked card opens level 02", l2 != null)
 
 	# back from a level: the title
 	await _back()
@@ -113,6 +133,13 @@ func _title() -> Node2D:
 		and get_tree().current_scene.has_method("press_new")), 10.0)
 	await _frames(10)
 	return get_tree().current_scene
+
+func _picker() -> Node2D:
+	await _until(func(): return (not Game.busy and get_tree().current_scene != null
+		and get_tree().current_scene.has_method("press_card")), 10.0)
+	await _frames(10)
+	var s := get_tree().current_scene
+	return s if s.has_method("press_card") else null
 
 func _level(n: int) -> LevelBase:
 	await _until(func(): return (not Game.busy and get_tree().current_scene is LevelBase

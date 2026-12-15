@@ -7,15 +7,15 @@ extends LevelBase
 const HINT_SPARKLE_AFTER := 20.0
 
 const PIP_SHELF := [Vector2(60, 400), Vector2(580, 440)]
-const ROW_SHELF := [Vector2(900, 500), Vector2(1630, 500)]
+const ROW_SHELF := [Vector2(900, 500), Vector2(1700, 500)]
 const ROW_Y := 500.0
-const SLOTS := [1040, 1130, 1220, 1310, 1400, 1490]
+const SLOTS := [1000, 1090, 1180, 1270, 1360, 1450]
 const GAPS := [1, 4]
 const BALL_START := Vector2(440, 383)
 const PIP_AT := Vector2(270, 423)
 const PIP_SHOT := Vector2(780, -40)
-const POT_START := Vector2(1580, 444)
-const POT_KNOCK := Vector2(300, -220)
+const POT_START := Vector2(1640, 444)
+const POT_KNOCK := Vector2(240, -160)
 const PLANK_GOAL := Vector2(740, 463)
 const PLANK_TRAY := Vector2(250, 1122)
 const BLOCK_TRAYS := [Vector2(540, 1122), Vector2(660, 1122)]
@@ -46,6 +46,7 @@ func _build_level() -> void:
 	shelf(ROW_SHELF[0], ROW_SHELF[1])
 
 	row = DominoRow.new(self, ROW_Y, SLOTS, GAPS)
+	row.push_x = POT_START.x - 50.0
 	row.reached_end.connect(_on_row_end)
 	row.stopped.connect(func(at: int): stopped_at = at; moss.react("glance"))
 	# the first block is solid: the ball bumps into it
@@ -136,7 +137,7 @@ func _level_process(delta: float) -> void:
 	if state == State.RUNNING and not _chain_started and not ball.freeze \
 			and absf(ball.position.y - (ROW_Y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 8.0:
 		_chain_started = true
-		ball.linear_velocity = Vector2(-140, -40)
+		ball.linear_velocity = LevelBase.fast(Vector2(-140, -40))
 		moss.look_at_global(row.centre(SLOTS.size() - 1))
 		row.topple()
 	_sparkle_process(delta)
@@ -144,7 +145,7 @@ func _level_process(delta: float) -> void:
 ## The last block falls on the pot: CLONK, and the pot flies off the end to Moss.
 func _on_row_end(_last: Node2D) -> void:
 	Audio.play("block_clonk")
-	pot.linear_velocity = POT_KNOCK
+	pot.linear_velocity = LevelBase.fast(POT_KNOCK)
 	pot.angular_velocity = 3.0
 	moss.clear_look()
 	pip.react("boing")   # Pip jumps at the loud clonk

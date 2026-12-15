@@ -1,10 +1,11 @@
 extends LevelBase
 ## Level 15 - Bucket Lift. Something heavy going DOWN lifts something else UP. Moss sits
 ## in his treehouse, high on the right; the pot waits in a bucket on the grass below. A
-## rope runs from it up to an empty hook and down to an empty bucket under Pip's shelf.
-## The child hangs the pulley on the hook; Pip's ball drops into the empty bucket, it
-## sinks (creak), the wheel squeaks round, the honey bucket rises to the treehouse and
-## tips the pot onto the floor, into Moss's paws. Scripted lift: the same every time.
+## rope runs from it up over the pulley wheel (always there, on the beam) and down to
+## an empty hook under the end of Pip's shelf. The child hangs a bucket on the hook;
+## Pip's ball drops into it, it sinks (creak), the wheel squeaks round, the honey bucket
+## rises to the treehouse and tips the pot onto the floor, into Moss's paws. Without the
+## bucket the ball drops straight past the hook. Scripted lift: the same every time.
 
 const HINT_SPARKLE_AFTER := 20.0
 
@@ -17,22 +18,24 @@ const MOSS_AT := Vector2(1680, 606)
 const BEAM_POST_X := 1300.0
 const BEAM_Y := 140.0
 
-const PULLEY_GOAL := Vector2(1150, 205)
-const PULLEY_TRAY := Vector2(330, 1120)
+const PULLEY_AT := Vector2(1150, 205)
+const BUCKET_TRAY := Vector2(330, 1120)
 const SNAP_DISTANCE := 200.0
 ## The rope's two ends hang from the wheel's sides.
-const LEFT_X := PULLEY_GOAL.x - 80.0
-const RIGHT_X := PULLEY_GOAL.x + 80.0
+const LEFT_X := PULLEY_AT.x - 80.0
+const RIGHT_X := PULLEY_AT.x + 80.0
 ## Bucket centres: the empty one high under Pip's shelf, the honey one on the grass;
 ## the lift swaps their heights.
 const HIGH_Y := 560.0
+const BUCKET_GOAL := Vector2(LEFT_X, HIGH_Y)
 const LOW_Y := GROUND_Y - 62.0
 const POT_IN_BUCKET := Vector2(0, -40)
 const LIFT_TIME := 2.4
 const POT_TIP := Vector2(480, -420)
 
-var pulley: DraggablePart
-var bucket_l: Sprite2D
+var pulley: Node2D
+var bucket_l: DraggablePart
+var hook: Sprite2D
 var bucket_r: Sprite2D
 var rope: Line2D
 var hint_sparkle: Sprite2D
@@ -40,7 +43,6 @@ var _since_progress := 0.0
 var _sparkle_tween: Tween
 var _lift: Tween
 var _ball_in := false
-var _rope_slack := false
 ## For the checks.
 var lifted := false
 var dropped := false
@@ -54,7 +56,7 @@ func _build_level() -> void:
 	post(Rect2(650, 455, 26, GROUND_Y - 455))
 	post(Rect2(BEAM_POST_X, BEAM_Y - 20, 26, GROUND_Y - BEAM_Y + 20))
 	post(Rect2(1860, 625, 26, GROUND_Y - 625))
-	peg(BEAM_POST_X + 13, BEAM_Y, PULLEY_GOAL.x - 20)
+	peg(BEAM_POST_X + 13, BEAM_Y, BUCKET_GOAL.x - 20)
 	shelf(PIP_SHELF[0], PIP_SHELF[1])
 	shelf(FLOOR[0], FLOOR[1])
 
@@ -63,13 +65,17 @@ func _build_level() -> void:
 	rope.default_color = Color("c0493a")
 	rope.joint_mode = Line2D.LINE_JOINT_ROUND
 	add_child(rope)
-	bucket_l = sprite("res://art/pulley/bucket.svg", 1.0)
-	bucket_l.position = Vector2(LEFT_X, HIGH_Y)
-	add_child(bucket_l)
+	hook = sprite("res://art/pulley/hook.svg", 0.5)
+	hook.flip_v = true
+	hook.position = BUCKET_GOAL + Vector2(0, -60)
+	add_child(hook)
 	bucket_r = sprite("res://art/pulley/bucket.svg", 1.0)
 	bucket_r.position = Vector2(RIGHT_X, LOW_Y)
 
-	pulley = add_piece(preload("res://parts/pulley.tscn"), PULLEY_TRAY, PULLEY_GOAL, SNAP_DISTANCE, false)
+	pulley = Node2D.new()
+	pulley.set_script(preload("res://scripts/pulley.gd"))
+	pulley.position = PULLEY_AT
+	bucket_l = add_piece(preload("res://parts/bucket.tscn"), BUCKET_TRAY, BUCKET_GOAL, SNAP_DISTANCE, false)
 	add_pip(PIP_AT)
 	add_moss(MOSS_AT)
 	add_ball(BALL_START)
@@ -77,31 +83,27 @@ func _build_level() -> void:
 	pot.freeze = true
 	add_child(bucket_r)        # in front of the pot: the pot sits inside it
 	add_child(pulley)
+	add_child(bucket_l)
+	move_child(hook, -1)       # the hook in front of the bucket's handle
 	add_catch_area(MOSS_AT + Vector2(-20, -170), Vector2(260, 320))
-	pulley.add_sparkles_to(self)
+	bucket_l.add_sparkles_to(self)
 	_draw_rope()
 
 	hint_sparkle = sprite("res://art/sparkle.svg", 1.6)
 	hint_sparkle.modulate = Color(1, 1, 1, 0)
 	add_child(hint_sparkle)
 
-## The rope: from each bucket's handle up to the wheel, over its top. Without the
-## pulley it's draped over the bare hook, and after a miss it lies slack.
+## The rope: from the left hook up to the wheel, over its top, down to the honey
+## bucket's handle. The hook rides along with the hung bucket.
 func _draw_rope() -> void:
-	var l := bucket_l.position + Vector2(0, -60)
+	if bucket_l.placed:
+		hook.position = bucket_l.position + Vector2(0, -60)
 	var r := bucket_r.position + Vector2(0, -60)
-	var pts := PackedVector2Array()
-	if _rope_slack:
-		pts.append_array([l, Vector2(l.x + 40, GROUND_Y - 30), Vector2(r.x - 30, GROUND_Y - 20), r])
-	elif pulley.placed:
-		pts.append(l)
-		for i in 9:
-			var a := PI + PI * float(i) / 8.0
-			pts.append(PULLEY_GOAL + Vector2(cos(a), sin(a)) * (pulley.RADIUS - 6.0))
-		pts.append(r)
-	else:
-		var hook := PULLEY_GOAL + Vector2(0, -60)
-		pts.append_array([l, hook, r])
+	var pts := PackedVector2Array([hook.position + Vector2(0, -26)])
+	for i in 9:
+		var a := PI + PI * float(i) / 8.0
+		pts.append(PULLEY_AT + Vector2(cos(a), sin(a)) * (pulley.RADIUS - 6.0))
+	pts.append(r)
 	rope.points = pts
 
 func _pip_shot_target() -> Vector2:
@@ -127,13 +129,10 @@ func _on_piece_placed(_piece: DraggablePart) -> void:
 	_stop_sparkle()
 	_draw_rope()
 
-func pick_up(piece: DraggablePart, p: Vector2) -> void:
-	super(piece, p)
-	_draw_rope()
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if state == State.RUNNING and not _ball_in and not ball.freeze and ball.linear_velocity.y > 0.0 \
+	if state == State.RUNNING and bucket_l.placed and not _ball_in and not ball.freeze and ball.linear_velocity.y > 0.0 \
 			and absf(ball.position.x - bucket_l.position.x) < 60.0 and ball.position.y > bucket_l.position.y - 70.0:
 		_ball_in = true
 		_catch_ball()
@@ -150,10 +149,7 @@ func _catch_ball() -> void:
 	await t.finished
 	if state != State.RUNNING:
 		return
-	if pulley.placed:
-		_lift_up()
-	else:
-		_drop_loose()
+	_lift_up()
 
 ## With the pulley: creak, squeak, the honey bucket rises as the ball's bucket sinks.
 func _lift_up() -> void:
@@ -175,7 +171,7 @@ func _lift_up() -> void:
 	if state != State.RUNNING:
 		return
 	unfreeze(pot)
-	pot.linear_velocity = POT_TIP
+	pot.linear_velocity = LevelBase.fast(POT_TIP)
 	pot.angular_velocity = 2.0
 
 func _lift_step(v: float) -> void:
@@ -183,27 +179,14 @@ func _lift_step(v: float) -> void:
 	bucket_r.position.y = lerpf(LOW_Y, HIGH_Y, v)
 	if pot.freeze:
 		pot.position = bucket_r.position + POT_IN_BUCKET
-	(pulley as Variant).turn_to(-(LOW_Y - HIGH_Y) * v / pulley.RADIUS)
+	pulley.turn_to(-(LOW_Y - HIGH_Y) * v / pulley.RADIUS)
 	_draw_rope()
 
-## No pulley: the rope slips off the bare hook, the ball's bucket thuds to the grass.
-func _drop_loose() -> void:
-	dropped = true
-	_rope_slack = true
-	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	t.tween_property(bucket_l, "position:y", LOW_Y, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_method(func(_v: float): _draw_rope(), 0.0, 1.0, 0.45)
-	t.tween_callback(Audio.play.bind("seesaw_thump"))
-	t.tween_property(bucket_l, "rotation", -0.12, 0.08)
-	t.tween_property(bucket_l, "rotation", 0.0, 0.2)
-	moss.look_at_global(bucket_r.position)
-
 func _is_miss() -> bool:
-	if dropped:
-		return true
 	if lifted:
 		return pot.position.y > GROUND_Y - 80 and not pot.freeze
-	return not _ball_in and ball.position.y > GROUND_Y - 120
+	dropped = not _ball_in and ball.position.y > GROUND_Y - 120
+	return dropped
 
 func _reset_props() -> void:
 	if _lift:
@@ -211,14 +194,13 @@ func _reset_props() -> void:
 	moss.clear_look()
 	_ball_in = false
 	var t := create_tween().set_parallel()
-	t.tween_property(bucket_l, "position:y", HIGH_Y, 0.9).set_trans(Tween.TRANS_SINE)
-	t.tween_property(bucket_l, "rotation", 0.0, 0.3)
+	if bucket_l.placed:
+		t.tween_property(bucket_l, "position:y", HIGH_Y, 0.9).set_trans(Tween.TRANS_SINE)
 	t.tween_property(bucket_r, "position:y", LOW_Y, 0.9).set_trans(Tween.TRANS_SINE)
 	t.tween_property(bucket_r, "rotation", 0.0, 0.3)
 	t.tween_method(func(_v: float): _draw_rope(), 0.0, 1.0, 0.9)
-	(pulley as Variant).turn_to(0.0)
+	pulley.turn_to(0.0)
 	await super()
-	_rope_slack = false
 	_draw_rope()
 	pot.position = bucket_r.position + POT_IN_BUCKET
 	sync_body(pot)
@@ -235,7 +217,7 @@ func _level_process(delta: float) -> void:
 
 func _blink_sparkle() -> void:
 	_stop_sparkle()
-	hint_sparkle.position = PULLEY_GOAL
+	hint_sparkle.position = BUCKET_GOAL
 	hint_sparkle.scale = Vector2.ONE * 0.5
 	hint_sparkle.rotation = 0.0
 	Audio.play("hint_twinkle")
@@ -254,27 +236,27 @@ func _stop_sparkle() -> void:
 	hint_sparkle.modulate.a = 0.0
 
 func soak_pieces() -> Array:
-	return [[pulley, PULLEY_GOAL]]
+	return [[bucket_l, BUCKET_GOAL]]
 
 # ---------- automated check ----------
 # godot --headless --path game -- --autotest=solve15   (far drop slides back, sloppy drop snaps; the honey goes UP to Moss)
-# godot --headless --path game -- --autotest=fail15    (no pulley: the bucket thuds down; reset; then add it and win)
+# godot --headless --path game -- --autotest=fail15    (no bucket: the ball drops past the hook; reset; then add it and win)
 
 func _autotest(mode: String, checks: Array) -> void:
 	await wait(1.0)
 	checks.append(["no hint hand at the start", hint_sparkle.modulate.a == 0.0])
 	if mode == "solve15":
 		press_go()
-		checks.append(["Go does nothing with no pulley", state == State.EDIT])
+		checks.append(["Go does nothing with no bucket", state == State.EDIT])
 		_since_progress = HINT_SPARKLE_AFTER - 0.2
 		await wait(0.6)
-		checks.append(["quiet sparkle blinks at the hook", hint_sparkle.modulate.a > 0.2 and hint_sparkle.position == PULLEY_GOAL])
-		test_drop(pulley, Vector2(1600, 900))
+		checks.append(["quiet sparkle blinks at the hook", hint_sparkle.modulate.a > 0.2 and hint_sparkle.position == BUCKET_GOAL])
+		test_drop(bucket_l, Vector2(1600, 900))
 		await wait(0.7)
-		checks.append(["far drop slides back to the tray", not pulley.placed and pulley.position.distance_to(PULLEY_TRAY) < 2.0])
-		test_drop(pulley, PULLEY_GOAL + Vector2(-90, 80))
+		checks.append(["far drop slides back to the tray", not bucket_l.placed and bucket_l.position.distance_to(BUCKET_TRAY) < 2.0])
+		test_drop(bucket_l, BUCKET_GOAL + Vector2(-90, 80))
 		await wait(0.6)
-		checks.append(["sloppy drop snaps onto the hook", pulley.placed and pulley.position.distance_to(PULLEY_GOAL) < 1.0])
+		checks.append(["sloppy drop snaps onto the hook", bucket_l.placed and bucket_l.position.distance_to(BUCKET_GOAL) < 1.0])
 		press_go()
 	else:
 		start_run()
@@ -288,14 +270,14 @@ func _autotest(mode: String, checks: Array) -> void:
 		check_sounds(checks, ["ui_denied", "hint_twinkle", "piece_back", "piece_snap", "ui_go", "pip_strike",
 			"rope_creak", "wheel_squeak", "moss_catch", "moss_gulp", "jingle_win"])
 	else:
-		checks.append(["not won: the bucket dropped, the honey stayed", not won and dropped and not lifted])
+		checks.append(["not won: the ball fell past the hook, the honey stayed", not won and dropped and not lifted])
 		await wait(4.0)
-		checks.append(["buckets, ball and pot back", state == State.EDIT and ball.position.distance_to(BALL_START) < 2.0
-			and pot.position.distance_to(pot_start) < 2.0 and absf(bucket_l.position.y - HIGH_Y) < 1.0])
-		test_drop(pulley, PULLEY_GOAL)
+		checks.append(["ball and pot back", state == State.EDIT and ball.position.distance_to(BALL_START) < 2.0
+			and pot.position.distance_to(pot_start) < 2.0])
+		test_drop(bucket_l, BUCKET_GOAL)
 		await wait(0.6)
 		press_go()
 		await wait_for_run(16.0)
-		checks.append(["then adding the pulley wins", state == State.WON])
+		checks.append(["then hanging the bucket wins", state == State.WON])
 		await wait(2.2)
-		check_sounds(checks, ["seesaw_thump", "jingle_fail", "moss_hmm", "rope_creak", "moss_gulp"])
+		check_sounds(checks, ["jingle_fail", "moss_hmm", "rope_creak", "moss_gulp"])

@@ -7,15 +7,15 @@ extends LevelBase
 const HINT_SPARKLE_AFTER := 20.0
 
 const PIP_SHELF := [Vector2(60, 650), Vector2(600, 700)]
-const ROW_SHELF := [Vector2(600, 700), Vector2(1580, 700)]
+const ROW_SHELF := [Vector2(600, 700), Vector2(1660, 700)]
 const ROW_Y := 700.0
-const SLOTS := [710, 815, 920, 1025, 1130, 1235, 1340, 1445]
+const SLOTS := [665, 770, 875, 980, 1085, 1190, 1295, 1400]
 const GAPS := [2, 5]
 const BALL_START := Vector2(400, 630)
 const PIP_AT := Vector2(230, 652)
 const PIP_SHOT := Vector2(330, -10)
-const POT_START := Vector2(1525, 644)
-const POT_KNOCK := Vector2(330, -260)
+const POT_START := Vector2(1590, 644)
+const POT_KNOCK := Vector2(260, -160)
 const BLOCK_TRAYS := [Vector2(220, 1122), Vector2(380, 1122)]
 const SNAP_DISTANCE := 160.0
 
@@ -43,6 +43,7 @@ func _build_level() -> void:
 	shelf(ROW_SHELF[0], ROW_SHELF[1])
 
 	row = DominoRow.new(self, ROW_Y, SLOTS, GAPS)
+	row.push_x = POT_START.x - 50.0
 	row.reached_end.connect(_on_row_end)
 	row.stopped.connect(func(at: int): stopped_at = at; moss.react("glance"))
 	# the first block is solid: the ball bumps into it
@@ -65,7 +66,7 @@ func _build_level() -> void:
 	add_pot(POT_START)
 	for b in blocks:
 		add_child(b)
-	add_catch_area(Vector2(1750, GROUND_Y - 240), Vector2(300, 480))
+	add_catch_area(Vector2(1790, GROUND_Y - 240), Vector2(220, 480))
 	for b in blocks:
 		b.add_sparkles_to(self)
 
@@ -126,7 +127,7 @@ func _level_process(delta: float) -> void:
 	if state == State.RUNNING and not _chain_started and not ball.freeze \
 			and absf(ball.position.y - (ROW_Y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 3.0:
 		_chain_started = true
-		ball.linear_velocity = Vector2(-140, -40)
+		ball.linear_velocity = LevelBase.fast(Vector2(-140, -40))
 		moss.look_at_global(row.centre(SLOTS.size() - 1))
 		row.topple()
 	_sparkle_process(delta)
@@ -134,7 +135,7 @@ func _level_process(delta: float) -> void:
 ## The last block falls on the pot: CLONK, and the pot flies off the end to Moss.
 func _on_row_end(_last: Node2D) -> void:
 	Audio.play("block_clonk")
-	pot.linear_velocity = POT_KNOCK
+	pot.linear_velocity = LevelBase.fast(POT_KNOCK)
 	pot.angular_velocity = 3.0
 	moss.clear_look()
 	pip.react("boing")   # Pip jumps at the loud clonk

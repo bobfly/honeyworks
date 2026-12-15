@@ -7,14 +7,14 @@ extends LevelBase
 const HINT_SPARKLE_AFTER := 20.0
 
 const START_SHELF := [Vector2(60, 400), Vector2(560, 436)]
-const HIGH_SHELF := [Vector2(980, 330), Vector2(1670, 330)]
+const HIGH_SHELF := [Vector2(980, 330), Vector2(1730, 330)]
 const ROW_Y := 330.0
-const SLOTS := [1200, 1285, 1370, 1455, 1540]
+const SLOTS := [1150, 1235, 1320, 1405, 1490]
 const GAP := 2
 const BLOCK_TRAY := Vector2(450, 1122)
-const POT_KNOCK := Vector2(280, -200)
+const POT_KNOCK := Vector2(220, -140)
 const BALL_START := Vector2(440, 383)
-const POT_START := Vector2(1620, 274)
+const POT_START := Vector2(1680, 274)
 const PIP_AT := Vector2(270, 423)       # on the start shelf, cue lined up behind the ball
 const PIP_SHOT := Vector2(430, -20)     # a gentle tap: the ball just rolls off the shelf's end
 const PEG_POST_X := 500.0
@@ -61,6 +61,7 @@ func _build_level() -> void:
 	shelf(START_SHELF[0], START_SHELF[1])
 	shelf(HIGH_SHELF[0], HIGH_SHELF[1])
 	row = DominoRow.new(self, ROW_Y, SLOTS, [GAP])
+	row.push_x = POT_START.x - 50.0
 	row.reached_end.connect(_on_row_end)
 	row.stopped.connect(func(at: int): stopped_at = at; moss.react("glance"))
 	var first := StaticBody2D.new()
@@ -131,7 +132,7 @@ func pick_up(piece: DraggablePart, p: Vector2) -> void:
 ## The last block falls on the pot: CLONK, and the pot flies off the end to Moss.
 func _on_row_end(_last: Node2D) -> void:
 	Audio.play("block_clonk")
-	pot.linear_velocity = POT_KNOCK
+	pot.linear_velocity = LevelBase.fast(POT_KNOCK)
 	pot.angular_velocity = 3.0
 	moss.clear_look()
 
@@ -172,7 +173,7 @@ func _level_process(delta: float) -> void:
 	if state == State.RUNNING and not _chain_started and not ball.freeze \
 			and absf(ball.position.y - (ROW_Y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 8.0:
 		_chain_started = true
-		ball.linear_velocity = Vector2(-140, -40)
+		ball.linear_velocity = LevelBase.fast(Vector2(-140, -40))
 		moss.look_at_global(row.centre(SLOTS.size() - 1))
 		row.topple()
 	if HINT_SPARKLE_AFTER <= 0.0 or state != State.EDIT or held != null or all_placed():

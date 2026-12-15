@@ -5,7 +5,7 @@ status: built
 ---
 # Paddle fan
 
-- What it does: a ball landing on its paddles spins the wheel; while it spins, the fan on top blows a stream of wind to the right (scripted push on light things in the wind, like the leaf boat). The ball drops through and rolls away.
+- What it does: a ball landing on its paddles spins the wheel; while it spins, the fan on top blows a stream of wind to the right (scripted push on light things in the wind, like the sail cart). The ball drops through and rolls away.
 - Triggered by: a ball landing on the paddles. Triggers: whatever light thing is in the wind.
 - How the child places it: drag from the tray, drop near the marked spot, snaps in.
 - Look: a wooden water-wheel-style paddle wheel (6 paddles) on a little stand, a round three-blade fan above it, joined by a belt. Inked, three tones. While it runs: paddles and blades spin, little curly wind lines puff out.

@@ -479,9 +479,16 @@ func start_run() -> void:
 	pot.angular_velocity = 0.0
 	unfreeze(ball)
 	unfreeze(pot)
-	ball.apply_central_impulse(impulse)
+	ball.apply_central_impulse(fast(impulse))
 
 
+
+## The levels' throws and pushes were tuned at the old, floaty gravity (1400). Gravity
+## is stronger now so falls look natural; a speed scaled by this keeps the same path,
+## just quicker, like the real thing.
+const TUNED_GRAVITY := 1400.0
+static func fast(v: Vector2) -> Vector2:
+	return v * sqrt(float(ProjectSettings.get_setting("physics/2d/default_gravity")) / TUNED_GRAVITY)
 
 ## A frozen body moved by a tween keeps its old place in the physics server, and
 ## jumps back there when unfrozen. Call this before unfreezing it.
@@ -497,8 +504,8 @@ static func unfreeze(b: RigidBody2D) -> void:
 	b.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
 	b.freeze = false
 	if ccd != RigidBody2D.CCD_MODE_DISABLED:
-		await b.get_tree().physics_frame
-		await b.get_tree().physics_frame
+		for i in 4:
+			await b.get_tree().physics_frame
 		b.continuous_cd = ccd
 
 func _physics_process(delta: float) -> void:
@@ -512,6 +519,8 @@ func _physics_process(delta: float) -> void:
 	if not _pot_falling and not pot.freeze and pot.linear_velocity.y > 380.0:
 		_pot_falling = true
 		Audio.play("pot_fall")
+	if Game.trace:
+		_hang_watch(delta)
 	if Game.trace and Engine.get_physics_frames() % 6 == 0:
 		print("trace t=%.2f ball=%s v=%s pot=%s" % [_run_time, ball.position.round(), ball.linear_velocity.round(), pot.position.round()])
 	if (_is_miss() or _run_time > run_limit) and _fail_timer < 0:
@@ -520,6 +529,24 @@ func _physics_process(delta: float) -> void:
 		_fail_timer -= delta
 		if _fail_timer < 0:
 			_fail()
+
+var _hang_t := 0.0
+var _hang_kind := ""
+## For --trace: reports each stretch where the ball stops in the air (frozen by a
+## script, or free but still with nothing under it).
+func _hang_watch(delta: float) -> void:
+	var kind := ""
+	if ball.freeze:
+		kind = "frozen"
+	elif ball.get_contact_count() == 0 and ball.linear_velocity.length() < 60.0:
+		kind = "still-in-air"
+	if kind == _hang_kind and kind != "":
+		_hang_t += delta
+		return
+	if _hang_kind != "" and _hang_t > 0.12:
+		print("HANG %s %.2fs ending t=%.2f at %s" % [_hang_kind, _hang_t, _run_time, ball.position.round()])
+	_hang_kind = kind
+	_hang_t = 0.0
 
 ## The ball is down on the ground while the pot never left its shelf, or the pot hit the ground.
 func _is_miss() -> bool:
@@ -594,6 +621,10 @@ func _reset_props() -> void:
 		t.tween_property(b[0], "rotation", 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	Audio.play("piece_back", -4.0)
 	await t.finished
+	ball.linear_velocity = Vector2.ZERO
+	ball.angular_velocity = 0.0
+	sync_body(ball)
+	sync_body(pot)
 
 func _on_catch(body: Node) -> void:
 	if body != pot or state != State.RUNNING:
@@ -608,6 +639,7 @@ func _on_catch(body: Node) -> void:
 	t.chain().tween_callback(pot.hide)
 	moss.catch_and_eat()
 	pip.do_happy_dance()
+	Game.mark_won(level_number)
 	Game.unlock(level_number + 1)
 	print("LEVEL_WON")
 	await Delay.on(self, 3.6)
@@ -632,7 +664,7 @@ func soak_pieces() -> Array:
 
 func _maybe_autotest() -> void:
 	var mode := Game.autotest_mode
-	if mode in ["", "soak", "audio", "menu"]:   # these drive levels from Game (soak.gd, audio_check.gd, menu_check.gd)
+	if mode in ["", "soak", "audio", "menu"] or mode.begins_with("shot"):   # these drive levels from Game (soak.gd, audio_check.gd, menu_check.gd)
 		return
 	var checks := []
 	Audio.played.clear()

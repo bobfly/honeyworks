@@ -20,6 +20,7 @@ const LEVELS := [
 	"res://levels/15-bucket-lift.tscn",
 ]
 const TITLE := "res://scenes/title.tscn"
+const PICKER := "res://scenes/levels.tscn"
 const SAVE_PATH := "user://progress.cfg"
 const WIPE_TIME := 0.45
 const WIPE_COLOR := Color("2a160a")
@@ -28,6 +29,8 @@ const WIPE_COLOR := Color("2a160a")
 var unlocked := 1
 ## True once a game was started: the title screen then offers Continue.
 var played := false
+## Levels won at least once (the gold stars on the level picker).
+var won: Array[int] = []
 ## The menu autotest sets this instead of quitting when Exit is confirmed.
 var exit_requested := false
 var _last_back := -1.0
@@ -92,6 +95,8 @@ func quit(code: int) -> void:
 
 ## The level an autotest opens straight away, or 0: the app opens on the title screen.
 func start_level() -> int:
+	if autotest_mode.begins_with("shot"):   # shotN: just open level N (for thumbnails)
+		return int(autotest_mode.substr(4))
 	match autotest_mode:
 		"solve", "fail", "soak", "dump1", "audio":
 			return 1
@@ -129,7 +134,16 @@ func start_level() -> int:
 func continue_level() -> int:
 	return clampi(unlocked, 1, LEVELS.size())
 
-## Called on a win: opens the next level for Continue.
+## Won at least once (older saves only knew the highest level reached).
+func is_won(level: int) -> bool:
+	return level in won or level < unlocked
+
+## Called on a win: marks it won and opens the next level for Continue.
+func mark_won(level: int) -> void:
+	if not level in won:
+		won.append(level)
+		_save()
+
 func unlock(level: int) -> void:
 	level = clampi(level, 1, LEVELS.size())
 	if level <= unlocked:
@@ -141,6 +155,7 @@ func unlock(level: int) -> void:
 func new_game(from := Vector2(960, 600)) -> void:
 	unlocked = 1
 	played = false
+	won.clear()
 	_save()
 	goto_level(1, from)
 
@@ -157,6 +172,7 @@ func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "unlocked", unlocked)
 	cfg.set_value("progress", "played", played)
+	cfg.set_value("progress", "won", won)
 	cfg.save(SAVE_PATH)
 
 # ---------- back (Android back gesture, Escape on a keyboard) ----------
@@ -208,6 +224,7 @@ func _load() -> void:
 		unlocked = clampi(int(cfg.get_value("progress", "unlocked", 1)), 1, LEVELS.size())
 		# saves from before the title screen existed had no "played": any save means played
 		played = bool(cfg.get_value("progress", "played", true))
+		won.assign(cfg.get_value("progress", "won", []))
 
 # ---------- moving between levels ----------
 
@@ -228,6 +245,10 @@ func goto_level(level: int, from := Vector2(960, 600)) -> void:
 		played = true
 		_save()
 	_change(LEVELS[level - 1], from)
+
+## The level picker (Continue on the title).
+func goto_picker(from := Vector2(960, 600)) -> void:
+	_change(PICKER, from)
 
 ## Back to the title screen (the house buttons, the back gesture).
 func goto_title(from := Vector2(960, 600)) -> void:

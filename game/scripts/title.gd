@@ -2,7 +2,7 @@ extends Node2D
 ## The title screen (scenes/title.tscn): the meadow, the hand-lettered logo, Pip and
 ## Moss idling, "Meadow Tea" playing, and the menu. Every button shows an icon first
 ## (the player can't read); the short labels are for grown-ups. See screens/title.md.
-##   Continue (only once a game was started): the highest level reached
+##   Continue (only once a game was started): the level picker, with the next level picked
 ##   New game: level 01; asks first (check / cross) if there is progress to lose
 ##   Settings: music and sound-effect volume sliders
 ##   Exit: asks first, then closes the app
@@ -142,8 +142,6 @@ func _build_menu() -> void:
 	var y := 560.0
 	if has_progress:
 		continue_button = _menu_button("green", "continue", "Continue", Vector2(960, y))
-		continue_button.dots = Game.LEVELS.size()
-		continue_button.dots_filled = Game.continue_level()
 		continue_button.pulse(true)
 		y += 200.0
 		new_button = _menu_button("orange", "play", "New game", Vector2(960, y))
@@ -273,7 +271,7 @@ func press_continue() -> void:
 		return
 	continue_button.press()
 	Audio.play("ui_go")
-	Game.goto_level(Game.continue_level(), continue_button.position)
+	Game.goto_picker(continue_button.position)
 
 ## With progress to lose it asks first; otherwise straight to level 01.
 func press_new() -> void:

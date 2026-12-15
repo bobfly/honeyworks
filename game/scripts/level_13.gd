@@ -9,17 +9,17 @@ const HINT_SPARKLE_AFTER := 20.0
 
 const PIP_SHELF := [Vector2(1120, 740), Vector2(1450, 740)]
 const RAMP := [Vector2(330, 1012), Vector2(780, 760)]
-const HIGH_SHELF := [Vector2(700, 330), Vector2(1480, 330)]
+const HIGH_SHELF := [Vector2(700, 330), Vector2(1505, 330)]
 const ROW_Y := 330.0
-const SLOTS := [1000, 1085, 1170, 1255, 1340]
+const SLOTS := [950, 1035, 1120, 1205, 1290]
 const GAP := 3
 ## A little wooden pit under the plank's gap: without the bridge the ball drops in.
 const PIT := Rect2(880, 900, 290, 140)
 const PIP_AT := Vector2(1360, 748)      # facing left
 const BALL_START := Vector2(1170, 696)
 const PIP_SHOT := Vector2(-300, -10)
-const POT_START := Vector2(1420, 274)
-const POT_PUSH := Vector2(200, -140)
+const POT_START := Vector2(1480, 274)
+const POT_PUSH := Vector2(130, -140)
 ## Moss sits on a big round rock: centre x, half width, height.
 const ROCK := Vector3(1790, 190, 300)
 
@@ -74,6 +74,7 @@ func _build_level() -> void:
 	rock(ROCK.x, ROCK.y, ROCK.z)
 
 	row = DominoRow.new(self, ROW_Y, SLOTS, [GAP])
+	row.push_x = POT_START.x - 50.0
 	row.reached_end.connect(_on_row_end)
 	row.stopped.connect(func(at: int): stopped_at = at; moss.react("glance"))
 	var first := StaticBody2D.new()
@@ -160,7 +161,7 @@ func _turn_pip(round_: bool) -> void:
 ## The last block pushes the pot off the end of the shelf.
 func _on_row_end(_last: Node2D) -> void:
 	Audio.play("block_clonk")
-	pot.linear_velocity = POT_PUSH
+	pot.linear_velocity = LevelBase.fast(POT_PUSH)
 	pot.angular_velocity = 2.0
 	moss.look_at_global(SPRING_GOAL)
 
@@ -187,7 +188,7 @@ func _level_process(delta: float) -> void:
 	if state == State.RUNNING and flung and not _chain_started and not ball.freeze \
 			and absf(ball.position.y - (ROW_Y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 8.0:
 		_chain_started = true
-		ball.linear_velocity = Vector2(-140, -40)
+		ball.linear_velocity = LevelBase.fast(Vector2(-140, -40))
 		row.topple()
 	if HINT_SPARKLE_AFTER <= 0.0 or state != State.EDIT or held != null or all_placed():
 		return

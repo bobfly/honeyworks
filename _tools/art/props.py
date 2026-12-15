@@ -357,6 +357,28 @@ def boat_sail():
     return svg("\n".join(out), (0, 0, 160, 200))
 
 
+def cart_body():
+    """The sail cart's wooden box (levels 07, 09, 11, 14), 360 x 70: open at the top,
+    planks along the sides; the wheels are separate pictures."""
+    box = [(8, 6, "c"), (352, 6, "c"), (338, 64, "c"), (22, 64, "c")]
+    planks = "".join(brush([(18 + (y - 6) * 0.2, y), (342 - (y - 6) * 0.2, y)], 2.4, GRAIN, (0.1, 0.1), opacity=0.55) for y in (26, 46))
+    planks += "".join(nail(x, y, 4) for x in (34, 326) for y in (16, 54))
+    out = [shaded(box, WOOD, 6, inner=planks, shadow=0.2, light=0.12, var=0.25),
+           shaded([(2, 2), (358, 2), (358, 14), (2, 14)], WOOD, 4.5, shadow=0.12, light=0.2, rim=False)]
+    return svg("\n".join(out), (0, 0, 360, 70))
+
+
+def cart_wheel():
+    """A cart wheel with six spokes, 80 x 80, centre (40, 40)."""
+    out = [shaded(ellipse_pts(40, 40, 36, 36, 24), WOOD, 5, shadow=0.2, light=0.12, var=0.25),
+           fill(ellipse_pts(40, 40, 25, 25, 20), WOOD[1], 1.0)]
+    for i in range(6):
+        a = math.pi / 3 * i
+        out.append(brush([(40 + math.cos(a) * 6, 40 + math.sin(a) * 6), (40 + math.cos(a) * 26, 40 + math.sin(a) * 26)], 5, WOOD[0], (0, 0)))
+    out.append(shaded(ellipse_pts(40, 40, 9, 9, 12), METAL, 3, shadow=0.15, light=0.2, rim=False))
+    return svg("\n".join(out), (0, 0, 80, 80))
+
+
 def block(dot):
     """A tall wooden domino block (parts/block.md), 56 x 168, with a painted dot near the top."""
     body = [(8, 14, "c"), (14, 6), (42, 6), (48, 14, "c"), (48, 154, "c"), (42, 162), (14, 162), (8, 154, "c")]
@@ -449,6 +471,7 @@ def files():
         "slingshot/branch.svg": slingshot(), "slingshot/pouch.svg": sling_pouch(),
         "fan/stand.svg": fan_stand(), "fan/wheel.svg": fan_wheel(), "fan/blades.svg": fan_blades(), "fan/wind.svg": wind_puff(),
         "boat/hull.svg": boat_hull(),
+        "cart/body.svg": cart_body(), "cart/wheel.svg": cart_wheel(),
         "pulley/wheel.svg": pulley_wheel(), "pulley/hook.svg": pulley_hook(), "pulley/bucket.svg": bucket(),
         "hedge/hedge.svg": hedge(), "hedge/bird.svg": bird(),
         "block/red.svg": block(BALL), "block/yellow.svg": block(STAR), "block/green.svg": block(LEAF), "boat/sail.svg": boat_sail(),

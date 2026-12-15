@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 
 func _hit() -> void:
 	# the paddles take the ball's speed and let it drop through, slowly
-	ball.linear_velocity = drop_velocity
+	ball.linear_velocity = LevelBase.fast(drop_velocity)
 	ball.angular_velocity = 4.0
 	kick()
 

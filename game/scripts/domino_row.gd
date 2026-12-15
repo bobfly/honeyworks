@@ -22,6 +22,10 @@ var blocks: Array = []
 var fixed: Array = []          # the fixed pictures, by slot (null for open slots)
 var open_slots: Array[int] = []
 var last_lean := 0.0           # the final block's lean (it falls onto something)
+## When set: the x of the pot's left side. The last block's top corner hits it mid-fall
+## (reached_end fires right then, so the level can push the pot away), and the block
+## falls on down flat where the pot was, like a real domino.
+var push_x := NAN
 var _tips: Array[float] = []
 var _tween: Tween
 var running := false
@@ -82,6 +86,8 @@ func topple() -> void:
 		var last := i == xs.size() - 1
 		var next_there := not last and blocks[i + 1] != null
 		var to := lean if next_there else (last_lean if last else PI / 2.0)
+		if last and not is_nan(push_x):
+			to = contact_tip()
 		_tween = level.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		_tween.tween_method(func(v: float): _apply(i, v), 0.0, to, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await _tween.finished
@@ -89,6 +95,14 @@ func topple() -> void:
 			return
 		if last:
 			reached_end.emit(blocks[i])
+			if not is_nan(push_x):
+				# the pot is on its way: the block keeps falling, flat onto the shelf
+				_tween = level.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+				_tween.tween_method(func(v: float): _apply(i, v), to, PI / 2.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				_tween.tween_method(func(v: float): _apply(i, PI / 2.0 - sin(v * PI) * 0.06), 0.0, 1.0, 0.18)
+				await _tween.finished
+				if running:
+					Audio.play("block_tok_0", -4.0)
 			return
 		_tok(i)
 		if not next_there:
@@ -96,6 +110,11 @@ func topple() -> void:
 			running = false
 			return
 		dur = maxf(0.13, dur * 0.85)
+
+## The last block's tip where its top corner meets push_x.
+func contact_tip() -> float:
+	var pivot_x := xs[xs.size() - 1] + WIDTH / 2.0
+	return asin(clampf((push_x - pivot_x) / HEIGHT, 0.0, 1.0))
 
 ## The fallen blocks stand back up one by one, each with a little hop.
 func stand_up() -> void:

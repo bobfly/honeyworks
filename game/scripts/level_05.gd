@@ -103,7 +103,7 @@ func _on_ball_hit(body: Node) -> void:
 		# the post is springy: it sends the ball back the way it came, briskly
 		await get_tree().physics_frame
 		if state == State.RUNNING:
-			ball.linear_velocity = BONK_BACK
+			ball.linear_velocity = LevelBase.fast(BONK_BACK)
 
 func _physics_process(delta: float) -> void:
 	super(delta)
