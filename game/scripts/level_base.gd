@@ -550,10 +550,6 @@ func start_run() -> void:
 	unfreeze(ball)
 	unfreeze(pot)
 	ball.apply_central_impulse(fast(impulse))
-	if OS.has_environment("BALL_PREDICT"):
-		_predicted = Ball.predict(self, ball.position, ball.linear_velocity, 4.0)
-		_predicted.insert(0, ball.position)   # the ball moves after this level's step
-		_predict_i = 0
 
 
 
@@ -566,19 +562,14 @@ static func fast(v: Vector2) -> Vector2:
 
 ## A frozen body moved by a tween keeps its old place in the physics server, and
 ## jumps back there when unfrozen. Call this before unfreezing it.
-static func sync_body(b: PhysicsBody2D) -> void:
-	if b is Ball:
-		return   # the ball goes where its node is
+static func sync_body(b: RigidBody2D) -> void:
 	PhysicsServer2D.body_set_state(b.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, b.global_transform)
 
 ## Unfreezes a body that a tween moved. Continuous collision is off for its first
 ## steps: it would sweep the shape from where the body was frozen to where it is now,
 ## and stop it on any shelf in between.
-static func unfreeze(b: PhysicsBody2D) -> void:
-	if b is Ball:
-		b.freeze = false
-		return
-	var rb := b as RigidBody2D
+static func unfreeze(b: RigidBody2D) -> void:
+	var rb := b
 	sync_body(rb)
 	var ccd := rb.continuous_cd
 	rb.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
@@ -588,20 +579,7 @@ static func unfreeze(b: PhysicsBody2D) -> void:
 			await rb.get_tree().physics_frame
 		rb.continuous_cd = ccd
 
-## --- BALL_PREDICT check: the predicted path against the real one, frame by frame.
-var _predicted := PackedVector2Array()
-var _predict_i := -1
-
-func _check_prediction() -> void:
-	if _predict_i < 0 or _predict_i >= _predicted.size():
-		return
-	var d := ball.position.distance_to(_predicted[_predict_i])
-	if _predict_i % 15 == 0 or d > 3.0:
-		print("predict step=%d real=%s predicted=%s off=%.1f" % [_predict_i, ball.position.round(), _predicted[_predict_i].round(), d])
-	_predict_i = -1 if d > 3.0 else _predict_i + 1
-
 func _physics_process(delta: float) -> void:
-	_check_prediction()
 	# keep the ball's squash upright while the picture rolls with the ball
 	ball_squash.rotation = -ball.rotation
 	ball_sprite.rotation = ball.rotation

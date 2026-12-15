@@ -47,7 +47,7 @@ func _pip_shot_target() -> Vector2:
 
 func _on_pip_hit() -> Vector2:
 	squash_ball(Vector2(0.8, 1.15))
-	return Vector2(780, -40)
+	return Vector2(680, -40)
 
 func _on_run_started() -> void:
 	super()
