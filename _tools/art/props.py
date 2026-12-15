@@ -532,6 +532,25 @@ def gate():
     out.append(shaded(ellipse_pts(45, 12, 6, 6, 10), METAL, 2.5, shadow=0.2, light=0.2, rim=False))
     return svg("\n".join(out), (0, 0, 90, 172))
 
+BELT = ("#4d515b", "#33363d", "#717684")
+
+
+def belt():
+    """Hard levels' conveyor belt (parts/belt.md): a dark rubber belt round two metal
+    rollers on a wooden rail with a big yellow arrow, 360 x 92. The belt's top is y 6,
+    the rollers at (30, 27) and (330, 27); the moving tread marks are drawn in the game."""
+    rail = [(14, 46, "c"), (346, 46, "c"), (350, 86, "c"), (10, 86, "c")]
+    grain = brush([(60, 76), (150, 74)], 2.6, GRAIN, (0.2, 0.2), opacity=0.5) + brush([(220, 78), (300, 76)], 2.6, GRAIN, (0.2, 0.2), opacity=0.5)
+    arrow = [(120, 59, "c"), (204, 59), (204, 50, "c"), (242, 67, "c"), (204, 84, "c"), (204, 75), (120, 75, "c")]
+    band = rounded([(8, 6), (352, 6), (352, 48), (8, 48)], 20, 5)
+    out = [shaded(rail, WOOD, 6, inner=grain + nail(30, 66) + nail(330, 66), shadow=0.15, light=0.1, var=0.3),
+           shaded(arrow, STAR, 4.5, shadow=0.15, light=0.2),
+           shaded(band, BELT, 6, shadow=0.2, light=0.12, rim=False)]
+    for x in (30, 330):
+        out.append(shaded(ellipse_pts(x, 27, 16, 16, 14), METAL, 4, shadow=0.15, light=0.25, rim=False))
+        out.append(fill(ellipse_pts(x, 27, 5, 5, 10), INK, 0.8))
+    return svg("\n".join(out), (0, 0, 360, 92))
+
 def files():
     reset_ids()
     return {
@@ -547,4 +566,5 @@ def files():
         "lever/base.svg": lever_base(), "lever/arm.svg": lever_arm(), "lever/gate.svg": gate(),
         "hedge/hedge.svg": hedge(), "hedge/bird.svg": bird(),
         "block/red.svg": block(BALL), "block/yellow.svg": block(STAR), "block/green.svg": block(LEAF), "boat/sail.svg": boat_sail(),
+        "belt/belt.svg": belt(),
     }

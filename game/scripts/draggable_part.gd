@@ -149,6 +149,7 @@ func add_spot(level: Node2D, at: Vector2) -> void:
 	g.size = target.size
 	g.round = target.round
 	g.always_shown = target.always_shown
+	g.faint = target.faint
 	g.position = at
 	level.add_child(g)
 	alt_targets.append(g)

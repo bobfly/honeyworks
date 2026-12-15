@@ -43,6 +43,16 @@ const LEVELS := [
 	"res://levels/38-count-the-blocks.tscn",
 	"res://levels/39-double-turn.tscn",
 	"res://levels/40-medium-parade.tscn",
+	"res://levels/41-faint-spots.tscn",
+	"res://levels/42-belt-ride.tscn",
+	"res://levels/43-belt-backwards.tscn",
+	"res://levels/44-belt-and-fan.tscn",
+	"res://levels/45-three-spots.tscn",
+	"res://levels/46-down-and-up.tscn",
+	"res://levels/47-faint-lever.tscn",
+	"res://levels/48-double-honey.tscn",
+	"res://levels/49-two-gates.tscn",
+	"res://levels/50-big-belt-machine.tscn",
 ]
 const TITLE := "res://scenes/title.tscn"
 const PICKER := "res://scenes/levels.tscn"
@@ -205,6 +215,26 @@ func start_level() -> int:
 			return 39
 		"solve40", "fail40", "dump40":
 			return 40
+		"solve41", "fail41", "dump41":
+			return 41
+		"solve42", "fail42", "dump42":
+			return 42
+		"solve43", "fail43", "dump43":
+			return 43
+		"solve44", "fail44", "dump44":
+			return 44
+		"solve45", "fail45", "dump45":
+			return 45
+		"solve46", "fail46", "dump46":
+			return 46
+		"solve47", "fail47", "dump47":
+			return 47
+		"solve48", "fail48", "dump48":
+			return 48
+		"solve49", "fail49", "dump49":
+			return 49
+		"solve50", "fail50", "dump50":
+			return 50
 	return 0
 
 ## The level Continue opens: the highest one reached.

@@ -653,6 +653,24 @@ def pipe_bonk():
     place(buf, body, 0.005, 0.8)
     return buf
 
+def belt_whirr():
+    """Hard levels: the ball lands on the conveyor belt and rides it - a soft rolling
+    clatter of little rollers, rising a touch as it speeds up."""
+    d = 1.1
+    buf = np.zeros(n_of(d))
+    rng = np.random.default_rng(341)
+    t0 = 0.0
+    i = 0
+    while t0 < d - 0.08:
+        f = 700 + 260 * (t0 / d) + rng.uniform(-40, 40)
+        place(buf, woodblock(f, 0.04, 0.012, seed=342 + i, click=0.3), t0, 0.35 + 0.25 * min(1.0, t0 * 4) * (1 - t0 / d))
+        t0 += 0.075 - 0.025 * (t0 / d)
+        i += 1
+    n = n_of(d)
+    t = secs(n, SR)
+    hum = additive(110 + 30 * t / d, n, SR, [(1, 1.0, None), (2.0, 0.5, None)]) * np.interp(t, [0, 0.1, d - 0.25, d], [0, 0.25, 0.2, 0])
+    return buf + hum
+
 FX = {
     "ball_roll": (ball_roll, "ball rolling loop (pitch and volume follow speed)"),
     "ball_bounce": (ball_bounce, "ball bounce / thud (volume follows impact)"),
@@ -684,6 +702,7 @@ FX = {
     "pipe_bonk": (pipe_bonk, "medium levels: the ball bonks the back of a pipe turned the wrong way"),
     "lever_click": (lever_click, "medium levels: the ball presses the lever down"),
     "gate_creak": (gate_creak, "medium levels: the little gate swings open"),
+    "belt_whirr": (belt_whirr, "hard levels: the ball rides the conveyor belt"),
     "hedge_rustle": (hedge_rustle, "level 09: the ball flies over the hedge"),
     "bird_peep": (bird_peep, "level 09: a bird pops out of the hedge"),
     **{f"block_tok_{i}": ((lambda i=i: block_tok(i)), f"level 08: domino block {i + 1} of the row falls") for i in range(6)},

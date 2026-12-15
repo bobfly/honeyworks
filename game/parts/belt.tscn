@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/belt.gd" id="1"]
+
+[node name="Belt" type="StaticBody2D"]
+script = ExtResource("1")
+art = "res://art/belt/belt.svg"
+art_scale = 1.0
+shape_size = Vector2(344, 42)
+grab_extents = Vector2(210, 90)
+ghost_size = Vector2(360, 60)
+sparkle_extents = Vector2(170, 24)
+tray_scale = 0.62
+friction = 1.0
+bounce = 0.02

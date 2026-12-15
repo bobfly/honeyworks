@@ -44,6 +44,7 @@ encode Ogg Vorbis.
 | `sfx/pipe-bonk.wav` | medium levels: the ball bonks the back of a pipe turned the wrong way | `_tools/audio/fx.py` `pipe_bonk()` | original, synthesized | owned by the project |
 | `sfx/lever-click.wav` | medium levels: the ball presses the lever down | `_tools/audio/fx.py` `lever_click()` | original, synthesized | owned by the project |
 | `sfx/gate-creak.wav` | medium levels: the little gate swings open | `_tools/audio/fx.py` `gate_creak()` | original, synthesized | owned by the project |
+| `sfx/belt-whirr.wav` | hard levels: the ball rides the conveyor belt | `_tools/audio/fx.py` `belt_whirr()` | original, synthesized | owned by the project |
 | `sfx/hedge-rustle.wav` | level 09: the ball flies over the hedge | `_tools/audio/fx.py` `hedge_rustle()` | original, synthesized | owned by the project |
 | `sfx/bird-peep.wav` | level 09: a bird pops out of the hedge | `_tools/audio/fx.py` `bird_peep()` | original, synthesized | owned by the project |
 | `sfx/block-tok-0.wav` | level 08: domino block 1 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |

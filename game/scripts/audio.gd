@@ -61,6 +61,7 @@ const BANK := {
 	"pipe_bonk": {"file": "pipe-bonk", "db": -3.0, "max": 2},
 	"lever_click": {"file": "lever-click", "db": -4.0, "max": 2},
 	"gate_creak": {"file": "gate-creak", "db": -6.0, "max": 1},
+	"belt_whirr": {"file": "belt-whirr", "db": -4.0, "max": 1},
 	"hedge_rustle": {"file": "hedge-rustle", "db": -4.0, "max": 1},
 	"bird_peep": {"file": "bird-peep", "db": -6.0, "max": 1},
 	"block_clonk": {"file": "block-clonk", "db": 0.0, "max": 1},

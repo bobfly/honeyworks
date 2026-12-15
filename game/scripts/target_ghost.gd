@@ -6,6 +6,8 @@ extends Node2D
 
 var size := Vector2(392, 42)
 var always_shown := true
+## Hard levels: shown only faintly until its piece comes near, then it lights up.
+var faint := false
 ## A round outline (for round pieces like the bumper) instead of a box.
 var round := false
 var glow := 0.0:
@@ -30,13 +32,15 @@ func _update_process() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if always_shown or glow > 0.0:
+	if always_shown or faint or glow > 0.0:
 		queue_redraw()
 
 func _draw() -> void:
 	var breathe := 0.5 + 0.5 * sin(_t * 3.0)
 	var g := clampf(glow, 0.0, 1.0)
 	var fade := 1.0 if always_shown else smoothstep(0.0, 0.45, g)
+	if faint:
+		fade = 0.28 + 0.72 * smoothstep(0.0, 0.6, g)
 	if fade <= 0.0:
 		return
 	if round:
