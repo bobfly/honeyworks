@@ -707,6 +707,10 @@ func _on_catch(body: Node) -> void:
 		return
 	state = State.WON
 	pot.set_deferred("freeze", true)
+	# the pot flies away by tween: its shape must not stay behind where it was caught
+	# (the ball would rest on it, hanging in the air)
+	pot.set_deferred("collision_layer", 0)
+	pot.set_deferred("collision_mask", 0)
 	# the pot flies into Moss's paws, then his own animation takes over
 	var t := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(pot, "position", moss.catch_point_global(), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
