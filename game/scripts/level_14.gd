@@ -16,9 +16,9 @@ const HIGH_SHELF := [Vector2(760, 330), Vector2(1240, 330)]
 const ROW_Y := 330.0
 const SLOTS := [930, 1015, 1100, 1185]
 const GAP := 1
-const BOAT_SHELF := [Vector2(1420, 880), Vector2(1750, 880)]
-const BOAT_START := Vector2(1545, 821)
-const BOAT_END := Vector2(1630, 821)
+const BOAT_SHELF := [Vector2(1420, 880), Vector2(1810, 880)]
+const BOAT_START := Vector2(1520, 821)
+const BOAT_END := Vector2(1588, 821)
 const MOSS_AT := Vector2(1800, GROUND_Y + 6)
 
 const SPRING_GOAL := Vector2(530, GROUND_Y - 85)
@@ -91,7 +91,7 @@ func _build_level() -> void:
 	add_ball(BALL_START)
 	add_pot(BOAT_START + LeafBoat.POT_ON_BOAT)
 	boat = LeafBoat.new()
-	boat.setup(self, BOAT_START, BOAT_END)
+	boat.setup(self, BOAT_START, BOAT_END, MOSS_AT + Vector2(0, -280))
 	add_child(boat)
 	move_child(boat, moss.get_index())   # behind Moss, so the tipped boat doesn't cover him
 	for p in [spring, bumper, block, fan]:

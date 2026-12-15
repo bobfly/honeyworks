@@ -2,8 +2,10 @@
 # Parts
 
 - [Block](block.md) - a tall wooden block that stands on its end; tips over when bumped and knocks the next one (built)
+- [Bucket](bucket.md) - a wooden bucket the child hangs on the empty rope hook; the ball drops in and its weight lifts the other end (built)
 - [Honey bumper](honey-bumper.md) - a round springy bumper that hangs on a peg; a ball that hits it is pinged away in a new direction (built)
 - [Paddle fan](paddle-fan.md) - a paddle wheel with a little fan on top; a ball falling on the paddles spins it, and the fan blows wind to one side (built)
 - [Pip's tail springboard](pip-tail-spring.md) - Pip's flat tail on a spring; a ball that lands on it bounces up and forward (built)
-- [Pulley](pulley.md) - a grooved wooden wheel on a hook; a rope over it lets a sinking bucket lift another one (built)
+- [Pipe](pipe.md) - a fat bent wooden pipe; the ball goes in its top mouth and pops out of the bottom one, going the other way (built)
+- [Pulley](pulley.md) - a grooved wooden wheel on the beam; a rope over it lets a sinking bucket lift another one (built)
 - [Slingshot](slingshot.md) - a forked branch with a stretchy band; a ball that rolls into the band is flung back the other way, high (built)

@@ -18,7 +18,7 @@ const SNAP_DISTANCE := 200.0
 
 ## The boat's deck centre, at the start and where the wind leaves it (then it tips).
 const BOAT_START := Vector2(1010, 821)
-const BOAT_END := Vector2(1380, 821)
+const BOAT_END := Vector2(1278, 821)
 
 var fan: DraggablePart
 var boat: LeafBoat
@@ -58,7 +58,7 @@ func _build_level() -> void:
 
 func _add_boat() -> void:
 	boat = LeafBoat.new()
-	boat.setup(self, BOAT_START, BOAT_END)
+	boat.setup(self, BOAT_START, BOAT_END, Vector2(1665, GROUND_Y - 280))
 	add_child(boat)
 
 func _pip_shot_target() -> Vector2:
@@ -142,6 +142,11 @@ func _autotest(mode: String, checks: Array) -> void:
 	if mode == "solve7":
 		press_go()
 		checks.append(["Go does nothing with no fan", state == State.EDIT])
+		press_hint()
+		await wait(0.6)
+		checks.append(["the hint button blinks the sparkle at the fan's spot right away", hint_sparkle.modulate.a > 0.2
+			and hint_sparkle.position == FAN_GOAL and hint_button.visible])
+		await wait(2.0)
 		_since_progress = HINT_SPARKLE_AFTER - 0.2
 		await wait(0.6)
 		checks.append(["quiet sparkle blinks at the fan's spot after %d s" % HINT_SPARKLE_AFTER,

@@ -12,9 +12,9 @@ const PIP_SHELF := [Vector2(820, 720), Vector2(1120, 720)]
 const RAMP := [Vector2(330, 1012), Vector2(820, 720)]
 ## The fan's little ledge, and the boat's shelf over Moss, both high on the right.
 const FAN_LEDGE := [Vector2(1180, 480), Vector2(1390, 480)]
-const BOAT_SHELF := [Vector2(1390, 480), Vector2(1740, 480)]
-const BOAT_START := Vector2(1540, 421)
-const BOAT_END := Vector2(1600, 421)
+const BOAT_SHELF := [Vector2(1390, 480), Vector2(1800, 480)]
+const BOAT_START := Vector2(1510, 421)
+const BOAT_END := Vector2(1578, 421)
 const PIP_AT := Vector2(1030, 728)     # facing left
 const BALL_START := Vector2(860, 676)
 const PIP_SHOT := Vector2(-300, -10)
@@ -68,7 +68,7 @@ func _build_level() -> void:
 	add_ball(BALL_START)
 	add_pot(BOAT_START + LeafBoat.POT_ON_BOAT)
 	boat = LeafBoat.new()
-	boat.setup(self, BOAT_START, BOAT_END)
+	boat.setup(self, BOAT_START, BOAT_END, MOSS_AT + Vector2(0, -280))
 	add_child(boat)
 	move_child(boat, moss.get_index())   # behind Moss, so the tipped boat doesn't cover him
 	add_child(fan)

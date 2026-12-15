@@ -34,7 +34,7 @@ const ICONS := {"play": preload("res://art/ui/icon-play.svg"), "next": preload("
 	"retry": preload("res://art/ui/icon-retry.svg"), "home": preload("res://art/ui/icon-home.svg"),
 	"check": preload("res://art/ui/icon-check.svg"), "cross": preload("res://art/ui/icon-cross.svg"),
 	"back": preload("res://art/ui/icon-back.svg"), "gear": preload("res://art/ui/icon-gear.svg"),
-	"door": preload("res://art/ui/icon-door.svg")}
+	"door": preload("res://art/ui/icon-door.svg"), "hint": preload("res://art/ui/icon-hint.svg")}
 
 func _ready() -> void:
 	_face = Sprite2D.new()

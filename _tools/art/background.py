@@ -40,6 +40,16 @@ SCENERY = {
          "hills": [((650, 1240), 410), ((1700, 1250), 400)], "far": [((250, 1120), 480), ((1250, 1130), 500)]},
     15: {"clouds": [(450, 150, 0.8), (900, 90, 0.75), (1400, 180, 0.85)],
          "hills": [((350, 1230), 400), ((1450, 1240), 430)], "far": [((950, 1120), 480), ((1800, 1130), 450)]},
+    16: {"clouds": [(520, 120, 0.85), (980, 230, 0.75), (1450, 110, 0.8)],
+         "hills": [((500, 1240), 410), ((1600, 1230), 420)], "far": [((150, 1120), 470), ((1100, 1130), 490)]},
+    17: {"clouds": [(380, 140, 0.8), (760, 250, 0.7), (1250, 120, 0.9)],
+         "hills": [((300, 1230), 400), ((1350, 1250), 430)], "far": [((800, 1120), 480), ((1700, 1130), 460)]},
+    18: {"clouds": [(300, 120, 0.85), (700, 240, 0.7), (1150, 130, 0.8)],
+         "hills": [((600, 1240), 420), ((1650, 1230), 400)], "far": [((200, 1130), 470), ((1150, 1120), 500)]},
+    19: {"clouds": [(330, 150, 0.8), (1000, 120, 0.75), (1350, 250, 0.7)],
+         "hills": [((400, 1230), 400), ((1500, 1250), 430)], "far": [((900, 1130), 480), ((1750, 1120), 460)]},
+    20: {"clouds": [(560, 130, 0.8), (1120, 200, 0.75), (1600, 120, 0.7)],
+         "hills": [((300, 1240), 420), ((1300, 1230), 440)], "far": [((800, 1120), 500), ((1700, 1130), 460)]},
 }
 
 
@@ -237,20 +247,24 @@ def peg(post_x, y, tip_x):
     return "".join(out)
 
 
+TRAY_WOOD = ("#6e4424", "#52301a", "#8a5a33")
+
+
 def tray(x, y, w, h):
     """An open wooden toolbox: back wall inside, a lower front board with nails."""
     back = [(x, y, "c"), (x + w, y, "c"), (x + w, y + h, "c"), (x, y + h, "c")]
     front_top = y + h * 0.58
     front = [(x - 6, front_top, "c"), (x + w + 6, front_top, "c"), (x + w + 6, y + h + 4, "c"), (x - 6, y + h + 4, "c")]
     inner_back = [f'<rect x="{x}" y="{y}" width="{w}" height="{h * 0.25}" fill="{INK}" opacity="0.12"/>',
-                  brush([(x + 30, y + 30), (x + w * 0.4, y + 28)], 2.5, "#6e4826", (0.2, 0.2), opacity=0.7),
-                  brush([(x + w * 0.55, y + 52), (x + w - 30, y + 50)], 2.5, "#6e4826", (0.2, 0.2), opacity=0.7)]
-    inner_front = [fill([(x - 6, front_top), (x + w + 6, front_top), (x + w + 6, front_top + 8), (x - 6, front_top + 8)], WOOD[2], 0.8),
+                  brush([(x + 30, y + 30), (x + w * 0.4, y + 28)], 2.5, "#2e1a0c", (0.2, 0.2), opacity=0.7),
+                  brush([(x + w * 0.55, y + 52), (x + w - 30, y + 50)], 2.5, "#2e1a0c", (0.2, 0.2), opacity=0.7)]
+    inner_front = [fill([(x - 6, front_top), (x + w + 6, front_top), (x + w + 6, front_top + 8), (x - 6, front_top + 8)], TRAY_WOOD[2], 0.8),
                    brush([(x + 40, front_top + 26), (x + w * 0.35, front_top + 24)], 2.8, GRAIN, (0.2, 0.2)),
                    brush([(x + w * 0.5, front_top + 34), (x + w - 50, front_top + 32)], 2.8, GRAIN, (0.2, 0.2))]
     out = [contact_shadow(x + w / 2 + 6, y + h + 6, w * 0.6, 14, 0.3),
-           shaded(back, ("#a8713f", "#8a5a30", "#c48a52"), 9, inner="\n".join(inner_back), shadow=0.0, light=0, var=0.4),
-           shaded(front, WOOD, 9, inner="\n".join(inner_front), shadow=0.12, light=0, var=0.4)]
+           # dark walnut (2026-12-15, Bob): the light pieces stand out, and an empty tray reads as empty
+           shaded(back, ("#4a2c17", "#3a2111", "#5c3a20"), 9, inner="\n".join(inner_back), shadow=0.0, light=0, var=0.4),
+           shaded(front, TRAY_WOOD, 9, inner="\n".join(inner_front), shadow=0.12, light=0, var=0.4)]
     for nx in (x + 12, x + w - 12):
         out.append(nail(nx, front_top + 26))
     return "\n".join(out)

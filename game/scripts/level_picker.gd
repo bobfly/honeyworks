@@ -1,6 +1,7 @@
 extends Node2D
 ## The level picker (scenes/levels.tscn, screens/levels.md): Continue on the title
-## opens it. Every level is a picture card in a 5 x 3 grid; won levels wear a gold
+## opens it. Every level is a picture card in a grid five wide (3 rows for 15 levels,
+## 4 smaller rows for 20); won levels wear a gold
 ## star, levels not reached yet are grey with a padlock, and the one to play next is
 ## already picked (thick green frame, pulsing, a green arrow bouncing over it). Tap a
 ## card to play it. The green back arrow (or the back gesture) goes to the title.
@@ -8,6 +9,10 @@ extends Node2D
 const COLS := 5
 const STEP := Vector2(330, 262)
 const FIRST := Vector2(300, 352)
+## Four rows: cards at 80 %, closer together.
+const STEP_4 := Vector2(300, 212)
+const FIRST_4 := Vector2(360, 300)
+const SCALE_4 := 0.8
 
 var cards: Array[Node2D] = []
 var back_button: Node2D
@@ -21,6 +26,10 @@ func _ready() -> void:
 	bg.z_index = -10
 	add_child(bg)
 	var pick := Game.continue_level()
+	var four := Game.LEVELS.size() > COLS * 3
+	var first := FIRST_4 if four else FIRST
+	var step := STEP_4 if four else STEP
+	var k := SCALE_4 if four else 1.0
 	for i in Game.LEVELS.size():
 		var n := i + 1
 		var card := Node2D.new()
@@ -29,7 +38,9 @@ func _ready() -> void:
 		card.thumb = load("res://art/ui/thumbs/level-%02d.png" % n)
 		card.won = Game.is_won(n)
 		card.locked = n > Game.unlocked
-		card.position = FIRST + Vector2(i % COLS, i / COLS) * STEP
+		card.position = first + Vector2(i % COLS, i / COLS) * step
+		card.base_scale = k
+		card.scale = Vector2.ONE * k
 		add_child(card)
 		card.picked = n == pick
 		cards.append(card)
@@ -48,7 +59,7 @@ func _ready() -> void:
 	arrow.tone = "green"
 	arrow.rotation = PI / 2.0
 	add_child(arrow)
-	var top := cards[pick - 1].position + Vector2(0, -168)
+	var top := cards[pick - 1].position + Vector2(0, -168 * k)
 	arrow.position = top
 	var bob := create_tween().set_loops()
 	bob.tween_property(arrow, "position:y", top.y + 18, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

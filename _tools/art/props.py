@@ -368,6 +368,17 @@ def cart_body():
     return svg("\n".join(out), (0, 0, 360, 70))
 
 
+def cart_stopper():
+    """The cart track's end stop: a short thick wooden post with a red rubber bumper on
+    its left face, 60 x 80; it stands on the shelf at its bottom edge."""
+    post = [(18, 10, "c"), (52, 10, "c"), (54, 80), (16, 80)]
+    grain = brush([(36, 18), (37, 72)], 2.2, GRAIN, (0.2, 0.2), opacity=0.5) + nail(35, 22, 4) + nail(35, 66, 4)
+    pad = [(4, 26, "c"), (20, 24), (20, 64), (4, 62, "c")]
+    out = [shaded(post, WOOD, 5, inner=grain, shadow=0.2, light=0.12, var=0.25),
+           shaded(pad, ("#d9493b", "#a8302a", "#f07a68"), 4.5, shadow=0.15, light=0.2)]
+    return svg("\n".join(out), (0, 0, 60, 84))
+
+
 def cart_wheel():
     """A cart wheel with six spokes, 80 x 80, centre (40, 40)."""
     out = [shaded(ellipse_pts(40, 40, 36, 36, 24), WOOD, 5, shadow=0.2, light=0.12, var=0.25),
@@ -461,6 +472,30 @@ def bucket():
     return svg("\n".join(out), (0, 0, 120, 130))
 
 
+def pipe():
+    """Levels 17, 18, 20: a fat bent wooden pipe, a U on its side with both mouths facing
+    right (the game mirrors it to face left). 310 x 336; the tube's middle line runs
+    along y 62 (top arm) and y 272 (bottom arm), round a bend centred on (165, 167)."""
+    cx, cy, rm, half = 165, 167, 105, 56
+    def arc(r, a0, a1, n=14):
+        return [(cx + r * math.cos(a0 + (a1 - a0) * i / n), cy + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+    outer = [(288, cy - rm - half)] + arc(rm + half, -math.pi / 2, -3 * math.pi / 2)[0:] + [(288, cy + rm + half)]
+    inner = [(288, cy + rm - half)] + arc(rm - half, math.pi / 2, 3 * math.pi / 2) + [(288, cy - rm + half)]
+    body = outer + inner
+    mid = [(270, cy - rm)] + arc(rm, -math.pi / 2, -3 * math.pi / 2) + [(270, cy + rm)]
+    grain = (brush([(p[0], p[1] - 22) if False else p for p in arc(rm + 28, -math.pi / 2, -3 * math.pi / 2)], 2.4, GRAIN, (0.2, 0.2), opacity=0.5)
+             + brush(arc(rm - 26, -math.pi / 2, -3 * math.pi / 2), 2.4, GRAIN, (0.2, 0.2), opacity=0.5)
+             + brush(mid, 26, "#ffffff", (0.3, 0.3), opacity=0.12))
+    hoops = "".join(shaded([(234, y - half - 2), (252, y - half - 2), (252, y + half + 2), (234, y + half + 2)],
+                           METAL, 3, shadow=0.1, light=0.2, rim=False) for y in (cy - rm, cy + rm))
+    mouths = "".join(fill(ellipse_pts(286, y, 15, half - 6, 16), INK, 0.9) + outline(ellipse_pts(286, y, 15, half - 6, 16), 4, 0.3)
+                     for y in (cy - rm, cy + rm))
+    out = [contact_shadow(160, 330, 110, 10, 0.15),
+           shaded(body, WOOD, 7, inner=grain + hoops, shadow=0.22, light=0.14, var=0.3),
+           mouths]
+    return svg("\n".join(out), (0, 0, 310, 336))
+
+
 def files():
     reset_ids()
     return {
@@ -471,8 +506,8 @@ def files():
         "slingshot/branch.svg": slingshot(), "slingshot/pouch.svg": sling_pouch(),
         "fan/stand.svg": fan_stand(), "fan/wheel.svg": fan_wheel(), "fan/blades.svg": fan_blades(), "fan/wind.svg": wind_puff(),
         "boat/hull.svg": boat_hull(),
-        "cart/body.svg": cart_body(), "cart/wheel.svg": cart_wheel(),
-        "pulley/wheel.svg": pulley_wheel(), "pulley/hook.svg": pulley_hook(), "pulley/bucket.svg": bucket(),
+        "cart/body.svg": cart_body(), "cart/wheel.svg": cart_wheel(), "cart/stopper.svg": cart_stopper(),
+        "pulley/wheel.svg": pulley_wheel(), "pulley/hook.svg": pulley_hook(), "pulley/bucket.svg": bucket(), "pipe/pipe.svg": pipe(),
         "hedge/hedge.svg": hedge(), "hedge/bird.svg": bird(),
         "block/red.svg": block(BALL), "block/yellow.svg": block(STAR), "block/green.svg": block(LEAF), "boat/sail.svg": boat_sail(),
     }

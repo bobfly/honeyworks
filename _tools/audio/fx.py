@@ -335,6 +335,32 @@ def wheel_squeak():
     return buf
 
 
+def pipe_rumble():
+    """Level 17: the ball rolls round inside the wooden pipe - a hollow, wobbling rumble, 0.9 s."""
+    d = 0.9
+    n = n_of(d)
+    t = secs(n, SR)
+    f = 95 + 25 * np.sin(TAU * 5 * t) + 40 * t
+    body = additive(f, n, SR, [(1, 1.0, None), (2.0, 0.5, None), (3.05, 0.25, None)])
+    rng = np.random.default_rng(250)
+    rattle = signal.lfilter(*signal.butter(2, [300 / (SR / 2), 1200 / (SR / 2)], "band"), rng.uniform(-1, 1, n))
+    clacks = (np.sin(TAU * 11 * t) > 0.92).astype(float)
+    env = np.interp(t, [0, 0.12, d - 0.25, d], [0, 1, 0.9, 0])
+    return (body * 0.7 + rattle * 0.5 * (0.5 + clacks)) * env
+
+
+def pipe_pop():
+    """Level 17: the ball pops out of the pipe - a round cork 'pop' with a little air."""
+    buf = np.zeros(n_of(0.35))
+    n = n_of(0.12)
+    f = sweep(260, 900, n, SR)
+    tone = np.sin(TAU * np.cumsum(f) / SR) * np.interp(secs(n, SR), [0, 0.01, 0.12], [0, 1, 0])
+    place(buf, tone, 0, 0.9)
+    place(buf, thud(180, 90, 0.12, 0.02, seed=251, grit=0.3), 0, 0.5)
+    place(buf, whoosh(1500, 3000, 0.2, seed=252, attack=0.05), 0.02, 0.3)
+    return buf
+
+
 def hedge_rustle():
     """Level 09: the ball flies over the hedge - a short leafy rustle."""
     d = 0.6
@@ -629,4 +655,6 @@ FX = {
     "pot_fall": (pot_fall, "honey pot falls: gentle slide-whistle whoosh"),
     "hint_twinkle": (hint_twinkle, "hint sparkle twinkle"),
     "hint_tap": (hint_tap, "hint glove taps"),
+    "pipe_rumble": (pipe_rumble, "level 17: the ball rolls round inside the pipe"),
+    "pipe_pop": (pipe_pop, "level 17: the ball pops out of the pipe"),
 }

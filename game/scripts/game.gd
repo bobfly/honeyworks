@@ -18,6 +18,11 @@ const LEVELS := [
 	"res://levels/13-four-piece-puzzle.tscn",
 	"res://levels/14-big-honey-machine.tscn",
 	"res://levels/15-bucket-lift.tscn",
+	"res://levels/16-bucket-bounce.tscn",
+	"res://levels/17-pipe-pop.tscn",
+	"res://levels/18-pipe-and-blocks.tscn",
+	"res://levels/19-up-and-over.tscn",
+	"res://levels/20-grand-honey-parade.tscn",
 ]
 const TITLE := "res://scenes/title.tscn"
 const PICKER := "res://scenes/levels.tscn"
@@ -97,6 +102,8 @@ func quit(code: int) -> void:
 func start_level() -> int:
 	if autotest_mode.begins_with("shot"):   # shotN: just open level N (for thumbnails)
 		return int(autotest_mode.substr(4))
+	if autotest_mode.begins_with("hint"):   # hintN: the hint button check on level N
+		return int(autotest_mode.substr(4))
 	match autotest_mode:
 		"solve", "fail", "soak", "dump1", "audio":
 			return 1
@@ -128,6 +135,16 @@ func start_level() -> int:
 			return 14
 		"solve15", "fail15", "dump15":
 			return 15
+		"solve16", "fail16a", "fail16b", "dump16":
+			return 16
+		"solve17", "fail17", "dump17":
+			return 17
+		"solve18", "fail18a", "fail18b", "dump18":
+			return 18
+		"solve19", "fail19a", "fail19b", "fail19c", "dump19":
+			return 19
+		"solve20", "fail20a", "fail20b", "fail20c", "fail20d", "dump20":
+			return 20
 	return 0
 
 ## The level Continue opens: the highest one reached.
@@ -163,6 +180,14 @@ func new_game(from := Vector2(960, 600)) -> void:
 func exit_app() -> void:
 	if autotest_mode == "menu":
 		exit_requested = true
+		return
+	if OS.get_name() == "iOS":
+		# iOS ignores a quit request (Apple wants apps closed with the home gesture), so the
+		# game ends its own process after saving and fading the sound. Fine for our own
+		# build on Bob's iPad; an App Store build would hide Exit on iOS instead.
+		_save()
+		await Audio.shutdown()
+		OS.kill(OS.get_process_id())
 		return
 	quit(0)
 

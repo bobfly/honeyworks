@@ -66,6 +66,10 @@ func _on_touch() -> void:
 	_idle = 0.0
 	_stop_hint()
 
+func _on_hint_pressed() -> void:
+	_stop_hint()
+	_show_hint()
+
 func _on_go_denied() -> void:
 	_idle = HINT_AFTER   # show the child what to do right away
 
@@ -146,6 +150,10 @@ func _autotest(mode: String, checks: Array) -> void:
 		_on_touch()
 		press_go()
 		checks.append(["Go does nothing without the plank", state == State.EDIT])
+		press_hint()
+		await wait(0.3)
+		checks.append(["the hint button shows the hand right away", hand.visible])
+		_on_touch()
 		test_drop(plank, Vector2(1500, 300))   # far from the gap
 		await wait(0.7)
 		checks.append(["far drop slides back to the tray", plank.position.distance_to(PLANK_TRAY) < 2.0])

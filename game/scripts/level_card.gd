@@ -5,6 +5,8 @@ extends Node2D
 ## frame and pulses.
 
 const SIZE := Vector2(300, 212)
+## The picker shrinks every card a little once there are more than three rows.
+var base_scale := 1.0
 const INK := Color("2b1a12")
 const CREAM := Color("fffaf0")
 const HONEY := Color("f4a531")
@@ -90,11 +92,11 @@ func _set_pulse(on: bool) -> void:
 	if _pulse:
 		_pulse.kill()
 		_pulse = null
-	scale = Vector2.ONE
+	scale = Vector2.ONE * base_scale
 	if on:
 		_pulse = create_tween().set_loops()
-		_pulse.tween_property(self, "scale", Vector2.ONE * 1.07, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		_pulse.tween_property(self, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_pulse.tween_property(self, "scale", Vector2.ONE * 1.07 * base_scale, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_pulse.tween_property(self, "scale", Vector2.ONE * base_scale, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 ## Pressed: a quick squash.
 func press() -> void:
@@ -102,8 +104,8 @@ func press() -> void:
 		_pulse.kill()
 		_pulse = null
 	var t := create_tween()
-	t.tween_property(self, "scale", Vector2(1.1, 0.9), 0.07)
-	t.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "scale", Vector2(1.1, 0.9) * base_scale, 0.07)
+	t.tween_property(self, "scale", Vector2.ONE * base_scale, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 ## "Not yet": a little shake (a locked level).
 func wiggle() -> void:

@@ -3,8 +3,10 @@ class_name LeafBoat
 ## The sail cart (levels 07, 09, 11, 14; it was a leaf boat until Bob pointed out boats
 ## don't sail on wood): a little wooden cart on two wheels with a twig mast and a cloth
 ## sail, and a moving body the honey pot rides in (a deck and two end walls). sail()
-## rolls it to `end_pos` when a paddle fan blows (the wheels turn), then tips it so the
-## pot slides off the front; go_home() rolls it back for the next try.
+## rolls it to `end_pos` when a paddle fan blows (the wheels turn), faster and faster,
+## until it bumps into the wooden stopper at the end of its shelf: BONK, the cart jolts
+## and the pot flies on out of it into Moss's paws (`paws`), like anything riding in a
+## cart that stops short. go_home() rolls it back for the next try.
 
 const SAIL_TIME := 2.4
 const WHEEL_R := 29.0
@@ -18,10 +20,24 @@ var sail_sprite: Sprite2D
 var _front_wall: CollisionShape2D
 var _tween: Tween
 var _wheels: Array[Sprite2D] = []
+var _level: LevelBase
+## Where the pot flies to when the cart bumps the stopper (Moss's paws).
+var paws := Vector2.INF
+## The stopper's left (bumper) face: the cart's front edge stops there.
+const FRONT := 172.0
+## From the stopper's bumper face to the shelf end it stands on.
+const STOPPER_W := 50.0
 
-func setup(level: LevelBase, start: Vector2, end: Vector2) -> void:
+## `end` is where the cart stops: its front touches the stopper, which stands at the
+## shelf's right end (so the shelf ends at end.x + FRONT + STOPPER_W).
+func setup(level: LevelBase, start: Vector2, end: Vector2, paws_at: Vector2) -> void:
+	_level = level
 	start_pos = start
 	end_pos = end
+	paws = paws_at
+	var stopper := level.sprite("res://art/cart/stopper.svg", 1.0)
+	stopper.position = Vector2(end.x + FRONT - 4.0 + 30.0, end.y + 59.0 - 42.0)
+	level.add_child(stopper)
 	sync_to_physics = true
 	position = start
 	physics_material_override = level.material(0.9, 0.0)
@@ -63,21 +79,30 @@ func sail(flutter: Array = []) -> void:
 	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween = t
 	t.tween_property(sail_sprite, "scale:x", sx * 1.18, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(self, "position", end_pos, SAIL_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.parallel().tween_property(self, "position", end_pos, SAIL_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for i in flutter.size():
 		var n: Node2D = flutter[i]
 		t.parallel().tween_property(n, "rotation", -0.25 if i % 2 == 0 else 0.5, 0.4).set_delay(0.5 * i).set_trans(Tween.TRANS_SINE)
-	t.tween_callback(func(): _front_wall.set_deferred("disabled", true))
-	# it bumps to a stop and tips up over its front wheel
-	t.tween_method(_tip, 0.0, 0.75, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# BONK: it hits the stopper, jolts back a little, and the pot flies on
+	t.tween_callback(_bump)
+	t.tween_property(self, "position", end_pos + Vector2(-16, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "position", end_pos + Vector2(-6, 0), 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(sail_sprite, "scale:x", sx, 0.4)
 	for n: Node2D in flutter:
 		t.parallel().tween_property(n, "rotation", 0.0, 0.5)
 
-## Tipped by r about the front axle.
-func _tip(r: float) -> void:
-	var foot := Vector2(WHEEL_XS[1], 59.0 - WHEEL_R)   # the front axle
-	transform = Transform2D(r, end_pos + foot - foot.rotated(r))
+## The bump: the front wall lets go and the pot keeps going, up and over to the paws.
+func _bump() -> void:
+	Audio.play("box_whack")
+	_front_wall.set_deferred("disabled", true)
+	var pot := _level.pot
+	var g := float(ProjectSettings.get_setting("physics/2d/default_gravity")) * pot.gravity_scale
+	var from := pot.position
+	var apex_y := minf(from.y, paws.y) - 90.0
+	var vy := -sqrt(2.0 * g * (from.y - apex_y))
+	var t_air := -vy / g + sqrt(2.0 * (paws.y - apex_y) / g)
+	pot.linear_velocity = Vector2((paws.x - from.x) / t_air, vy)
+	pot.angular_velocity = 2.5
 
 func go_home() -> void:
 	if _tween:

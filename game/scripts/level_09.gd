@@ -20,9 +20,9 @@ const SNAP_DISTANCE := 190.0
 
 const HEDGE_AT := Vector2(860, GROUND_Y)     # bottom middle of the hedge
 const HEDGE_SIZE := Vector2(200, 400)
-const BOAT_SHELF := [Vector2(1220, 880), Vector2(1660, 880)]
+const BOAT_SHELF := [Vector2(1220, 880), Vector2(1700, 880)]
 const BOAT_START := Vector2(1390, 821)
-const BOAT_END := Vector2(1580, 821)
+const BOAT_END := Vector2(1478, 821)
 
 var spring: DraggablePart
 var fan: DraggablePart
@@ -68,7 +68,7 @@ func _build_level() -> void:
 	add_ball(BALL_START)
 	add_pot(BOAT_START + LeafBoat.POT_ON_BOAT)
 	boat = LeafBoat.new()
-	boat.setup(self, BOAT_START, BOAT_END)
+	boat.setup(self, BOAT_START, BOAT_END, Vector2(1770, GROUND_Y - 280))
 	add_child(boat)
 	move_child(boat, moss.get_index())   # behind Moss, so the tipped boat doesn't cover him
 	add_child(spring)

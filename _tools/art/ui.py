@@ -162,6 +162,20 @@ def icon_continue():
     return svg(_icon(arrow), (0, 0, 220, 220))
 
 
+def icon_hint():
+    """The hint button: a big four-point twinkle (the same shape as the hint sparkle)
+    with a little one beside it."""
+    def twinkle(cx, cy, r, w):
+        pts = []
+        for i in range(8):
+            rr = r if i % 2 == 0 else r * 0.3
+            a = -math.pi / 2 + i * math.pi / 4
+            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a), "c" if i % 2 else None))
+        pts = [(x, y, c) if c else (x, y) for x, y, c in pts]
+        return _icon(pts, w)
+    return svg(twinkle(100, 118, 70, 9) + twinkle(160, 62, 28, 7), (0, 0, 220, 220))
+
+
 def star():
     pts = []
     for i in range(10):
@@ -189,5 +203,5 @@ def files():
         "ui/pill-red.svg": pill(RED), "ui/panel.svg": panel(),
         "ui/icon-gear.svg": icon_gear(), "ui/icon-door.svg": icon_door(), "ui/icon-check.svg": icon_check(),
         "ui/icon-cross.svg": icon_cross(), "ui/icon-note.svg": icon_note(), "ui/icon-back.svg": icon_back(),
-        "ui/icon-continue.svg": icon_continue(),
+        "ui/icon-continue.svg": icon_continue(), "ui/icon-hint.svg": icon_hint(),
     }

@@ -44,6 +44,9 @@ var again_button: Node2D
 var home_button: Node2D
 ## The small house in the top-right corner (next to the speaker): back to the title.
 var corner_home: Node2D
+## Top left: shows where a piece goes, right away.
+var hint_button: Node2D
+var hints_asked := 0
 var star: Node2D
 
 var held: DraggablePart
@@ -335,6 +338,13 @@ func _build_ui() -> void:
 	corner_home.icon = "home"
 	corner_home.tone = "orange"
 	add_child(corner_home)
+	# the hint button, top left: shows where a piece goes right away (no waiting)
+	hint_button = Node2D.new()
+	hint_button.set_script(preload("res://scripts/round_button.gd"))
+	hint_button.radius = 56.0
+	hint_button.icon = "hint"
+	hint_button.tone = "teal"
+	add_child(hint_button)
 	_place_corner_home()
 	Game.screen_fitted.connect(_place_corner_home)
 
@@ -351,6 +361,7 @@ func _build_ui() -> void:
 ## Next to the speaker button, in the top right corner of the real screen.
 func _place_corner_home() -> void:
 	corner_home.position = Vector2(1740 + Game.margin.x, 66 - Game.margin.y)
+	hint_button.position = Vector2(80 - Game.margin.x, 76 - Game.margin.y)
 
 # ---------- input ----------
 
@@ -365,6 +376,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_touch()
 			if corner_home.hit(p):
 				press_title(corner_home)
+			elif hint_button.hit(p):
+				press_hint()
 			elif again_button.hit(p):
 				press_again()
 			elif home_button.hit(p):
@@ -379,6 +392,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			drop(_drag_target)
 	elif event is InputEventMouseMotion and held:
 		_drag_target = (p + _drag_offset).clamp(Vector2(200, 80), Vector2(1720, 1130))
+
+## The hint button: blinks the sparkle at the next empty spot right now; with every
+## piece in, it nudges the Go button instead. Only while building (not during a run).
+func press_hint() -> void:
+	hint_button.wiggle()
+	if state != State.EDIT or held != null:
+		Audio.play("ui_denied")
+		return
+	hints_asked += 1
+	_on_hint_pressed()
+
+## Levels with their own hint (level 01's hand) override this.
+func _on_hint_pressed() -> void:
+	if all_placed():
+		Audio.play("hint_twinkle")
+		go_button.wiggle()
+	elif has_method("_blink_sparkle"):
+		call("_blink_sparkle")
 
 func press_again() -> void:
 	if again_button.visible and not Game.busy:
@@ -668,7 +699,10 @@ func _maybe_autotest() -> void:
 		return
 	var checks := []
 	Audio.played.clear()
-	await _autotest(mode, checks)
+	if mode.begins_with("hint"):
+		await _hint_check(checks)
+	else:
+		await _autotest(mode, checks)
 	var ok := not checks.is_empty()
 	for c in checks:
 		print("  %s %s" % ["ok  " if c[1] else "FAIL", c[0]])
@@ -676,6 +710,20 @@ func _maybe_autotest() -> void:
 	var detail := "ball=%s pot=%s" % [ball.position.round(), pot.position.round()]
 	print("AUTOTEST %s mode=%s won=%s %s" % ["PASS" if ok else "FAIL", mode, state == State.WON, detail])
 	Game.quit(0 if ok else 1)
+
+## hintN: the hint button, pressed at the start, shows the next spot right away.
+func _hint_check(checks: Array) -> void:
+	await wait(1.0)
+	press_hint()
+	await wait(0.5)
+	var sparkle: Variant = get("hint_sparkle")
+	var shown := false
+	if sparkle != null:
+		shown = sparkle.modulate.a > 0.2 and pieces.any(func(p: DraggablePart): return p.goal_pos.distance_to(sparkle.position) < 2.0)
+	elif get("hand") != null:
+		shown = get("hand").visible
+	checks.append(["level %02d: the hint button shows where a piece goes, right away" % level_number, shown])
+	checks.append(["it asked once", hints_asked == 1])
 
 ## Checks that each of these sounds played at least once since the test started.
 ## The icon the big button after a win should show: an arrow on to the next level,

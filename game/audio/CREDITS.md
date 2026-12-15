@@ -72,6 +72,8 @@ encode Ogg Vorbis.
 | `sfx/pot-fall.wav` | honey pot falls: gentle slide-whistle whoosh | `_tools/audio/fx.py` `pot_fall()` | original, synthesized | owned by the project |
 | `sfx/hint-twinkle.wav` | hint sparkle twinkle | `_tools/audio/fx.py` `hint_twinkle()` | original, synthesized | owned by the project |
 | `sfx/hint-tap.wav` | hint glove taps | `_tools/audio/fx.py` `hint_tap()` | original, synthesized | owned by the project |
+| `sfx/pipe-rumble.wav` | level 17: the ball rolls round inside the pipe | `_tools/audio/fx.py` `pipe_rumble()` | original, synthesized | owned by the project |
+| `sfx/pipe-pop.wav` | level 17: the ball pops out of the pipe | `_tools/audio/fx.py` `pipe_pop()` | original, synthesized | owned by the project |
 
 Third-party audio (CC0 / public domain only, with exact URL):
 

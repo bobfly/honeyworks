@@ -7,7 +7,7 @@ status: built
 
 As built (2026-12-15), at Bob's request: with 15 levels the row of yellow dots on Continue was no good. Godot: `game/scenes/levels.tscn`, scripts `game/scripts/level_picker.gd` and `game/scripts/level_card.gd`. Continue on the [title](title.md) opens it.
 
-- Look: the title's meadow. 15 cards in a 5 x 3 grid, each a picture of the level as it opens (`game/art/ui/thumbs/level-NN.png`, made by `_tools/art/thumbs.sh`) in a cream frame with a big number in a honey badge on the bottom left. Cards are 300 x 212 px (well over the 160 px touch rule).
+- Look: the title's meadow. One card per level in rows of 5, each a picture of the level as it opens (`game/art/ui/thumbs/level-NN.png`, made by `_tools/art/thumbs.sh`) in a cream frame with a big number in a honey badge on the bottom left. Up to 15 levels: a 5 x 3 grid of 300 x 212 px cards. With 20 levels (since 2026-12-15): a 5 x 4 grid, the cards drawn at 80 % (240 x 170 px, still over the 160 px touch rule).
   - Won at least once: a gold star (the win star) on the top right corner.
   - Not reached yet: the picture goes grey with a honey-coloured padlock, the badge is grey. Tapping it gives a little shake and the "not yet" sound.
   - The level to play next (where Continue used to go: the highest reached): a thick green frame, gently pulsing, and a green arrow bouncing above it pointing down. So a child who just wants to go on taps the bouncing one.
