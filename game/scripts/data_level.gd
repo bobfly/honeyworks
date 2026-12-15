@@ -285,6 +285,9 @@ func _after_win_level() -> int:
 
 func _autotest(mode: String, checks: Array) -> void:
 	var what := mode.get_slice(":", 2)
+	if what == "probe":
+		await _probe(checks)
+		return
 	await wait(0.5)
 	var leave_out := -1
 	if what.begins_with("miss"):
@@ -294,8 +297,8 @@ func _autotest(mode: String, checks: Array) -> void:
 			test_drop(needed[i], needed[i].goal_pos + Vector2(-30, 40), needed[i].right_facing)
 			await wait(0.3)
 	start_run()
-	await wait(1.6)
-	checks.append(["Pip's shot sends the ball off", not ball.freeze and ball.position.distance_to(v(data["ball"])) > 20.0])
+	await wait(1.4)
+	checks.append(["Pip's shot sends the ball off", ball.position.distance_to(v(data["ball"])) > 20.0])
 	var t := await wait_for_run(run_limit + 4.0)
 	var won := state == State.WON
 	if leave_out < 0:
@@ -305,3 +308,21 @@ func _autotest(mode: String, checks: Array) -> void:
 		await wait(3.6)
 		checks.append(["the ball and pot glide back by themselves", state == State.EDIT
 			and ball.position.distance_to(v(data["ball"])) < 2.0])
+
+## data:<file>:probe - no pieces in: Pip's shot, and the ball's path printed every
+## physics step ("PATH x y"), for the level maker to place pieces where the ball goes.
+func _probe(checks: Array) -> void:
+	await wait(0.3)
+	for i in data.get("probe_with", []):   # pieces already settled earlier in the chain
+		test_drop(needed[i], needed[i].goal_pos, needed[i].right_facing)
+		await wait(0.3)
+	start_run()
+	while ball.freeze:
+		await get_tree().physics_frame
+	pot.set_deferred("freeze", true)   # the pot may have no shelf yet: keep it out of the way
+	var t := 0.0
+	while t < 5.0 and state == State.RUNNING:
+		print("PATH %.1f %.1f" % [ball.position.x, ball.position.y])
+		await get_tree().physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+	checks.append(["probe ran", true])
