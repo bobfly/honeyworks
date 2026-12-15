@@ -10,4 +10,5 @@ status: built
 - How the child places it: drag from the tray, drop near the marked spot, snaps in.
 - Look: a wooden water-wheel-style paddle wheel (6 paddles) on a little stand, a round three-blade fan above it, joined by a belt. Inked, three tones. While it runs: paddles and blades spin, little curly wind lines puff out.
 - Sound: clack-clack of the paddles, a soft "whirr" for the fan (new, synthesized).
-- Used in: [level 07](../levels/07-windy-sail/CONTEXT.md), [level 09](../levels/09-breezy-bounce/CONTEXT.md), [level 11](../levels/11-slingshot-sail/CONTEXT.md), [level 14](../levels/14-big-honey-machine/CONTEXT.md)
+- Turning round (medium levels): once on its spot a turnable fan wears a small round badge with a two-way arrow; a tap turns it round (swish, click) and its wind blows the other way.
+- Used in: [level 07](../levels/07-windy-sail/CONTEXT.md), [level 09](../levels/09-breezy-bounce/CONTEXT.md), [level 11](../levels/11-slingshot-sail/CONTEXT.md), [level 14](../levels/14-big-honey-machine/CONTEXT.md); medium: [level 24](../levels/24-turn-the-fan/CONTEXT.md), [level 27](../levels/27-spare-and-turn/CONTEXT.md), [level 36](../levels/36-windy-gate/CONTEXT.md), [level 39](../levels/39-double-turn/CONTEXT.md), [level 40](../levels/40-medium-parade/CONTEXT.md)

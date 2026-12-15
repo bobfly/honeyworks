@@ -45,6 +45,14 @@ func _make_art() -> Node2D:
 	tail.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	return root
 
+## A springboard that can turn (medium levels) shows where it will throw: its tail
+## tilts up toward that side, like a little ramp.
+const TURN_TILT := 0.2
+func _apply_facing() -> void:
+	super()
+	if turnable and tail:
+		tail.rotation = -TURN_TILT   # the art is mirrored with `facing`
+
 func _part(name_: String, at: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load("res://art/tail-spring/%s.svg" % name_)

@@ -52,6 +52,12 @@ var star: Node2D
 var held: DraggablePart
 var _drag_offset := Vector2.ZERO
 var _drag_target := Vector2.ZERO
+## Medium levels: how many pieces Go needs (spare pieces stay in the tray); -1 = all.
+var pieces_needed := -1
+## Where the held piece sat when it was picked up, and where the finger went down
+## (a tap that doesn't move turns a turnable piece instead of lifting it off).
+var _held_from := Vector2.INF
+var _press_at := Vector2.ZERO
 var _run_time := 0.0
 var _fail_timer := -1.0
 var _pot_touched := false
@@ -98,6 +104,14 @@ func _on_touch() -> void:
 	pass
 
 func _on_piece_placed(_piece: DraggablePart) -> void:
+	pass
+
+## A piece was tapped and turned round where it sits.
+func _on_piece_turned(_piece: DraggablePart) -> void:
+	pass
+
+## A piece was bumped off its spot (another was put there) and went back to the tray.
+func _on_piece_removed(_piece: DraggablePart) -> void:
 	pass
 
 func _on_go_denied() -> void:
@@ -311,6 +325,17 @@ func add_piece(scene: PackedScene, tray: Vector2, goal: Vector2, snap_distance: 
 func all_placed() -> bool:
 	return pieces.all(func(p: DraggablePart): return p.placed)
 
+## Go lights up: every piece in, or (with spares) as many as the machine needs.
+func ready_to_go() -> bool:
+	if pieces_needed < 0:
+		return all_placed()
+	return pieces.filter(func(p: DraggablePart): return p.placed).size() >= pieces_needed
+
+## Every needed piece on its own spot, facing the right way (medium levels' hints).
+func all_right() -> bool:
+	var right := pieces.filter(func(p: DraggablePart): return p.placed_right()).size()
+	return right >= (pieces.size() if pieces_needed < 0 else pieces_needed)
+
 func _build_ui() -> void:
 	go_button = Node2D.new()
 	go_button.set_script(preload("res://scripts/round_button.gd"))
@@ -405,7 +430,7 @@ func press_hint() -> void:
 
 ## Levels with their own hint (level 01's hand) override this.
 func _on_hint_pressed() -> void:
-	if all_placed():
+	if ready_to_go():
 		Audio.play("hint_twinkle")
 		go_button.wiggle()
 	elif has_method("_blink_sparkle"):
@@ -439,6 +464,8 @@ func _piece_at(p: Vector2) -> DraggablePart:
 
 func pick_up(piece: DraggablePart, p: Vector2) -> void:
 	held = piece
+	_held_from = piece.spot
+	_press_at = p
 	_drag_offset = piece.position - p
 	_drag_target = piece.position
 	if piece.placed:
@@ -455,11 +482,31 @@ func drop(at: Vector2) -> void:
 	piece.z_index = 0
 	moss.clear_look()
 	pip.clear_look()
-	if piece.is_near_goal(at):
-		piece.snap()
+	# a tap on a placed piece that can turn: it turns round where it is
+	if piece.turnable and _held_from != Vector2.INF and get_global_mouse_position().distance_to(_press_at) < 24.0:
+		piece.snap(_held_from)
+		piece.turn()
+		Audio.play("piece_turn")
+		go_button.enabled = ready_to_go()
+		_on_piece_turned(piece)
+		return
+	var spot := piece.nearest_spot(at)
+	if spot != Vector2.INF:
+		# a spot holds one piece: one already there goes back to the tray
+		for other in pieces:
+			if other != piece and other.placed and other.spot == spot:
+				other.placed = false
+				other.target_for(spot).visible = true
+				other.spot = Vector2.INF
+				if other.turn_badge:
+					other.turn_badge.visible = false
+				other.send_back()
+				Audio.play("piece_back", -4.0)
+				_on_piece_removed(other)
+		piece.snap(spot)
 		Audio.play("piece_snap")
 		pip.do_cheer()
-		go_button.enabled = all_placed()
+		go_button.enabled = ready_to_go()
 		_on_piece_placed(piece)
 	else:
 		# dropped out in the machine (not back in the tray): a little bonk first
@@ -473,10 +520,14 @@ func _process(delta: float) -> void:
 		if piece == held:
 			piece.position = piece.position.lerp(_drag_target, 1.0 - exp(-22.0 * delta))
 			piece.target.glow = clampf(1.0 - piece.position.distance_to(piece.goal_pos) / piece.ghost_range, 0.0, 1.0)
+			for i in piece.alt_spots.size():
+				piece.alt_targets[i].glow = clampf(1.0 - piece.position.distance_to(piece.alt_spots[i]) / piece.ghost_range, 0.0, 1.0)
 			moss.look_at_global(piece.global_position)
 			pip.look_at_global(piece.global_position)
-		elif piece.target.glow > 0.0:
-			piece.target.glow = move_toward(piece.target.glow, 0.0, delta * 2.0)
+		else:
+			for g in piece.all_targets():
+				if g.glow > 0.0:
+					g.glow = move_toward(g.glow, 0.0, delta * 2.0)
 	_level_process(delta)
 
 # ---------- play ----------
@@ -484,7 +535,7 @@ func _process(delta: float) -> void:
 func press_go() -> void:
 	if state != State.EDIT:
 		return
-	if not all_placed():
+	if not ready_to_go():
 		go_button.wiggle()
 		Audio.play("ui_denied")
 		_on_go_denied()
@@ -635,7 +686,7 @@ func _fail() -> void:
 	await _reset_props()
 	state = State.EDIT
 	pip.resume()
-	go_button.enabled = all_placed()
+	go_button.enabled = ready_to_go()
 	go_button.pop_in()
 	_on_reset()
 
@@ -747,7 +798,16 @@ func wait_for_run(limit := 13.0) -> float:
 	return waited
 
 ## Drags `piece` and lets go at `at`, as a finger would.
-func test_drop(piece: DraggablePart, at: Vector2) -> void:
+func test_drop(piece: DraggablePart, at: Vector2, face := 0) -> void:
 	_on_touch()
 	pick_up(piece, piece.position)
 	drop(at)
+	if face != 0 and piece.placed and piece.facing != face:
+		test_tap(piece)
+
+## A tap on a placed piece (turns a turnable one round).
+func test_tap(piece: DraggablePart) -> void:
+	_on_touch()
+	pick_up(piece, piece.position)
+	_press_at = get_global_mouse_position()
+	drop(piece.position)

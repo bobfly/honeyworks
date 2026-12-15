@@ -31,6 +31,17 @@ var snap_distance := 230.0
 ## The outline brightens when the held piece is closer than this.
 var ghost_range := 700.0
 var placed := false
+## Medium levels: other spots the piece also snaps onto (they don't win; the run shows
+## why), each with its own outline, and where it sits now (INF while not placed).
+var alt_spots: Array[Vector2] = []
+var alt_targets: Array[Node2D] = []
+var spot := Vector2.INF
+## Medium levels: a tap on the placed piece turns it round (a little turn badge shows
+## it can). `facing` is 1 as drawn, -1 mirrored; `right_facing` is the way that works.
+var turnable := false
+var facing := 1
+var right_facing := 1
+var turn_badge: Node2D
 
 var look: Node2D       # art + shadow; scaled for lift and squash
 var shadow: Node2D
@@ -60,6 +71,13 @@ func _ready() -> void:
 	look.scale = Vector2.ONE * tray_scale
 	position = tray_pos
 	_build_extra()
+	if turnable:
+		turn_badge = Node2D.new()
+		turn_badge.set_script(preload("res://scripts/turn_badge.gd"))
+		turn_badge.position = turn_badge_at()
+		turn_badge.visible = false
+		add_child(turn_badge)
+	_apply_facing()
 
 ## The picture of the piece. Parts made of several moving bits override this.
 func _make_art() -> Node2D:
@@ -115,11 +133,72 @@ func contains(p: Vector2) -> bool:
 func is_near_goal(at: Vector2) -> bool:
 	return at.distance_to(goal_pos) < snap_distance
 
+## The closest spot (its own or another it fits) within snap distance; INF if none.
+func nearest_spot(at: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for s: Vector2 in [goal_pos] + alt_spots:
+		if at.distance_to(s) < snap_distance and at.distance_to(s) < at.distance_to(best):
+			best = s
+	return best
+
+## Another spot this piece fits (it won't win there), with its own outline in `level`.
+func add_spot(level: Node2D, at: Vector2) -> void:
+	alt_spots.append(at)
+	var g := Node2D.new()
+	g.set_script(preload("res://scripts/target_ghost.gd"))
+	g.size = target.size
+	g.round = target.round
+	g.always_shown = target.always_shown
+	g.position = at
+	level.add_child(g)
+	alt_targets.append(g)
+
+## The outline for a spot (its own, or an extra one's).
+func target_for(at: Vector2) -> Node2D:
+	var i := alt_spots.find(at)
+	return target if i < 0 else alt_targets[i]
+
+func all_targets() -> Array[Node2D]:
+	var a: Array[Node2D] = [target]
+	a.append_array(alt_targets)
+	return a
+
+## On its own spot, facing the way that works.
+func placed_right() -> bool:
+	return placed and spot == goal_pos and (not turnable or facing == right_facing)
+
+## Where the turn badge sits (top right of the piece); parts can move it.
+func turn_badge_at() -> Vector2:
+	return Vector2(grab_extents.x * 0.7, -grab_extents.y * 0.8)
+
+## Tap to turn: the piece flips round with a little squash, the badge spins.
+func turn() -> void:
+	facing = -facing
+	if _look_tween and _look_tween.is_valid():
+		_look_tween.kill()   # (the snap's move into place carries on)
+	look.scale.y = 1.0
+	_look_tween = create_tween()
+	_look_tween.tween_property(look, "scale:x", 0.0, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_look_tween.tween_callback(_apply_facing)
+	_look_tween.tween_property(look, "scale:x", 1.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if turn_badge:
+		turn_badge.call("spin")
+
+## Shows `facing`: mirrors the art (and its shadow). Parts with sideways bits (wind,
+## the pipe's mouths) override this and call super().
+func _apply_facing() -> void:
+	for c in look.get_children():
+		if c is Node2D:
+			c.scale.x = absf(c.scale.x) * facing
+
 ## Picked up: comes off its spot if it was placed.
 func lift() -> void:
 	if placed:
 		placed = false
-		target.visible = true
+		target_for(spot).visible = true
+		spot = Vector2.INF
+		if turn_badge:
+			turn_badge.visible = false
 	_kill_tweens()
 	_look_tween = create_tween().set_parallel()
 	_look_tween.tween_property(look, "scale", Vector2.ONE * 1.08, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -128,13 +207,16 @@ func lift() -> void:
 		_look_tween.tween_property(self, "rotation", 0.0, 0.15)
 
 ## Glides into its spot with a squash-and-stretch pop and a burst of sparkles.
-func snap() -> void:
+func snap(at := Vector2.INF) -> void:
+	if at == Vector2.INF:
+		at = goal_pos
 	placed = true
+	spot = at
 	_kill_tweens()
 	_move_tween = create_tween().set_parallel()
-	_move_tween.tween_property(self, "position", goal_pos, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_move_tween.tween_property(self, "position", at, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_move_tween.tween_property(self, "rotation", goal_rot, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	sparkles.position = goal_pos
+	sparkles.position = at
 	sparkles.rotation = goal_rot
 	_look_tween = create_tween()
 	_look_tween.parallel().tween_property(shadow, "modulate:a", 0.0, 0.15)
@@ -142,7 +224,9 @@ func snap() -> void:
 	_look_tween.tween_property(look, "scale", Vector2(0.94, 1.1), 0.1)
 	_look_tween.tween_property(look, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	_look_tween.parallel().tween_callback(sparkles.restart)
-	target.visible = false
+	target_for(at).visible = false
+	if turn_badge:
+		turn_badge.visible = true
 	_on_snapped()
 
 func _on_snapped() -> void:

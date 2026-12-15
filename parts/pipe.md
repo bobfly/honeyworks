@@ -11,4 +11,5 @@ status: built
 - Sound: a hollow wooden rumble while the ball is inside, a "pop" when it comes out (new, synthesized).
 - How the child places it: drag from the tray, drop near the marked spot, it snaps in.
 - Godot scene: `game/parts/pipe.tscn`
-- Used in: [level 17](../levels/17-pipe-pop/CONTEXT.md), [level 18](../levels/18-pipe-and-blocks/CONTEXT.md), [level 20](../levels/20-grand-honey-parade/CONTEXT.md)
+- Turning round (medium levels): a tap on a turnable pipe's badge swaps its mouths to the other side. Turned wrong, a ball rolling into its round back bonks off it (hollow knock) and bounces back.
+- Used in: [level 17](../levels/17-pipe-pop/CONTEXT.md), [level 18](../levels/18-pipe-and-blocks/CONTEXT.md), [level 20](../levels/20-grand-honey-parade/CONTEXT.md); medium: [level 26](../levels/26-pipe-the-right-way/CONTEXT.md), [level 34](../levels/34-pipe-or-plank/CONTEXT.md), [level 37](../levels/37-long-way-round/CONTEXT.md), [level 39](../levels/39-double-turn/CONTEXT.md), [level 40](../levels/40-medium-parade/CONTEXT.md)

@@ -39,6 +39,11 @@ encode Ogg Vorbis.
 | `sfx/sling-twang.wav` | level 06: the slingshot flings the ball | `_tools/audio/fx.py` `sling_twang()` | original, synthesized | owned by the project |
 | `sfx/rope-creak.wav` | level 15: the rope takes the bucket's weight | `_tools/audio/fx.py` `rope_creak()` | original, synthesized | owned by the project |
 | `sfx/wheel-squeak.wav` | level 15: the pulley wheel turns | `_tools/audio/fx.py` `wheel_squeak()` | original, synthesized | owned by the project |
+| `sfx/puddle-splash.wav` | level 22: the ball lands in a muddy puddle | `_tools/audio/fx.py` `puddle_splash()` | original, synthesized | owned by the project |
+| `sfx/piece-turn.wav` | medium levels: a placed piece is tapped and turns round | `_tools/audio/fx.py` `piece_turn()` | original, synthesized | owned by the project |
+| `sfx/pipe-bonk.wav` | medium levels: the ball bonks the back of a pipe turned the wrong way | `_tools/audio/fx.py` `pipe_bonk()` | original, synthesized | owned by the project |
+| `sfx/lever-click.wav` | medium levels: the ball presses the lever down | `_tools/audio/fx.py` `lever_click()` | original, synthesized | owned by the project |
+| `sfx/gate-creak.wav` | medium levels: the little gate swings open | `_tools/audio/fx.py` `gate_creak()` | original, synthesized | owned by the project |
 | `sfx/hedge-rustle.wav` | level 09: the ball flies over the hedge | `_tools/audio/fx.py` `hedge_rustle()` | original, synthesized | owned by the project |
 | `sfx/bird-peep.wav` | level 09: a bird pops out of the hedge | `_tools/audio/fx.py` `bird_peep()` | original, synthesized | owned by the project |
 | `sfx/block-tok-0.wav` | level 08: domino block 1 of the row falls | `_tools/audio/fx.py` `<lambda>()` | original, synthesized | owned by the project |

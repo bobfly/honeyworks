@@ -2,7 +2,8 @@ extends DraggablePart
 ## The paddle fan (parts/paddle-fan.md): a paddle wheel on a stand, belted to a little
 ## fan on top. When armed for a run, a ball that drops onto the paddles spins the wheel
 ## (clack-clack) and is slowed and let through; while the wheel spins the fan whirrs
-## and blows curly wind lines to the right. The level moves what the wind pushes.
+## and blows curly wind lines to the right (to the left once it is turned round, in the
+## medium levels: `facing`). The level moves what the wind pushes.
 
 signal blow_started
 signal blow_stopped
@@ -57,6 +58,17 @@ func _build_extra() -> void:
 	fade.set_color(1, Color(1, 1, 1, 0.0))
 	wind.color_ramp = fade
 	add_child(wind)
+
+## Turned round, the fan blows the other way.
+func _apply_facing() -> void:
+	super()
+	if wind:
+		wind.position = FAN_AT * art_scale + Vector2(90 * facing, 0)
+		wind.direction = Vector2(facing, 0)
+
+## Which way the wind blows: 1 right, -1 left.
+func wind_dir() -> float:
+	return float(facing)
 
 func _sprite(name_: String, at: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()

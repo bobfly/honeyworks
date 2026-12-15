@@ -92,7 +92,13 @@ func _set_lump(on: bool) -> void:
 	_lump_back.visible = on
 
 func _side() -> float:
-	return -1.0 if mirror else 1.0
+	return (-1.0 if mirror else 1.0) * facing
+
+## Turned round (medium levels): the mouths swap sides and the puff follows.
+func _apply_facing() -> void:
+	super()
+	if _puff:
+		_puff.direction = Vector2(_side(), -0.2)
 
 ## Level coordinates of a point given in the art's pixels.
 func _at(p: Vector2) -> Vector2:

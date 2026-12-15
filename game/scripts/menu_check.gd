@@ -47,6 +47,16 @@ func _run() -> void:
 	pk.press_card(3)
 	await _frames(10)
 	_check("a locked card only wiggles", get_tree().current_scene == pk and not Game.busy)
+	if pk.pages > 1:
+		_check("past 20 levels: the beginner meadow shows first, with a next arrow and a dot per meadow",
+			pk.page == 0 and pk.next_button.visible and not pk.prev_button.visible and pk.dots.size() == pk.pages)
+		pk.turn_page(1)
+		await get_tree().create_timer(0.7).timeout
+		_check("the arrow slides to the medium meadow (orange arrow back)", pk.page == 1 and absf(pk.strip.position.x + 1920.0) < 1.0
+			and pk.prev_button.visible and pk.dots[1].current)
+		pk.turn_page(-1)
+		await get_tree().create_timer(0.7).timeout
+		_check("and back again", pk.page == 0 and absf(pk.strip.position.x) < 1.0)
 	await _back()
 	t = await _title()
 	_check("back from the picker goes to the title", t != null)

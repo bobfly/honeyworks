@@ -52,6 +52,23 @@ SCENERY = {
          "hills": [((300, 1240), 420), ((1300, 1230), 440)], "far": [((800, 1120), 500), ((1700, 1130), 460)]},
 }
 
+# Medium and hard levels (21 to 60): the same meadow, clouds and hills shuffled a
+# little per level (fixed per level, so a rebake gives the same picture).
+def _scenery(n):
+    import random
+    r = random.Random(n * 7919)
+    clouds = [(r.randint(300, 600), r.randint(110, 200), 0.8 + r.random() * 0.2),
+              (r.randint(850, 1150), r.randint(150, 280), 0.7 + r.random() * 0.15),
+              (r.randint(1350, 1650), r.randint(100, 220), 0.75 + r.random() * 0.2)]
+    hills = [((r.randint(250, 650), r.randint(1180, 1250)), r.randint(360, 430)),
+             ((r.randint(1200, 1650), r.randint(1200, 1250)), r.randint(380, 440))]
+    far = [((r.randint(700, 1000), r.randint(1110, 1140)), r.randint(460, 520)),
+           ((r.randint(1600, 1800), r.randint(1110, 1150)), r.randint(420, 480))]
+    return {"clouds": clouds, "hills": hills, "far": far}
+
+for _n in range(21, 61):
+    SCENERY.setdefault(_n, _scenery(_n))
+
 
 def geometry(level):
     out = subprocess.run(["godot", "--headless", "--path", str(ROOT / "game"), "--", f"--autotest=dump{level}"],

@@ -601,6 +601,58 @@ def hint_tap():
 
 
 # name: (function, description for CREDITS.md and _shared/audio.md)
+
+def puddle_splash():
+    """Level 22: the ball lands in a muddy puddle - a wet plop and a spray of drips."""
+    buf = np.zeros(n_of(0.8))
+    place(buf, bloop(420, 120, 0.18, tau=0.06, harm=0.3), 0, 0.8)
+    place(buf, whoosh(1800, 600, 0.35, seed=301, q=0.9, attack=0.05), 0.01, 0.7)
+    rng = np.random.default_rng(302)
+    for i in range(7):
+        f = rng.uniform(900, 1800)
+        place(buf, bloop(f, f * 1.6, 0.05, tau=0.015, harm=0.1), 0.12 + i * 0.07 + rng.uniform(0, 0.03), 0.35 - i * 0.03)
+    return buf
+
+
+def piece_turn():
+    """Medium levels: a placed piece is tapped and turns round - a quick wooden swish and a click."""
+    buf = np.zeros(n_of(0.4))
+    place(buf, whoosh(700, 2200, 0.18, seed=311, q=1.2, attack=0.3), 0, 0.6)
+    place(buf, woodblock(900, 0.08, 0.02, seed=312, click=0.6), 0.17, 0.8)
+    place(buf, woodblock(1350, 0.06, 0.015, seed=313, click=0.4), 0.21, 0.5)
+    return buf
+
+
+def lever_click():
+    """Medium levels: the ball presses the lever down - a chunky wooden click-clack."""
+    buf = np.zeros(n_of(0.35))
+    place(buf, woodblock(520, 0.1, 0.025, seed=321, click=0.7), 0, 1.0)
+    place(buf, woodblock(760, 0.08, 0.02, seed=322, click=0.5), 0.07, 0.8)
+    return buf
+
+
+def gate_creak():
+    """Medium levels: the little wooden gate swings open - a short, friendly creak."""
+    d = 0.6
+    n = n_of(d)
+    t = secs(n, SR)
+    f = 320 + 140 * t / d + 30 * np.sin(TAU * 7 * t)
+    pulses = (np.sin(TAU * 38 * t) > 0.6).astype(float)
+    tone = additive(f, n, SR, [(1, 1.0, None), (2.02, 0.5, None), (3.1, 0.3, None)]) * (0.4 + 0.6 * pulses)
+    return lowpass(tone, 3000, SR) * np.interp(t, [0, 0.05, d - 0.15, d], [0, 1, 0.8, 0])
+
+
+def pipe_bonk():
+    """Medium levels: the ball hits the back of a pipe turned the wrong way - a hollow wooden BONK."""
+    buf = np.zeros(n_of(0.6))
+    place(buf, woodblock(240, 0.3, 0.07, seed=331, click=0.5), 0, 1.0)
+    n = n_of(0.5)
+    t = secs(n, SR)
+    f = 150 + 10 * np.sin(TAU * 6 * t)
+    body = additive(f, n, SR, [(1, 1.0, None), (2.0, 0.4, None), (3.02, 0.2, None)]) * env_exp(n, SR, 0.004, 0.12)
+    place(buf, body, 0.005, 0.8)
+    return buf
+
 FX = {
     "ball_roll": (ball_roll, "ball rolling loop (pitch and volume follow speed)"),
     "ball_bounce": (ball_bounce, "ball bounce / thud (volume follows impact)"),
@@ -627,6 +679,11 @@ FX = {
     "sling_twang": (sling_twang, "level 06: the slingshot flings the ball"),
     "rope_creak": (rope_creak, "level 15: the rope takes the bucket's weight"),
     "wheel_squeak": (wheel_squeak, "level 15: the pulley wheel turns"),
+    "puddle_splash": (puddle_splash, "level 22: the ball lands in a muddy puddle"),
+    "piece_turn": (piece_turn, "medium levels: a placed piece is tapped and turns round"),
+    "pipe_bonk": (pipe_bonk, "medium levels: the ball bonks the back of a pipe turned the wrong way"),
+    "lever_click": (lever_click, "medium levels: the ball presses the lever down"),
+    "gate_creak": (gate_creak, "medium levels: the little gate swings open"),
     "hedge_rustle": (hedge_rustle, "level 09: the ball flies over the hedge"),
     "bird_peep": (bird_peep, "level 09: a bird pops out of the hedge"),
     **{f"block_tok_{i}": ((lambda i=i: block_tok(i)), f"level 08: domino block {i + 1} of the row falls") for i in range(6)},

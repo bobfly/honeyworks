@@ -14,4 +14,4 @@ status: built
 - As built: the ball counts as arrived within 125 px to its right; it hops into the pouch (0.28 s), the band stretches back-left (0.5 s, `sling_stretch`), holds 0.15 s, then is flung on a fixed arc to `fling_apex` (`sling_twang`), and the band snaps forward and wobbles. No real collision (1 px box).
 - Art: `game/art/slingshot/` (branch.svg, pouch.svg) from `_tools/art/props.py`; the band is two Line2Ds. Script `game/scripts/slingshot.gd`.
 - Godot scene: `game/parts/slingshot.tscn`
-- Used in: [level 06](../levels/06-slingshot-fling/CONTEXT.md); planned for levels [11](../levels/11-slingshot-sail/CONTEXT.md), [13](../levels/13-four-piece-puzzle/CONTEXT.md)
+- Used in: [level 06](../levels/06-slingshot-fling/CONTEXT.md); planned for levels [11](../levels/11-slingshot-sail/CONTEXT.md), [13](../levels/13-four-piece-puzzle/CONTEXT.md); medium: [level 27](../levels/27-spare-and-turn/CONTEXT.md), [level 35](../levels/35-slingshot-aim/CONTEXT.md)

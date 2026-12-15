@@ -23,6 +23,26 @@ const LEVELS := [
 	"res://levels/18-pipe-and-blocks.tscn",
 	"res://levels/19-up-and-over.tscn",
 	"res://levels/20-grand-honey-parade.tscn",
+	"res://levels/21-pick-one.tscn",
+	"res://levels/22-which-way-down.tscn",
+	"res://levels/23-spare-spring.tscn",
+	"res://levels/24-turn-the-fan.tscn",
+	"res://levels/25-turn-the-springboard.tscn",
+	"res://levels/26-pipe-the-right-way.tscn",
+	"res://levels/27-spare-and-turn.tscn",
+	"res://levels/28-two-gaps.tscn",
+	"res://levels/29-lever-gate.tscn",
+	"res://levels/30-gate-and-blocks.tscn",
+	"res://levels/31-lever-up-high.tscn",
+	"res://levels/32-two-honey-pots.tscn",
+	"res://levels/33-which-hook.tscn",
+	"res://levels/34-pipe-or-plank.tscn",
+	"res://levels/35-slingshot-aim.tscn",
+	"res://levels/36-windy-gate.tscn",
+	"res://levels/37-long-way-round.tscn",
+	"res://levels/38-count-the-blocks.tscn",
+	"res://levels/39-double-turn.tscn",
+	"res://levels/40-medium-parade.tscn",
 ]
 const TITLE := "res://scenes/title.tscn"
 const PICKER := "res://scenes/levels.tscn"
@@ -145,6 +165,46 @@ func start_level() -> int:
 			return 19
 		"solve20", "fail20a", "fail20b", "fail20c", "fail20d", "dump20":
 			return 20
+		"solve21", "fail21", "dump21":
+			return 21
+		"solve22", "fail22", "dump22":
+			return 22
+		"solve23", "fail23", "dump23":
+			return 23
+		"solve24", "fail24", "dump24":
+			return 24
+		"solve25", "fail25", "dump25":
+			return 25
+		"solve26", "fail26", "dump26":
+			return 26
+		"solve27", "fail27a", "fail27b", "dump27":
+			return 27
+		"solve28", "fail28", "dump28":
+			return 28
+		"solve29", "fail29", "dump29":
+			return 29
+		"solve30", "fail30a", "fail30b", "dump30":
+			return 30
+		"solve31", "fail31a", "fail31b", "dump31":
+			return 31
+		"solve32", "fail32a", "fail32b", "dump32":
+			return 32
+		"solve33", "fail33", "dump33":
+			return 33
+		"solve34", "fail34", "dump34":
+			return 34
+		"solve35", "fail35a", "fail35b", "dump35":
+			return 35
+		"solve36", "fail36", "dump36":
+			return 36
+		"solve37", "fail37", "dump37":
+			return 37
+		"solve38", "fail38", "dump38":
+			return 38
+		"solve39", "fail39a", "fail39b", "dump39":
+			return 39
+		"solve40", "fail40", "dump40":
+			return 40
 	return 0
 
 ## The level Continue opens: the highest one reached.

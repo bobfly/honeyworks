@@ -496,6 +496,42 @@ def pipe():
     return svg("\n".join(out), (0, 0, 310, 336))
 
 
+
+def lever_base():
+    """Medium levels' lever (parts/lever.md): a low wooden foot with a metal pivot, 120 x 56;
+    it stands on the shelf at its bottom edge, the pivot at (30, 22)."""
+    foot = [(6, 30, "c"), (20, 14, "c"), (44, 14, "c"), (114, 40, "c"), (116, 54), (4, 54)]
+    grain = brush([(14, 44), (104, 46)], 2.2, GRAIN, (0.2, 0.2), opacity=0.5) + nail(96, 46, 4)
+    out = [shaded(foot, WOOD, 5, inner=grain, shadow=0.2, light=0.12, var=0.25),
+           shaded(ellipse_pts(30, 22, 11, 11, 12), METAL, 3.5, shadow=0.15, light=0.25, rim=False)]
+    return svg("\n".join(out), (0, 0, 120, 58))
+
+
+def lever_arm():
+    """The lever's arm: a wooden paddle with a red knob on its free end, 170 x 44;
+    it turns round its pivot hole at (22, 22)."""
+    arm = [(8, 14, "c"), (24, 10), (144, 14), (150, 30), (24, 34), (8, 30, "c")]
+    grain = brush([(36, 22), (136, 23)], 2.2, GRAIN, (0.2, 0.2), opacity=0.5)
+    knob = shaded(ellipse_pts(150, 22, 18, 18, 14), ("#d9493b", "#a8302a", "#f07a68"), 4.5, shadow=0.15, light=0.25)
+    out = [shaded(arm, WOOD, 5, inner=grain, shadow=0.2, light=0.12, var=0.25), knob,
+           shaded(ellipse_pts(22, 22, 7, 7, 10), METAL, 3, shadow=0.15, light=0.25, rim=False)]
+    return svg("\n".join(out), (0, 0, 172, 44))
+
+
+def gate():
+    """Medium levels' little gate (parts/lever.md): two wooden slats and a cross bar, hung
+    from a metal hinge at its top, 90 x 170; the hinge at (45, 12)."""
+    out = []
+    for x in (14, 50):
+        slat = [(x, 24, "c"), (x + 8, 14), (x + 18, 14), (x + 26, 24, "c"), (x + 26, 162, "c"), (x, 162, "c")]
+        grain = brush([(x + 13, 30), (x + 14, 150)], 2.0, GRAIN, (0.2, 0.2), opacity=0.5)
+        out.append(shaded(slat, WOOD, 5, inner=grain, shadow=0.2, light=0.12, var=0.25))
+    bar = [(6, 70, "c"), (84, 62, "c"), (84, 84, "c"), (6, 92, "c")]
+    out.append(shaded(bar, WOOD, 4.5, inner=nail(26, 80, 4) + nail(64, 74, 4), shadow=0.15, light=0.15, var=0.2))
+    out.append(shaded([(20, 4, "c"), (70, 4, "c"), (70, 20, "c"), (20, 20, "c")], METAL, 3.5, shadow=0.15, light=0.25, rim=False))
+    out.append(shaded(ellipse_pts(45, 12, 6, 6, 10), METAL, 2.5, shadow=0.2, light=0.2, rim=False))
+    return svg("\n".join(out), (0, 0, 90, 172))
+
 def files():
     reset_ids()
     return {
@@ -508,6 +544,7 @@ def files():
         "boat/hull.svg": boat_hull(),
         "cart/body.svg": cart_body(), "cart/wheel.svg": cart_wheel(), "cart/stopper.svg": cart_stopper(),
         "pulley/wheel.svg": pulley_wheel(), "pulley/hook.svg": pulley_hook(), "pulley/bucket.svg": bucket(), "pipe/pipe.svg": pipe(),
+        "lever/base.svg": lever_base(), "lever/arm.svg": lever_arm(), "lever/gate.svg": gate(),
         "hedge/hedge.svg": hedge(), "hedge/bird.svg": bird(),
         "block/red.svg": block(BALL), "block/yellow.svg": block(STAR), "block/green.svg": block(LEAF), "boat/sail.svg": boat_sail(),
     }

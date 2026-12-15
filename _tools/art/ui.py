@@ -198,7 +198,7 @@ def files():
         "ui/icon-play.svg": icon_play(), "ui/icon-next.svg": icon_next(), "ui/icon-retry.svg": icon_retry(),
         "ui/icon-home.svg": icon_home(), "ui/star.svg": star(),
         "ui/icon-sound-on.svg": icon_sound_on(), "ui/icon-sound-off.svg": icon_sound_off(),
-        "ui/button-red.svg": button(RED), "ui/button-teal.svg": button(TEAL),
+        "ui/button-red.svg": button(RED), "ui/button-teal.svg": button(TEAL), "ui/button-purple.svg": button(PURPLE),
         "ui/pill-green.svg": pill(GREEN), "ui/pill-orange.svg": pill(ORANGE), "ui/pill-teal.svg": pill(TEAL),
         "ui/pill-red.svg": pill(RED), "ui/panel.svg": panel(),
         "ui/icon-gear.svg": icon_gear(), "ui/icon-door.svg": icon_door(), "ui/icon-check.svg": icon_check(),

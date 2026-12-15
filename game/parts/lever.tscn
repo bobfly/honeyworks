@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lever.gd" id="1"]
+
+[node name="Lever" type="StaticBody2D"]
+script = ExtResource("1")
+shape_size = Vector2(1, 1)
+grab_extents = Vector2(110, 90)
+ghost_size = Vector2(170, 130)
+sparkle_extents = Vector2(80, 50)
+tray_scale = 0.7
+friction = 0.9
+bounce = 0.1

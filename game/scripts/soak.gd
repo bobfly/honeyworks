@@ -148,7 +148,7 @@ func _miss_then_win(lvl: LevelBase, cycle: int) -> void:
 
 func _place(lvl: LevelBase, pairs: Array) -> void:
 	for pair in pairs:
-		lvl.test_drop(pair[0], pair[1])
+		lvl.test_drop(pair[0], pair[1], pair[2] if pair.size() > 2 else 0)
 		await _frames(30)
 
 func _run_over(lvl: LevelBase) -> void:

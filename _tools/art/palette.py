@@ -39,5 +39,6 @@ TONGUE = "#ff8f8f"
 INNER_EAR = "#d99a7a"
 BARK = ("#9a6a3e", "#6e4826", "#c4915c")   # Pip's stick
 TEAL = ("#38b2c2", "#23879a", "#9fe3ec")    # settings button
+PURPLE = ("#9a6fd6", "#7048b0", "#d2bdf5")  # the hard meadow in the level picker
 RED = BALL                                   # exit and "no" buttons use the ball's red
 CREAM_PANEL = ("#fff3d6", "#ecd5a6", "#fffbef")   # menu panels (settings, confirm)

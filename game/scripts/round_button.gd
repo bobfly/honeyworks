@@ -11,10 +11,15 @@ var color := Color("3fbf4f"):
 	set(v):
 		color = v
 		queue_redraw()
-## Face colour by name ("green", "orange", "red", "teal"); empty = from `color`.
+## Face colour by name ("green", "orange", "red", "teal", "purple"); empty = from `color`.
 var tone := "":
 	set(v):
 		tone = v
+		queue_redraw()
+## Mirror the icon (a "next" arrow pointing back).
+var flip_icon := false:
+	set(v):
+		flip_icon = v
 		queue_redraw()
 var enabled := true:
 	set(v):
@@ -29,7 +34,7 @@ var _icon: Sprite2D
 
 const FACES := {"green": preload("res://art/ui/button-green.svg"), "orange": preload("res://art/ui/button-orange.svg"),
 	"grey": preload("res://art/ui/button-grey.svg"), "red": preload("res://art/ui/button-red.svg"),
-	"teal": preload("res://art/ui/button-teal.svg")}
+	"teal": preload("res://art/ui/button-teal.svg"), "purple": preload("res://art/ui/button-purple.svg")}
 const ICONS := {"play": preload("res://art/ui/icon-play.svg"), "next": preload("res://art/ui/icon-next.svg"),
 	"retry": preload("res://art/ui/icon-retry.svg"), "home": preload("res://art/ui/icon-home.svg"),
 	"check": preload("res://art/ui/icon-check.svg"), "cross": preload("res://art/ui/icon-cross.svg"),
@@ -61,6 +66,8 @@ func _refresh() -> void:
 	_icon.centered = false
 	_icon.offset = IconFit.origin(name)
 	_icon.scale = Vector2.ONE * k * IconFit.scale_for(name, IconFit.INNER_100)
+	if flip_icon:
+		_icon.scale.x = -_icon.scale.x
 	_icon.modulate = Color.WHITE if enabled else Color(0.93, 0.92, 0.9)
 
 func hit(p: Vector2) -> bool:
