@@ -35,6 +35,8 @@ var placed := false
 ## why), each with its own outline, and where it sits now (INF while not placed).
 var alt_spots: Array[Vector2] = []
 var alt_targets: Array[Node2D] = []
+## The angle at each extra spot (a plank laid over a rock there).
+var alt_rots: Array[float] = []
 var spot := Vector2.INF
 ## Medium levels: a tap on the placed piece turns it round (a little turn badge shows
 ## it can). `facing` is 1 as drawn, -1 mirrored; `right_facing` is the way that works.
@@ -142,8 +144,9 @@ func nearest_spot(at: Vector2) -> Vector2:
 	return best
 
 ## Another spot this piece fits (it won't win there), with its own outline in `level`.
-func add_spot(level: Node2D, at: Vector2) -> void:
+func add_spot(level: Node2D, at: Vector2, rot := 0.0) -> void:
 	alt_spots.append(at)
+	alt_rots.append(rot)
 	var g := Node2D.new()
 	g.set_script(preload("res://scripts/target_ghost.gd"))
 	g.size = target.size
@@ -151,6 +154,7 @@ func add_spot(level: Node2D, at: Vector2) -> void:
 	g.always_shown = target.always_shown
 	g.faint = target.faint
 	g.position = at
+	g.rotation = rot
 	level.add_child(g)
 	alt_targets.append(g)
 
@@ -213,12 +217,14 @@ func snap(at := Vector2.INF) -> void:
 		at = goal_pos
 	placed = true
 	spot = at
+	var i := alt_spots.find(at)
+	var rot := goal_rot if i < 0 else alt_rots[i]
 	_kill_tweens()
 	_move_tween = create_tween().set_parallel()
 	_move_tween.tween_property(self, "position", at, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_move_tween.tween_property(self, "rotation", goal_rot, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_move_tween.tween_property(self, "rotation", rot, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	sparkles.position = at
-	sparkles.rotation = goal_rot
+	sparkles.rotation = rot
 	_look_tween = create_tween()
 	_look_tween.parallel().tween_property(shadow, "modulate:a", 0.0, 0.15)
 	_look_tween.parallel().tween_property(look, "scale", Vector2(1.16, 0.78), 0.1)

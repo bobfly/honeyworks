@@ -11,4 +11,4 @@ status: built
 - Sound: a soft rolling clatter of little rollers when the ball lands on it (belt_whirr). New, synthesized.
 - How the child places it: drag from the tray, drop near the faint spot, it snaps in at the spot's slant.
 - Scene: `game/parts/belt.tscn`, script `game/scripts/belt.gd`.
-- Used in: [42 Belt Ride](../levels/42-belt-ride/CONTEXT.md).
+- Used in: [42 Belt Ride](../levels/42-belt-ride/CONTEXT.md); hard: [level 43](../levels/43-belt-backwards/CONTEXT.md), [level 44](../levels/44-belt-and-fan/CONTEXT.md), [level 48](../levels/48-double-honey/CONTEXT.md), [level 50](../levels/50-big-belt-machine/CONTEXT.md), [level 56](../levels/56-belt-bridge/CONTEXT.md), [level 59](../levels/59-almost-there/CONTEXT.md), [level 60](../levels/60-grand-finale/CONTEXT.md).

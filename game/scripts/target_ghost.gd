@@ -8,6 +8,8 @@ var size := Vector2(392, 42)
 var always_shown := true
 ## Hard levels: shown only faintly until its piece comes near, then it lights up.
 var faint := false
+## Colour blocks (level 52): the outline takes the colour of the block that fits.
+var tint := Color(0, 0, 0, 0)
 ## A round outline (for round pieces like the bumper) instead of a box.
 var round := false
 var glow := 0.0:
@@ -41,6 +43,8 @@ func _draw() -> void:
 	var fade := 1.0 if always_shown else smoothstep(0.0, 0.45, g)
 	if faint:
 		fade = 0.28 + 0.72 * smoothstep(0.0, 0.6, g)
+		if tint.a > 0.0:
+			fade = maxf(fade, 0.75)
 	if fade <= 0.0:
 		return
 	if round:
@@ -53,6 +57,9 @@ func _draw() -> void:
 		draw_rect(r.grow(grow), Color(1, 0.95, 0.5, (0.08 + 0.12 * g) * (1.0 - i * 0.3) * fade), false, 9.0)
 	draw_rect(r, Color(1, 1, 1, (0.18 + 0.12 * breathe + 0.3 * g) * fade))
 	var c := Color(1, 1, 1, 0.75 + 0.25 * g).lerp(Color("ffd23f"), g)
+	if tint.a > 0.0:
+		c = Color(tint, 0.85 + 0.15 * g)
+		draw_rect(r, Color(tint, (0.4 + 0.15 * breathe) * fade))
 	c.a *= fade
 	var w := 6.0 + 3.0 * g
 	var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
