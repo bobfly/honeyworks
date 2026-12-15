@@ -50,9 +50,6 @@ func _build_level() -> void:
 	add_pip(PIP_AT)
 	add_moss(Vector2(1665, GROUND_Y + 6))
 	add_ball(BALL_START)
-	# continuous collision pushed the ball through the long sloping shelf on a run after
-	# a reset; at these speeds it isn't needed
-	ball.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
 	add_pot(POT_START)
 	add_pieces()
 	add_catch_area(Vector2(1680, GROUND_Y - 260), Vector2(440, 520))

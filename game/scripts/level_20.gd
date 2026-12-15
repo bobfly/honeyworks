@@ -97,7 +97,6 @@ func _build_level() -> void:
 	add_pip(PIP_AT, false)
 	add_moss(MOSS_AT)
 	add_ball(BALL_START)
-	ball.continuous_cd = RigidBody2D.CCD_MODE_DISABLED   # see level 17
 	add_pot(BOAT_START + LeafBoat.POT_ON_BOAT)
 	boat = LeafBoat.new()
 	boat.setup(self, BOAT_START, BOAT_END, MOSS_AT + Vector2(0, -280))

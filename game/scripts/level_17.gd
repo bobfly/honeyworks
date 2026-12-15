@@ -47,10 +47,6 @@ func _build_level() -> void:
 	add_pip(PIP_AT, false)
 	add_moss(MOSS_AT)
 	add_ball(BALL_START)
-	# no continuous collision for this ball: on a retry it switched on mid-roll and shoved
-	# the ball down through Pip's shelf (a physics engine quirk). Nothing here is fast or
-	# thin enough to need it.
-	ball.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
 	add_pot(POT_START)
 	add_child(pipe)
 	add_catch_area(MOSS_AT + Vector2(20, -206), Vector2(360, 420))   # clear of the pot's start
@@ -96,7 +92,7 @@ func _on_popped() -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if state == State.RUNNING and piped and not knocked and not ball.freeze \
-			and ball.position.distance_to(pot.position) < 96.0:
+			and ball_reached(pot, 96.0):
 		_knock()
 
 ## Boop: the ball bumps the pot off the shelf's end, and bounces back a little.

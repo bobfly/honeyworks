@@ -53,7 +53,6 @@ func _build_level() -> void:
 	add_pip(PIP_AT, false)
 	add_moss(MOSS_AT)
 	add_ball(BALL_START)
-	ball.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
 	add_pot(POT_START)
 	add_pieces()
 	bumper.add_spot(self, WRONG_PEG)
@@ -93,7 +92,7 @@ func _on_pinged() -> void:
 
 func _medium_process(_delta: float) -> void:
 	if state == State.RUNNING and pinged and not knocked and not ball.freeze \
-			and ball.position.distance_to(pot.position) < 100.0:
+			and ball_reached(pot, 100.0):
 		knocked = true
 		Audio.play("pot_clink")
 		pot.linear_velocity = LevelBase.fast(POT_KNOCK)

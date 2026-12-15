@@ -10,7 +10,7 @@ signal carried
 ## How fast the top of the belt moves (px/s).
 var speed := 420.0
 var running := false
-var ball: RigidBody2D
+var ball: Ball
 var _offset := 0.0
 var _treads: Array[Node2D] = []
 var _rollers: Array[Node2D] = []
@@ -47,7 +47,7 @@ func _draw_treads(n: Node2D) -> void:
 		n.draw_line(Vector2(x, TOP + 4), Vector2(x + 14, TOP + 4), Color(1, 1, 1, 0.28), 3.5, true)
 		x += gap
 
-func arm(the_ball: RigidBody2D) -> void:
+func arm(the_ball: Ball) -> void:
 	ball = the_ball
 	running = true
 	_sang = false

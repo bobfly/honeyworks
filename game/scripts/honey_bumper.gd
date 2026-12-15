@@ -13,7 +13,7 @@ const BALL_RADIUS := 44.0
 ## Highest point of the arc the ball leaves on, in level coordinates. The level sets it.
 @export var kick_apex := Vector2(1150, 170)
 
-var ball: RigidBody2D
+var ball: Ball
 var armed := false
 var face: Node2D
 var flash: Sprite2D
@@ -45,7 +45,7 @@ func _sprite(name_: String) -> Sprite2D:
 	s.scale = Vector2.ONE * art_scale * 0.5   # imported at 2x
 	return s
 
-func arm(the_ball: RigidBody2D, apex: Vector2) -> void:
+func arm(the_ball: Ball, apex: Vector2) -> void:
 	ball = the_ball
 	kick_apex = apex
 	armed = true
@@ -75,7 +75,7 @@ func _ping() -> void:
 	ball.position = from
 	var vy := -sqrt(2.0 * g * maxf(from.y - kick_apex.y, 10.0))
 	var t_up := -vy / g
-	ball.linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
+	ball.linear_damp_mode = Ball.DAMP_REPLACE
 	ball.linear_damp = 0.0
 	ball.angular_velocity = 0.0
 	ball.linear_velocity = Vector2((kick_apex.x - from.x) / t_up, vy)

@@ -20,7 +20,7 @@ const BALL_RADIUS := 44.0
 ## other way, so it doesn't land somewhere it would get stuck.
 var drop_velocity := Vector2(70, 120)
 
-var ball: RigidBody2D
+var ball: Ball
 var armed := false
 var blowing := false
 var face: Node2D
@@ -77,7 +77,7 @@ func _sprite(name_: String, at: Vector2) -> Sprite2D:
 	s.position = at
 	return s
 
-func arm(the_ball: RigidBody2D) -> void:
+func arm(the_ball: Ball) -> void:
 	ball = the_ball
 	armed = true
 	_busy = false

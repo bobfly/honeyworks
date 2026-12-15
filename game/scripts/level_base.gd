@@ -30,7 +30,7 @@ var pot_start := Vector2.ZERO
 ## Seconds a run may take before it counts as a miss.
 var run_limit := 10.0
 
-var ball: RigidBody2D
+var ball: Ball
 var ball_squash: Node2D
 var ball_sprite: Sprite2D
 var pot: RigidBody2D
@@ -247,23 +247,11 @@ func add_moss(at: Vector2) -> CharacterRig:
 	add_child(moss)
 	return moss
 
-func add_ball(at: Vector2) -> RigidBody2D:
+func add_ball(at: Vector2) -> Ball:
 	ball_start = at
-	ball = RigidBody2D.new()
+	ball = Ball.new()
 	ball.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	ball.position = at
-	ball.mass = 1.0
-	ball.physics_material_override = material(0.8, 0.3)
-	ball.freeze = true
-	ball.freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
-	ball.continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
-	ball.contact_monitor = true
-	ball.max_contacts_reported = 4
-	var bs := CollisionShape2D.new()
-	var circle := CircleShape2D.new()
-	circle.radius = 44
-	bs.shape = circle
-	ball.add_child(bs)
 	ball_squash = Node2D.new()   # stays upright so the squash is always along the impact
 	ball.add_child(ball_squash)
 	ball_sprite = sprite("res://art/ball.svg", 0.92)
@@ -562,6 +550,10 @@ func start_run() -> void:
 	unfreeze(ball)
 	unfreeze(pot)
 	ball.apply_central_impulse(fast(impulse))
+	if OS.has_environment("BALL_PREDICT"):
+		_predicted = Ball.predict(self, ball.position, ball.linear_velocity, 4.0)
+		_predicted.insert(0, ball.position)   # the ball moves after this level's step
+		_predict_i = 0
 
 
 
@@ -574,23 +566,42 @@ static func fast(v: Vector2) -> Vector2:
 
 ## A frozen body moved by a tween keeps its old place in the physics server, and
 ## jumps back there when unfrozen. Call this before unfreezing it.
-static func sync_body(b: RigidBody2D) -> void:
+static func sync_body(b: PhysicsBody2D) -> void:
+	if b is Ball:
+		return   # the ball goes where its node is
 	PhysicsServer2D.body_set_state(b.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, b.global_transform)
 
 ## Unfreezes a body that a tween moved. Continuous collision is off for its first
 ## steps: it would sweep the shape from where the body was frozen to where it is now,
 ## and stop it on any shelf in between.
-static func unfreeze(b: RigidBody2D) -> void:
-	sync_body(b)
-	var ccd := b.continuous_cd
-	b.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
-	b.freeze = false
+static func unfreeze(b: PhysicsBody2D) -> void:
+	if b is Ball:
+		b.freeze = false
+		return
+	var rb := b as RigidBody2D
+	sync_body(rb)
+	var ccd := rb.continuous_cd
+	rb.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
+	rb.freeze = false
 	if ccd != RigidBody2D.CCD_MODE_DISABLED:
 		for i in 4:
-			await b.get_tree().physics_frame
-		b.continuous_cd = ccd
+			await rb.get_tree().physics_frame
+		rb.continuous_cd = ccd
+
+## --- BALL_PREDICT check: the predicted path against the real one, frame by frame.
+var _predicted := PackedVector2Array()
+var _predict_i := -1
+
+func _check_prediction() -> void:
+	if _predict_i < 0 or _predict_i >= _predicted.size():
+		return
+	var d := ball.position.distance_to(_predicted[_predict_i])
+	if _predict_i % 15 == 0 or d > 3.0:
+		print("predict step=%d real=%s predicted=%s off=%.1f" % [_predict_i, ball.position.round(), _predicted[_predict_i].round(), d])
+	_predict_i = -1 if d > 3.0 else _predict_i + 1
 
 func _physics_process(delta: float) -> void:
+	_check_prediction()
 	# keep the ball's squash upright while the picture rolls with the ball
 	ball_squash.rotation = -ball.rotation
 	ball_sprite.rotation = ball.rotation
@@ -690,11 +701,16 @@ func _fail() -> void:
 	go_button.pop_in()
 	_on_reset()
 
+## The ball reached `body`: its centre is within `reach`, or it touched it (the ball
+## stops on the surface of what it hits, so a fast one may never get closer).
+func ball_reached(body: Node2D, reach: float) -> bool:
+	return ball.position.distance_to(body.position) < reach or ball.touched(body)
+
 ## Ball and pot glide back to where they started; placed pieces stay put.
 func _reset_props() -> void:
 	ball.set_deferred("freeze", true)
 	pot.set_deferred("freeze", true)
-	ball.linear_damp_mode = RigidBody2D.DAMP_MODE_COMBINE
+	ball.linear_damp_mode = Ball.DAMP_COMBINE
 	ball.linear_damp = 0.0
 	await get_tree().physics_frame
 	var t := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)

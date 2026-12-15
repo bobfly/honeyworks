@@ -26,12 +26,6 @@ func piece(scene: PackedScene, tray: Vector2, goal: Vector2, need := true) -> Dr
 ## Puts the pieces in the level and their sparkles on top (call after Pip, Moss,
 ## the ball and the pot are in).
 func add_pieces() -> void:
-	# No continuous collision for the ball in the medium levels: switching it back on
-	# after a frozen start (LevelBase.unfreeze) sometimes shoved the ball down through a
-	# long sloping shelf (seen in levels 23 and 29; level 17 met it first). Nothing here
-	# is fast or thin enough to need it.
-	if ball:
-		ball.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
 	for p in pieces:
 		add_child(p)
 	for p in pieces:

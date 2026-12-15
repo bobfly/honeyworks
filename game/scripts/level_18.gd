@@ -66,8 +66,6 @@ func _build_level() -> void:
 	add_pip(PIP_AT, false)
 	add_moss(MOSS_AT)
 	add_ball(BALL_START)
-	# see level 17: continuous collision once shoved a retried ball through Pip's shelf
-	ball.continuous_cd = RigidBody2D.CCD_MODE_DISABLED
 	add_pot(POT_START)
 	add_child(pipe)
 	add_child(block)

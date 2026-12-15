@@ -19,7 +19,7 @@ const REACH := 125.0
 ## Highest point of the fling, in level coordinates. The level sets it.
 @export var fling_apex := Vector2(800, 80)
 
-var ball: RigidBody2D
+var ball: Ball
 var armed := false
 var face: Node2D
 var _busy := false
@@ -60,7 +60,7 @@ func _set_pouch(p: Vector2) -> void:
 		copy.get_child(2).points = PackedVector2Array([TIP_L, p, TIP_R])
 		copy.get_child(3).position = p
 
-func arm(the_ball: RigidBody2D, apex: Vector2) -> void:
+func arm(the_ball: Ball, apex: Vector2) -> void:
 	ball = the_ball
 	fling_apex = apex
 	armed = true
@@ -112,7 +112,7 @@ func _fling(from: Vector2) -> void:
 	ball.position = from
 	var vy := -sqrt(2.0 * g * maxf(from.y - fling_apex.y, 10.0))
 	var t_up := -vy / g
-	ball.linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
+	ball.linear_damp_mode = Ball.DAMP_REPLACE
 	ball.linear_damp = 0.0
 	LevelBase.unfreeze(ball)
 	ball.angular_velocity = 0.0

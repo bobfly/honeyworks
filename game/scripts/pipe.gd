@@ -31,7 +31,7 @@ const INK := Color("2b1a12")
 @export var mirror := false
 @export var exit_speed := 420.0
 
-var ball: RigidBody2D
+var ball: Ball
 var armed := false
 var riding := false
 var _ride: Tween
@@ -110,7 +110,7 @@ func top_mouth() -> Vector2:
 func bottom_mouth() -> Vector2:
 	return _at(BOTTOM_MOUTH)
 
-func arm(the_ball: RigidBody2D) -> void:
+func arm(the_ball: Ball) -> void:
 	ball = the_ball
 	armed = true
 	riding = false

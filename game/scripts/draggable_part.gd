@@ -62,6 +62,7 @@ func _ready() -> void:
 	var rect := RectangleShape2D.new()
 	rect.size = shape_size
 	cs.shape = rect
+	cs.disabled = shape_size.x <= 1.0 and shape_size.y <= 1.0   # a 1 x 1 shape = nothing to bump into
 	add_child(cs)
 	look = Node2D.new()
 	add_child(look)

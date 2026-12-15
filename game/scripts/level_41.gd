@@ -73,7 +73,7 @@ func _on_boing() -> void:
 
 func _medium_process(_delta: float) -> void:
 	if state == State.RUNNING and boinged and not knocked and not ball.freeze \
-			and ball.position.distance_to(pot.position) < 100.0:
+			and ball_reached(pot, 100.0):
 		knocked = true
 		Audio.play("pot_clink")
 		pot.linear_velocity = LevelBase.fast(POT_KNOCK)

@@ -13,6 +13,8 @@ const BALL_START := Vector2(440, 370)
 const BALL2_WAIT := Vector2(130, 361)
 const PIP_AT := Vector2(270, 417)
 const PIP_SHOT := Vector2(420, -20)
+## The second shot is harder: the ball must roll over the first one in the pit.
+const PIP_SHOT2 := Vector2(560, -20)
 const LEVER_GOAL := Vector2(600, 387)
 const LEVER_TRAY := Vector2(250, 1122)
 const PLANK_GOAL := Vector2(1345, 486)
@@ -26,15 +28,14 @@ const MOSS_AT := Vector2(1790, GROUND_Y + 6)
 var lever: DraggablePart
 var plank: DraggablePart
 var gate: Gate
-var ball1: RigidBody2D
-var ball2: RigidBody2D
+var ball1: Ball
+var ball2: Ball
 var _squash1: Node2D
 var _sprite1: Sprite2D
 var _squash2: Node2D
 var _sprite2: Sprite2D
 var _settle := 0.0
 var _blocked := 0.0
-var _over := false
 ## 1: the first ball is out; 2: the second ball is on its way.
 var phase := 0
 ## For the checks.
@@ -81,7 +82,7 @@ func _build_level() -> void:
 	add_pieces()
 	add_catch_area(Vector2(MOSS_AT.x, GROUND_Y - 220), Vector2(300, 400))
 
-func _use(b: RigidBody2D) -> void:
+func _use(b: Ball) -> void:
 	ball = b
 	ball_squash = _squash1 if b == ball1 else _squash2
 	ball_sprite = _sprite1 if b == ball1 else _sprite2
@@ -99,7 +100,6 @@ func _on_run_started() -> void:
 	knocked = false
 	_settle = 0.0
 	_blocked = 0.0
-	_over = false
 	if lever.placed:
 		lever.arm(ball1)
 
@@ -123,13 +123,6 @@ func _medium_process(delta: float) -> void:
 		if _settle > 0.4:
 			phase = 2
 			_second_shot()
-	# the second ball rolls over the first one in the pit: keep it going (a ball
-	# sitting on a ball can wedge against the pit's edge)
-	if phase == 2 and not ball2.freeze and not _over and ball2.position.x > 680.0 \
-			and ball2.linear_velocity.x < 300.0:
-		ball2.linear_velocity.x = 300.0
-	if phase == 2 and ball2.position.x > 850.0:
-		_over = true
 	if phase == 2 and not ball2.freeze and not gate.opened and ball2.linear_velocity.length() < 25.0 \
 			and ball2.position.x > 820.0 and ball2.position.x < GATE_HINGE.x:
 		_blocked += delta
@@ -158,7 +151,8 @@ func _second_shot() -> void:
 	await pip.do_shot()
 	if state != State.RUNNING:
 		return
-	var impulse: Vector2 = _on_pip_hit()
+	_on_pip_hit()
+	var impulse := PIP_SHOT2
 	ball2.linear_velocity = Vector2.ZERO
 	ball2.angular_velocity = 0.0
 	LevelBase.unfreeze(ball2)

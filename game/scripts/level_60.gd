@@ -120,7 +120,7 @@ func _on_lever() -> void:
 func _medium_process(_delta: float) -> void:
 	gate.show_rope(lever.placed)
 	if state == State.RUNNING and carried and not knocked and not ball.freeze \
-			and ball.position.distance_to(pot.position) < 100.0:
+			and ball_reached(pot, 100.0):
 		knocked = true
 		Audio.play("pot_clink")
 		pot.linear_velocity = LevelBase.fast(POT_KNOCK)

@@ -44,7 +44,6 @@ func _build_level() -> void:
 	add_pip(PIP_AT, false)
 	add_moss(MOSS_AT)
 	add_ball(BALL_START)
-	ball.continuous_cd = RigidBody2D.CCD_MODE_DISABLED   # as in level 17
 	add_pot(POT_START)
 	add_pieces()
 	add_catch_area(MOSS_AT + Vector2(20, -206), Vector2(360, 420))
@@ -84,7 +83,7 @@ func _on_popped() -> void:
 func _medium_process(_delta: float) -> void:
 	if state != State.RUNNING or ball.freeze:
 		return
-	if piped and not knocked and ball.position.distance_to(pot.position) < 96.0:
+	if piped and not knocked and ball_reached(pot, 96.0):
 		knocked = true
 		Audio.play("pot_clink")
 		pot.linear_velocity = LevelBase.fast(POT_KNOCK)

@@ -21,7 +21,7 @@ const LOWER_TIME := 1.8
 const ROPE_TIE := Vector2(504.0, 420.0)
 const FENCE := Rect2(830, GROUND_Y - 70, 26, 70)
 const SPRING_GOAL := Vector2(980, GROUND_Y - 85)
-const SPRING_APEX := Vector2(1160, 300)
+const SPRING_APEX := Vector2(1140, 300)
 const POT_START := Vector2(1450, 392)
 const POT_KNOCK := Vector2(260, -200)
 const MOSS_AT := Vector2(1750, GROUND_Y + 6)
@@ -125,7 +125,7 @@ func _medium_process(_delta: float) -> void:
 		_catch_ball()
 	if _ball_in and ball.freeze and not lowered:
 		ball.position = bucket.position + BALL_IN_BUCKET
-	if boinged and not knocked and not ball.freeze and ball.position.distance_to(pot.position) < 100.0:
+	if boinged and not knocked and not ball.freeze and ball_reached(pot, 100.0):
 		knocked = true
 		Audio.play("pot_clink")
 		pot.linear_velocity = LevelBase.fast(POT_KNOCK)

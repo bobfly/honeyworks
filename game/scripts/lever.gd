@@ -16,7 +16,7 @@ const ARM_LEN := 128.0
 ## A ball this close to the knob presses it.
 const REACH := 70.0
 
-var ball: RigidBody2D
+var ball: Ball
 var armed := false
 var is_down := false
 var _arms: Array[Node2D] = []
@@ -49,7 +49,7 @@ func knob() -> Vector2:
 	var a := UP if not is_down else DOWN
 	return global_position + Vector2((PIVOT.x + cos(a) * ARM_LEN) * facing, PIVOT.y + sin(a) * ARM_LEN)
 
-func arm(the_ball: RigidBody2D) -> void:
+func arm(the_ball: Ball) -> void:
 	ball = the_ball
 	armed = true
 

@@ -19,7 +19,7 @@ const BALL_RADIUS := 44.0
 ## How deep the tail squashes when the ball lands.
 @export var squash_depth := 22.0
 
-var ball: RigidBody2D
+var ball   # the ball (a Ball), or in level 13 the honey pot (a RigidBody2D)
 var armed := false
 var tail: Node2D
 var coil: Node2D
@@ -60,7 +60,7 @@ func _part(name_: String, at: Vector2) -> Sprite2D:
 	s.position = at
 	return s
 
-func arm(the_ball: RigidBody2D, apex: Vector2) -> void:
+func arm(the_ball: PhysicsBody2D, apex: Vector2) -> void:
 	ball = the_ball
 	launch_apex = apex
 	armed = true
@@ -78,11 +78,11 @@ func _gravity() -> float:
 func _physics_process(delta: float) -> void:
 	if not armed or _busy or ball == null or ball.freeze:
 		return
-	var v := ball.linear_velocity
+	var v: Vector2 = ball.linear_velocity
 	var contact := _contact_point()
 	if v.y < 250.0 or ball.position.y > contact.y + 2.0:
 		return   # rolling, rising, or already beside the spring
-	var dy := contact.y - ball.position.y
+	var dy: float = contact.y - ball.position.y
 	if absf(ball.position.x - contact.x) > catch_half_width or dy > catch_height:
 		return
 	# aim the rest of the fall at the middle of the tail
@@ -133,7 +133,7 @@ func _launch_ball(from: Vector2) -> void:
 	var g := _gravity()
 	var vy := -sqrt(2.0 * g * (from.y - launch_apex.y))
 	var t_up := -vy / g
-	ball.linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
+	ball.linear_damp_mode = Ball.DAMP_REPLACE
 	ball.linear_damp = 0.0
 	ball.angular_velocity = 0.0
 	LevelBase.unfreeze(ball)
