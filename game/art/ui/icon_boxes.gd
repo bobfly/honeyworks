@@ -5,6 +5,7 @@ const BOX := {
 	"check": Rect2(35, 50, 152, 125),
 	"continue": Rect2(42, 52, 135, 118),
 	"cross": Rect2(45, 45, 130, 130),
+	"dice": Rect2(35, 36, 149, 150),
 	"door": Rect2(34, 36, 150, 166),
 	"gear": Rect2(31, 32, 157, 158),
 	"hint": Rect2(24, 31, 167, 163),

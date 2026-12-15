@@ -18,8 +18,14 @@ const SCALE_4 := 0.8
 ## coloured dots at the top shows which meadow this is.
 const PER_PAGE := 20
 const PAGE_W := 1920.0
-const PAGE_TONES := ["green", "orange", "purple"]
-const PAGE_COLORS := [Color("6dbb4a"), Color("f2a23a"), Color("9a6fd6")]
+const PAGE_TONES := ["green", "orange", "purple", "teal"]
+const PAGE_COLORS := [Color("6dbb4a"), Color("f2a23a"), Color("9a6fd6"), Color("38b2c2")]
+## The last meadow (teal): the dice. A big die deals a made level at random; its
+## picture shows on a big card, tap the card to play. A gold star counts the wins.
+const DICE_CARD_POS := Vector2(1170, 560)
+const DICE_CARD_SCALE := 1.9
+const DICE_POS := Vector2(470, 600)
+const TALLY_POS := Vector2(1170, 1010)
 
 var cards: Array[Node2D] = []
 var back_button: Node2D
@@ -31,6 +37,11 @@ var prev_button: Node2D
 var next_button: Node2D
 var dots: Array[Node2D] = []
 var _swipe_from := Vector2.INF
+var dice_page := -1
+var dice_button: Node2D
+var dice_card: Node2D
+var tally: Node2D
+var _rolling := false
 var _slide: Tween
 
 func _ready() -> void:
@@ -48,6 +59,10 @@ func _ready() -> void:
 	var step := STEP_4 if four else STEP
 	var k := SCALE_4 if four else 1.0
 	pages = ceili(Game.LEVELS.size() / float(PER_PAGE))
+	if not Game.deck().is_empty():
+		dice_page = pages
+		pages += 1
+		_build_dice_page()
 	for i in Game.LEVELS.size():
 		var n := i + 1
 		var at := i % PER_PAGE
@@ -85,7 +100,43 @@ func _ready() -> void:
 	bob.tween_property(arrow, "position:y", top.y, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if pages > 1:
 		_build_pages()
-		show_page((pick - 1) / PER_PAGE, false)
+		show_page(dice_page if Game.in_dice and dice_page >= 0 else (pick - 1) / PER_PAGE, false)
+
+## The dice meadow: the die, the dealt level's card and the star tally.
+func _build_dice_page() -> void:
+	var x0 := PAGE_W * dice_page
+	if Game.dice_pick == "" or not Game.dice_pick in Game.deck():
+		Game.deal()
+	dice_card = Node2D.new()
+	dice_card.set_script(preload("res://scripts/level_card.gd"))
+	dice_card.number = 0
+	dice_card.base_scale = DICE_CARD_SCALE
+	dice_card.scale = Vector2.ONE * DICE_CARD_SCALE
+	dice_card.position = DICE_CARD_POS + Vector2(x0, 0)
+	strip.add_child(dice_card)
+	_show_dealt(Game.dice_pick)
+	dice_card.picked = true
+	dice_button = Node2D.new()
+	dice_button.set_script(preload("res://scripts/round_button.gd"))
+	dice_button.radius = 150.0
+	dice_button.icon = "dice"
+	dice_button.tone = "teal"
+	dice_button.position = DICE_POS + Vector2(x0, 0)
+	strip.add_child(dice_button)
+	tally = Node2D.new()
+	tally.set_script(preload("res://scripts/star_tally.gd"))
+	tally.position = TALLY_POS + Vector2(x0, 0)
+	tally.count = Game.dice_won.size()
+	strip.add_child(tally)
+
+static func dice_thumb(name: String) -> Texture2D:
+	var path := "res://art/ui/dice-thumbs/%s.jpg" % name
+	return load(path) if ResourceLoader.exists(path) else null
+
+func _show_dealt(name: String) -> void:
+	dice_card.thumb = dice_thumb(name)
+	dice_card.won = name in Game.dice_won
+	dice_card.queue_redraw()
 
 ## Big arrows at the left and right edges, and a dot for each meadow at the top.
 func _build_pages() -> void:
@@ -152,6 +203,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if next_button and next_button.hit(p):
 		turn_page(1)
 		return
+	if page == dice_page and dice_page >= 0:
+		if dice_button.hit(p):
+			roll_dice()
+		elif dice_card.hit(p):
+			play_dealt()
+		return
 	for card in cards:
 		if (card.number - 1) / PER_PAGE == page and card.hit(p):
 			press_card(card.number)
@@ -168,6 +225,35 @@ func press_card(n: int) -> void:
 	card.press()
 	Audio.play("ui_go")
 	Game.goto_level(n, card.position)
+
+## The die: it tumbles while the card flicks through pictures, then lands on a new deal.
+func roll_dice() -> void:
+	if _rolling:
+		return
+	_rolling = true
+	dice_button.wiggle()
+	dice_card.picked = false
+	var spin := create_tween()
+	spin.tween_property(dice_button, "rotation", TAU * 2.0, 0.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var deck := Game.deck()
+	for i in 7:
+		Audio.play("ui_tap")
+		_show_dealt(deck.pick_random())
+		await get_tree().create_timer(0.06 + i * 0.02).timeout
+	_show_dealt(Game.deal())
+	dice_button.rotation = 0.0
+	Audio.play("ui_go")
+	dice_card.press()
+	dice_card.picked = true
+	_rolling = false
+
+## The big card: play the dealt level.
+func play_dealt() -> void:
+	if _rolling or Game.dice_pick == "":
+		return
+	dice_card.press()
+	Audio.play("ui_go")
+	Game.goto_dice_level(Game.dice_pick, dice_card.position + strip.position)
 
 ## The arrows and the swipe: the next (1) or previous (-1) meadow.
 func turn_page(d: int) -> void:

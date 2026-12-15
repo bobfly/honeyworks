@@ -82,6 +82,15 @@ var _last_back := -1.0
 ## The data level (a file name in levels/data/) the data level scene builds.
 var data_level := ""
 const DATA_LEVEL_SCENE := "res://levels/data-level.tscn"
+## The dice meadow: made levels (levels/data/deck.json lists them), dealt at random.
+const DECK_PATH := "res://levels/data/deck.json"
+var _deck: Array = []
+## Made levels won at least once (gold stars in the dice meadow).
+var dice_won: Array = []
+## The made level the dice dealt last (shown again until it is won).
+var dice_pick := ""
+## True while playing a dealt level: the picker then opens on the dice meadow.
+var in_dice := false
 ## Set from --autotest=<mode>; autotests never read or write saved progress.
 var autotest_mode := ""
 ## True while the wipe runs: levels ignore touches then.
@@ -135,6 +144,8 @@ func _ready() -> void:
 		add_child(preload("res://scripts/audio_check.gd").new())
 	elif autotest_mode == "menu":
 		add_child(preload("res://scripts/menu_check.gd").new())
+	elif autotest_mode == "dicecheck":
+		add_child(preload("res://scripts/dice_check.gd").new())
 
 ## Quits (the autotests): silences the audio first so nothing is left playing.
 func quit(code: int) -> void:
@@ -296,6 +307,8 @@ func new_game(from := Vector2(960, 600)) -> void:
 	unlocked = 1
 	played = false
 	won.clear()
+	dice_won.clear()
+	dice_pick = ""
 	_save()
 	goto_level(1, from)
 
@@ -321,6 +334,8 @@ func _save() -> void:
 	cfg.set_value("progress", "unlocked", unlocked)
 	cfg.set_value("progress", "played", played)
 	cfg.set_value("progress", "won", won)
+	cfg.set_value("progress", "dice_won", dice_won)
+	cfg.set_value("progress", "dice_pick", dice_pick)
 	cfg.save(SAVE_PATH)
 
 # ---------- back (Android back gesture, Escape on a keyboard) ----------
@@ -373,6 +388,8 @@ func _load() -> void:
 		# saves from before the title screen existed had no "played": any save means played
 		played = bool(cfg.get_value("progress", "played", true))
 		won.assign(cfg.get_value("progress", "won", []))
+		dice_won.assign(cfg.get_value("progress", "dice_won", []))
+		dice_pick = str(cfg.get_value("progress", "dice_pick", ""))
 
 # ---------- moving between levels ----------
 
@@ -382,6 +399,12 @@ func open_start() -> void:
 	if autotest_mode.begins_with("data:"):   # data:<file>:<check>, a level from a data file
 		data_level = autotest_mode.get_slice(":", 1)
 		get_tree().change_scene_to_file(DATA_LEVEL_SCENE)
+		_set_wipe(0.0, Vector2(960, 600))
+		_open(Vector2(960, 600))
+		return
+	if autotest_mode == "dice":   # the level picker, open on the dice meadow
+		in_dice = true
+		get_tree().change_scene_to_file(PICKER)
 		_set_wipe(0.0, Vector2(960, 600))
 		_open(Vector2(960, 600))
 		return
@@ -395,10 +418,53 @@ func goto_level(level: int, from := Vector2(960, 600)) -> void:
 	if busy:
 		return
 	level = clampi(level, 1, LEVELS.size())
+	in_dice = false
 	if not played:
 		played = true
 		_save()
 	_change(LEVELS[level - 1], from)
+
+# ---------- the dice meadow ----------
+
+## Every made level in the dice meadow, by file name.
+func deck() -> Array:
+	if _deck.is_empty():
+		var f := FileAccess.open(DECK_PATH, FileAccess.READ)
+		if f:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Array:
+				_deck = parsed
+	return _deck
+
+## A random made level not won yet (any, once all are won), never the one just shown.
+func deal() -> String:
+	var all := deck()
+	if all.is_empty():
+		return ""
+	var fresh := all.filter(func(n): return not n in dice_won and n != dice_pick)
+	if fresh.is_empty():
+		fresh = all.filter(func(n): return n != dice_pick)
+	dice_pick = fresh.pick_random() if not fresh.is_empty() else all[0]
+	_save()
+	return dice_pick
+
+func mark_dice_won(name: String) -> void:
+	if not name in dice_won:
+		dice_won.append(name)
+	if dice_pick == name:
+		dice_pick = ""
+	_save()
+
+## Plays made level `name` (dealt by the dice).
+func goto_dice_level(name: String, from := Vector2(960, 600)) -> void:
+	if busy or name == "":
+		return
+	data_level = name
+	in_dice = true
+	if not played:
+		played = true
+		_save()
+	_change(DATA_LEVEL_SCENE, from)
 
 ## The level picker (Continue on the title).
 func goto_picker(from := Vector2(960, 600)) -> void:

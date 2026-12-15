@@ -748,7 +748,7 @@ func soak_pieces() -> Array:
 
 func _maybe_autotest() -> void:
 	var mode := Game.autotest_mode
-	if mode in ["", "soak", "audio", "menu"] or mode.begins_with("shot"):   # these drive levels from Game (soak.gd, audio_check.gd, menu_check.gd)
+	if mode in ["", "soak", "audio", "menu", "dicecheck", "dice"] or mode.begins_with("shot"):   # these drive levels from Game (soak.gd, audio_check.gd, menu_check.gd)
 		return
 	var checks := []
 	Audio.played.clear()

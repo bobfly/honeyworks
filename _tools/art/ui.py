@@ -176,6 +176,20 @@ def icon_hint():
     return svg(twinkle(100, 118, 70, 9) + twinkle(160, 62, 28, 7), (0, 0, 220, 220))
 
 
+def icon_dice():
+    """The dice button: a chunky white die, a little tilted, showing five ink pips."""
+    a = math.radians(-10)
+    def rot(x, y):
+        x, y = x - 110, y - 110
+        return (110 + x * math.cos(a) - y * math.sin(a), 110 + x * math.sin(a) + y * math.cos(a))
+    body = rounded([rot(46, 46), rot(174, 46), rot(174, 174), rot(46, 174)], 26)
+    pips = ""
+    for px, py in [(80, 80), (140, 80), (110, 110), (80, 140), (140, 140)]:
+        c = rot(px, py)
+        pips += fill(ellipse_pts(c[0], c[1], 14, 14, 12), INK)
+    return svg(_icon(body) + pips, (0, 0, 220, 220))
+
+
 def star():
     pts = []
     for i in range(10):
@@ -203,5 +217,5 @@ def files():
         "ui/pill-red.svg": pill(RED), "ui/panel.svg": panel(),
         "ui/icon-gear.svg": icon_gear(), "ui/icon-door.svg": icon_door(), "ui/icon-check.svg": icon_check(),
         "ui/icon-cross.svg": icon_cross(), "ui/icon-note.svg": icon_note(), "ui/icon-back.svg": icon_back(),
-        "ui/icon-continue.svg": icon_continue(), "ui/icon-hint.svg": icon_hint(),
+        "ui/icon-continue.svg": icon_continue(), "ui/icon-hint.svg": icon_hint(), "ui/icon-dice.svg": icon_dice(),
     }

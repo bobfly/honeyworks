@@ -51,16 +51,17 @@ func _draw() -> void:
 	draw_rect(inner, INK, false, 4.0)
 	if locked:
 		_draw_padlock(Vector2(0, -6))
-	# the number badge, bottom left
-	var c := Vector2(r.position.x + 34, r.end.y - 30)
-	draw_circle(c, 40, INK)
-	draw_circle(c, 34, Color(0.75, 0.73, 0.7) if locked else HONEY)
-	var txt := str(number)
-	var fs := 46
-	var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var base := c + Vector2(-w / 2.0, fs * 0.36)
-	draw_string_outline(_font, base, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 10, INK)
-	draw_string(_font, base, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM)
+	# the number badge, bottom left (made levels in the dice meadow have none)
+	if number > 0:
+		var c := Vector2(r.position.x + 34, r.end.y - 30)
+		draw_circle(c, 40, INK)
+		draw_circle(c, 34, Color(0.75, 0.73, 0.7) if locked else HONEY)
+		var txt := str(number)
+		var fs := 46
+		var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var base := c + Vector2(-w / 2.0, fs * 0.36)
+		draw_string_outline(_font, base, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 10, INK)
+		draw_string(_font, base, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM)
 	# won: a gold star on the top right corner
 	if won:
 		var k := 92.0 / STAR.get_width()

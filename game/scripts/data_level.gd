@@ -317,12 +317,22 @@ func _reset_props() -> void:
 		cart.go_home()
 	await super()
 
-## Generated levels are not in the numbered run of levels (yet).
+## Made levels are not in the numbered run: a win is a gold star in the dice meadow.
 func _record_win() -> void:
-	pass
+	if Game.in_dice:
+		Game.mark_dice_won(Game.data_level)
 
+## -1 in the dice meadow: the big button then shows "next" (a new deal), not "again".
 func _after_win_level() -> int:
-	return level_number
+	return -1 if Game.in_dice else level_number
+
+## In the dice meadow the big button after a win deals the next made level.
+func press_again() -> void:
+	if again_button.visible and not Game.busy and Game.in_dice:
+		Audio.play("ui_tap")
+		Game.goto_dice_level(Game.deal(), again_button.position)
+	else:
+		super()
 
 # ---------- automated check ----------
 # godot --headless --path game -- --autotest=data:<file>:solve   every needed piece in: it wins
@@ -332,6 +342,9 @@ func _autotest(mode: String, checks: Array) -> void:
 	var what := mode.get_slice(":", 2)
 	if what == "probe":
 		await _probe(checks)
+		return
+	if what == "shot":   # just stay open (for the dice meadow's pictures)
+		await wait(60.0)
 		return
 	await wait(0.5)
 	var leave_out := -1
