@@ -18,6 +18,7 @@ class_name DataLevel
 ##               (apex, fallback: lower top points when nothing catches it), fan, bumper (apex),
 ##               slingshot (apex: it flings the ball back over Pip)
 ##   stops       [{rect: [x, y, w, h], back: [vx, vy]}]  stopper posts the ball bonks back off
+##   walls       [[x, y, w, h], ...]   short posts on a shelf end the ball rolls back off
 ##   hedges      [{at: [x, y], size: [w, h]}]           bushes on the grass
 ##   ending      {kind: "knock"} (the ball hits the pot), with "push": [vx, vy] the pot is
 ##               tipped to Moss by that push when the ball reaches it, or
@@ -85,6 +86,13 @@ func _build_level() -> void:
 			r.position + Vector2(0, r.size.y)]), Color(0, 0, 0, 0))
 		stop.physics_material_override = material(0.5, 0.35)
 		stop.set_meta("stop", v(st["back"]))
+	for w in data.get("walls", []):
+		# a short wooden post standing on a shelf: the ball knocks into it and rolls back
+		var wr := Rect2(w[0], w[1], w[2], w[3])
+		post(wr)
+		var wall := static_poly(PackedVector2Array([wr.position, wr.position + Vector2(wr.size.x, 0), wr.end,
+			wr.position + Vector2(0, wr.size.y)]), Color(0, 0, 0, 0))
+		wall.physics_material_override = material(0.4, 0.3)
 	for h in data.get("hedges", []):
 		_add_hedge(v(h["at"]), v(h.get("size", [200, 400])))
 
@@ -358,7 +366,7 @@ func _probe(checks: Array) -> void:
 		await get_tree().physics_frame
 	pot.set_deferred("freeze", true)   # the pot may have no shelf yet: keep it out of the way
 	var t := 0.0
-	while t < 5.0 and state == State.RUNNING:
+	while t < 9.0 and state == State.RUNNING:
 		print("PATH %.1f %.1f" % [ball.position.x, ball.position.y])
 		await get_tree().physics_frame
 		t += 1.0 / Engine.physics_ticks_per_second

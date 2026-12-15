@@ -84,9 +84,9 @@ def r(v):
 
 def pot_push(pot, moss):
     """The push that tips the pot off its shelf into Moss's paws (in tuned gravity)."""
-    tx, ty = moss[0] - 10, GROUND - 260
-    vy = -200.0
+    tx, ty = moss[0] + (-10 if moss[0] > pot[0] else 10), GROUND - 260
     dy = ty - pot[1]
+    vy = -200.0 if dy > -10 else -math.sqrt(2 * TUNED_G * (-dy + 60))
     t = (-vy + math.sqrt(vy * vy + 2 * TUNED_G * dy)) / TUNED_G
     return [round((tx - pot[0]) / t), vy]
 
@@ -417,9 +417,377 @@ def plank_fan(rng, name):
     return level
 
 
-RECIPES = [bridge, spring_up, spring_bumper, fan_cart, zigzag, sling_back, hedge_fan, plank_fan]
-## No kind may fill more than this share of a deck.
-MAX_SHARE = 0.17
+# ---------- chains: a start, 0 to 2 middle steps, an ending ----------
+# The ball always ends up rolling right along the "current" shelf; each step takes it
+# from the end of that shelf to a new one. Where the ball falls, a probe run finds out.
+
+WHY = []
+FAR_POT = [2300, 100]   # where the pot waits during probes (off screen)
+SPRING_Y = GROUND - 85
+SPRING_HIT = GROUND - 85 - 126
+FAN_HIT = GROUND - 136
+
+
+def shelf_line(x0, y0, x1, slope):
+    return [round(x0), round(y0, 1), round(x1), round(y0 + (x1 - x0) * slope, 1)]
+
+
+def clashes(shelves, new, ignore=()):
+    """True when the new shelf sits on top of (or too close under) another one."""
+    for i, o in enumerate(shelves):
+        if i in ignore:
+            continue
+        lo, hi = max(o[0], new[0]), min(o[2], new[2])
+        if hi - lo <= 0:
+            continue
+        for x in (lo, (lo + hi) / 2, hi):
+            if abs(top_at(o, x) - top_at(new, x)) < 130:
+                return True
+    return False
+
+
+def probe_chain(name, lv):
+    test = dict(lv, pieces=with_tray([dict(p) for p in lv["pieces"]]) if lv["pieces"] else [])
+    return probe(name, test, range(len(lv["pieces"])))
+
+
+# -- starts: each returns (level, state); state = the shelf the ball is rolling along
+
+def b_left(rng):
+    """Pip on a shelf at the left, facing right."""
+    x0 = rng.choice([60, 60, 140, 220])
+    y0 = rng.randint(260, 640)
+    xs = x0 + rng.randint(430, 520)
+    shelf = shelf_line(x0, y0, xs, rng.uniform(0.04, 0.09))
+    lv = {"shelves": [shelf], "pieces": [],
+          "pip": {"at": [x0 + 210, round(top_at(shelf, x0 + 210) + 6.5, 1)],
+                  "shot": [rng.choice([300, 360, 430, 520, 640]), -20], "squash": [0.85, 1.12]},
+          "ball": [x0 + 380, round(top_at(shelf, x0 + 380) - 46, 1)]}
+    return lv, 0
+
+
+def b_away(rng):
+    """Pip faces away from Moss: the ball rolls left, drops to a lower shelf, bonks off
+    a stopper post and comes back the other way."""
+    tx0 = rng.randint(400, 480)
+    tx1 = tx0 + rng.randint(380, 460)
+    ty = rng.randint(240, 360)
+    top = [tx0, ty + 50, tx1, ty]
+    sx = tx0 - 250
+    ly = ty + 50 + rng.randint(160, 220)
+    low = shelf_line(sx, ly, tx1 + rng.randint(40, 100), 0.1)
+    pip_x = tx1 - 80
+    lv = {"shelves": [top, low], "pieces": [],
+          "stops": [{"rect": [sx - 32, ly - 85, 32, 84], "back": [330, -60]}],
+          "pip": {"at": [pip_x, round(top_at(top, pip_x) + 6.5, 1)], "facing_right": False,
+                  "shot": [rng.choice([-450, -480, -510]), -10], "squash": [0.85, 1.12]},
+          "ball": [pip_x - 170, round(top_at(top, pip_x - 170) - 46, 1)]}
+    return lv, 1
+
+
+def b_sling(rng):
+    """Pip faces away from Moss: the ball rolls down a ramp to the slingshot, which flings
+    it back over Pip onto a high shelf."""
+    dx = rng.randint(-80, 40)
+    hx0 = rng.randint(960, 1040)
+    hy = rng.randint(260, 360)
+    high = shelf_line(hx0, hy, hx0 + rng.randint(180, 260), rng.uniform(0.04, 0.08))
+    lv = {"shelves": [[820 + dx, 720, 1120 + dx, 720], [330, 1012, 820 + dx, 720], high],
+          "pieces": [{"kind": "slingshot", "goal": [200, GROUND - 120], "apex": [hx0 - 200, hy - 220]}],
+          "pip": {"at": [1030 + dx, 728], "facing_right": False, "shot": [-300, -10], "squash": [0.85, 1.12]},
+          "ball": [860 + dx, 676], "_posts": [[186, round(GROUND - 34), 28, 34]]}
+    return lv, 2
+
+
+# -- middle steps: each returns the new current shelf's index, or None
+
+def s_plank(rng, name, lv, cur):
+    """A gap in the shelf: lay a plank across it."""
+    sh = lv["shelves"][cur]
+    x, y = sh[2], sh[3]
+    gap = rng.randint(220, 290)
+    new = shelf_line(x + gap, y + rng.randint(30, 60), x + gap + rng.randint(160, 260), rng.uniform(0.02, 0.06))
+    if new[2] > 1550 or clashes(lv["shelves"], new, [cur]):
+        return None
+    lv["pieces"].append({"kind": "plank", "goal": [round(x + gap / 2), round(y + 23, 1)]})
+    lv["shelves"].append(new)
+    return len(lv["shelves"]) - 1
+
+
+def s_drop(rng, name, lv, cur):
+    """The ball rolls off the end and drops onto a lower shelf (nothing to place)."""
+    sh = lv["shelves"][cur]
+    ny = sh[3] + rng.randint(170, 280)
+    if ny > GROUND - 220:
+        return None
+    land = crossing(probe_chain(name, lv), ny - 46, sh[2] - 20)
+    if land is None or land < sh[2]:
+        return None
+    new = shelf_line(min(sh[2] - 10, land - 70), ny, land + rng.randint(140, 240), rng.uniform(0.03, 0.07))
+    if new[2] > 1550 or clashes(lv["shelves"], new, [cur]):
+        return None
+    lv["shelves"].append(new)
+    return len(lv["shelves"]) - 1
+
+
+def s_spring(rng, name, lv, cur):
+    """The ball drops off the end onto the springboard, which throws it up to a high shelf."""
+    sh = lv["shelves"][cur]
+    land = crossing(probe_chain(name, lv), SPRING_HIT, sh[2])
+    if land is None or land < sh[2] + 30 or land > 1200:
+        return None
+    hx0 = land + rng.randint(140, 220)
+    hy = rng.randint(220, 460)
+    new = shelf_line(hx0, hy, hx0 + rng.randint(180, 280), rng.uniform(0.05, 0.1))
+    if new[2] > 1560 or clashes(lv["shelves"], new):
+        return None
+    lv["pieces"].append({"kind": "springboard", "goal": [round(land), SPRING_Y], "apex": [hx0 + 42, hy - 206]})
+    lv["shelves"].append(new)
+    return len(lv["shelves"]) - 1
+
+
+def s_switch(rng, name, lv, cur):
+    """Switchback: the ball drops onto a shelf below that slopes back the other way,
+    knocks into a little post, rolls back under, and drops again onto a shelf that takes
+    it on to the right (nothing to place: the way down is the fun)."""
+    sh = lv["shelves"][cur]
+    xa, ya = sh[2], sh[3]
+    yb = ya + rng.randint(150, 175)
+    land = crossing(probe_chain(name, lv), yb - 46, xa - 20)
+    if land is None or land < xa:
+        return WHY.append("switch1") or None
+    bx1 = land + rng.randint(60, 100)
+    L = max(rng.randint(320, 440), bx1 - xa + 140)
+    if L > 600 or bx1 - L > xa - 120 or bx1 - L < 230:
+        return WHY.append("switch2") or None
+    b = [round(bx1 - L), round(yb + L * rng.uniform(0.06, 0.08), 1), round(bx1), round(yb, 1)]
+    if clashes(lv["shelves"], b, [cur]):
+        return WHY.append("switch3") or None
+    lv["shelves"].append(b)
+    lv.setdefault("walls", []).append([round(bx1 - 28), round(yb - 80), 28, 80])
+    ib = len(lv["shelves"]) - 1
+    yc = b[1] + rng.randint(150, 170)
+    path = probe_chain(name, lv)
+    landc = crossing(path, yc - 46)
+    if landc is None or landc > b[0] + 20 or landc < 150:
+        return WHY.append("switch4") or None
+    cx0 = landc - rng.randint(80, 110)
+    c = shelf_line(cx0, yc, bx1 + rng.randint(20, 80), rng.uniform(0.02, 0.04))
+    if c[3] > GROUND - 160:
+        return WHY.append(f"switch5 low {c}") or None
+    if c[2] > 1520:
+        return WHY.append(f"switch5 right {c}") or None
+    if clashes(lv["shelves"], c, [ib]):
+        return WHY.append(f"switch5 clash {c} {lv['shelves']}") or None
+    lv["shelves"].append(c)
+    lv["walls"].append([round(cx0), round(yc - 80), 28, 80])
+    return len(lv["shelves"]) - 1
+
+
+# -- endings: each fills in the pot, Moss and the ending, and returns True when it fits
+
+def e_pot(rng, name, lv, cur):
+    """The pot waits at the end of the shelf: the ball knocks it into Moss's paws."""
+    sh = lv["shelves"][cur]
+    slope = (sh[3] - sh[1]) / (sh[2] - sh[0])
+    end = rng.randint(max(sh[0] + 240, sh[2] - 60), max(sh[0] + 240, sh[2] + 200))
+    y_end = top_at(sh, end)
+    gap = 220 if y_end > GROUND - 380 else 130 if y_end > GROUND - 520 else 60
+    low = gap
+    moss = moss_at(min(1790, max(1580, end + gap + rng.randint(0, 80))))
+    if moss[0] - end < gap:
+        return WHY.append(f"pot short {sh} end {end} moss {moss[0]} low {low}") and False
+    sh[2], sh[3] = round(end), round(sh[1] + (end - sh[0]) * slope, 1)
+    pot_x = end - 50
+    pot = [round(pot_x), round(top_at(sh, pot_x) - 48, 1)]
+    if pot[1] > GROUND - 200:
+        return WHY.append(f"pot low {pot}") and False
+    lv.update(moss=moss, pot=pot, ending={"kind": "knock", "push": pot_push(pot, moss)})
+    return True
+
+
+def e_fan(rng, name, lv, cur):
+    """The ball drops onto the fan; its wind sails the cart with the pot to Moss."""
+    sh = lv["shelves"][cur]
+    fall = crossing(probe_chain(name, lv), FAN_HIT, sh[2])
+    if fall is None or fall < sh[2] + 20:
+        return False
+    cart = cart_for(fall)
+    if cart is None:
+        return False
+    cshelf, posts, ending, moss = cart
+    if clashes(lv["shelves"], cshelf):
+        return False
+    lv["shelves"].append(cshelf)
+    lv["_posts"] = lv.get("_posts", []) + posts
+    lv["_fixed"] = lv.get("_fixed", []) + [len(lv["shelves"]) - 1]
+    lv["pieces"].append({"kind": "fan", "goal": [round(fall), FAN_HIT]})
+    lv.update(moss=moss, pot=[ending["start"][0], 780], ending=ending)
+    return True
+
+
+def e_bumper(rng, name, lv, cur):
+    """The springboard throws the ball straight up to a bumper on a peg, which knocks it
+    over to the pot's high shelf."""
+    sh = lv["shelves"][cur]
+    land = crossing(probe_chain(name, lv), SPRING_HIT, sh[2])
+    if land is None or land < sh[2] + 60 or land > sh[2] + 280 or land > 1100:
+        return False
+    by = rng.randint(180, 240)
+    if by > top_at(sh, sh[2]) - 130:
+        return False
+    bx = land - 30
+    peg_post = min(bx - 150, sh[2] - 30)
+    if bx - peg_post < 120:
+        return False
+    moss = moss_at(rng.randint(1620, 1790))
+    hx0 = max(land + 260, rng.randint(1280, 1380))
+    hy = rng.randint(280, 380)
+    shelf, pot = pot_shelf(hx0, hy, moss[0] - rng.randint(40, 90), 0.1)
+    if shelf[2] - shelf[0] < 240 or clashes(lv["shelves"], shelf):
+        return False
+    lv["shelves"].append(shelf)
+    lv["_posts"] = lv.get("_posts", []) + [[round(peg_post), by - 24, 26, round(GROUND - by + 24)]]
+    lv["pegs"] = [[round(peg_post + 13), by, round(bx)]]
+    lv["pieces"] += [
+        {"kind": "springboard", "goal": [round(land), SPRING_Y], "apex": [round(land - 15), by - 140],
+         "fallback": [[round(land - 2), 420], [round(land), 640]]},
+        {"kind": "bumper", "goal": [round(bx), by], "apex": [hx0 - rng.randint(220, 280), rng.randint(100, 140)]}]
+    lv.update(moss=moss, pot=pot, ending={"kind": "knock", "push": pot_push(pot, moss)})
+    return True
+
+
+def add_posts(lv):
+    """A post under each shelf, standing on the ground, or on a shelf below when there
+    is no clear way down."""
+    shelves, posts = lv["shelves"], list(lv.pop("_posts", []))
+    fixed = lv.pop("_fixed", [])
+    for i, sh in enumerate(shelves):
+        if i in fixed:
+            continue
+        if sh[2] - sh[0] > 560:
+            groups = [[sh[0] + 20], [sh[2] - 60]]
+        else:
+            groups = [[sh[2] - 60, (sh[0] + sh[2]) / 2 - 13, sh[0] + 20]]
+        for options in groups:
+            best = None
+            for px in options:
+                top = top_at(sh, px + 13) + 28
+                below = [top_at(o, px + 13) for o in shelves
+                         if o is not sh and o[0] <= px + 13 <= o[2] and top_at(o, px + 13) > top]
+                if not below:
+                    best = [round(px), round(top), 26, round(GROUND - top)]
+                    break
+                if best is None:
+                    best = [round(px), round(top), 26, round(min(below) - top)]
+            posts.append(best)
+    lv["posts"] = posts
+
+
+STARTS = [(b_left, 5), (b_away, 2), (b_sling, 2)]
+MIDDLES = [s_plank, s_drop, s_spring, s_switch]
+ENDINGS = [(e_pot, 5), (e_fan, 3), (e_bumper, 2)]
+
+
+def fits(fn, lv, cur):
+    """Whether a step or ending has room after the current shelf."""
+    sh = lv["shelves"][cur]
+    x, y = sh[2], sh[3]
+    return {s_switch: x <= 1250 and y <= 500 and x >= 420, s_plank: x <= 1100, s_drop: x <= 1150 and y <= GROUND - 420, s_spring: x <= 900,
+            e_pot: x <= 1500, e_fan: x <= 1000, e_bumper: x <= 900 and y >= 330}[fn]
+
+
+ENDING_PIECES = {e_pot: 0, e_fan: 1, e_bumper: 2}
+
+
+def chain(rng, name):
+    start_fn = rng.choices([f for f, _ in STARTS], [w for _, w in STARTS])[0]
+    lv, cur = start_fn(rng)
+    lv["pot"], lv["moss"], lv["ending"] = FAR_POT, moss_at(1790), {"kind": "knock"}
+    lv["catch"] = catch(lv["moss"])
+    lv.update(background=f"backdrop-{rng.randint(1, 4)}", tray=TRAY, run_limit=16)
+    end_fn = rng.choices([f for f, _ in ENDINGS], [w for _, w in ENDINGS])[0]
+    want = rng.choices([0, 1, 2], [3, 5, 3])[0]
+    if end_fn is e_pot and not lv["pieces"]:
+        want = max(want, 1)
+    steps = []
+    while len(steps) < want:
+        room = 3 - ENDING_PIECES[end_fn] - len(lv["pieces"])
+        choices = [m for m in MIDDLES if fits(m, lv, cur) and (m in (s_drop, s_switch) or room > 0)]
+        if end_fn is e_pot and not lv["pieces"] and len(steps) == want - 1:
+            choices = [m for m in choices if m not in (s_drop, s_switch)]   # leave something to place
+        if not choices:
+            break
+        step = rng.choice(choices)
+        nxt = step(rng, name, lv, cur)
+        if nxt is None:
+            return None, f"{step.__name__} did not fit"
+        cur = nxt
+        steps.append(step)
+    if not fits(end_fn, lv, cur):
+        end_fn = e_pot
+    if not end_fn(rng, name, lv, cur):
+        return None, f"{end_fn.__name__} did not fit"
+    if not 1 <= len(lv["pieces"]) <= 3:
+        return None, f"{len(lv['pieces'])} pieces"
+    lv["catch"] = catch(lv["moss"])
+    keep_moss_on_screen(lv)
+    add_posts(lv)
+    lv["pieces"] = with_tray(lv["pieces"])
+    lv["recipe"] = "-".join([start_fn.__name__[2:]] + [s.__name__[2:] for s in steps] + [end_fn.__name__[2:]])
+    if end_fn is not e_fan and start_fn is not b_sling and rng.random() < 0.45:
+        mirror(lv)
+    return lv
+
+
+W = 1920
+
+
+def mirror(lv):
+    """The same level flipped left to right: Pip on the right, Moss on the left."""
+    mx = lambda x: round(W - x, 1)
+    lv["shelves"] = [[mx(s[2]), s[3], mx(s[0]), s[1]] for s in lv["shelves"]]
+    lv["posts"] = [[mx(p[0] + p[2]), p[1], p[2], p[3]] for p in lv["posts"]]
+    lv["walls"] = [[mx(p[0] + p[2]), p[1], p[2], p[3]] for p in lv.get("walls", [])]
+    lv["stops"] = [{"rect": [mx(t["rect"][0] + t["rect"][2])] + t["rect"][1:], "back": [-t["back"][0], t["back"][1]]}
+                   for t in lv.get("stops", [])]
+    lv["pegs"] = [[mx(g[0]), g[1], mx(g[2])] for g in lv.get("pegs", [])]
+    pip = lv["pip"]
+    pip["at"][0] = mx(pip["at"][0])
+    pip["shot"][0] = -pip["shot"][0]
+    pip["facing_right"] = not pip.get("facing_right", True)
+    for k in ("ball", "pot", "moss"):
+        lv[k][0] = mx(lv[k][0])
+    lv["catch"][0] = mx(lv["catch"][0])
+    for p in lv["pieces"]:
+        p["goal"][0] = mx(p["goal"][0])
+        if "apex" in p:
+            p["apex"][0] = mx(p["apex"][0])
+        if "fallback" in p:
+            p["fallback"] = [[mx(f[0]), f[1]] for f in p["fallback"]]
+        if "angle" in p:
+            p["angle"] = -p["angle"]
+    keep_moss_on_screen(lv)
+    for k in ("walls", "stops", "pegs"):
+        if not lv[k]:
+            del lv[k]
+    lv["recipe"] = "mirror-" + lv["recipe"]
+    return lv
+
+
+def keep_moss_on_screen(lv):
+    """Moss stands fully on the screen (170 from either edge); the pot's push follows him."""
+    x = min(max(lv["moss"][0], 170), W - 170)
+    lv["catch"][0] += x - lv["moss"][0]
+    lv["moss"][0] = x
+    if lv["ending"].get("push"):
+        lv["ending"]["push"] = pot_push(lv["pot"], lv["moss"])
+    return lv
+
+
+RECIPES = [chain] * 8 + [hedge_fan]
+## No one chain (start, steps and ending) may fill more than this share of a deck.
+MAX_SHARE = 0.04
 
 
 
@@ -431,9 +799,13 @@ def fix_catch(level):
     cx, cy, w, h = level["catch"]
     px, py = level.get("pot", [0, 0]) if level.get("ending", {}).get("kind") != "cart" else (0, 0)
     left, right = cx - w / 2, cx + w / 2
-    if left < px + 70 and cy - h / 2 < py < cy + h / 2:
+    if not cy - h / 2 < py < cy + h / 2 or px == 0:
+        return level
+    if level["moss"][0] > px and left < px + 70:
         left = px + 70
-        level["catch"] = [round((left + right) / 2), cy, round(right - left), h]
+    elif level["moss"][0] < px and right > px - 70:
+        right = px - 70
+    level["catch"] = [round((left + right) / 2), cy, round(right - left), h]
     return level
 
 
@@ -458,14 +830,14 @@ def main():
     have = len(list(DATA.glob("gen-*.json")))
     kept, tried = 0, 0
     per_kind = {}
-    cap = max(1, math.ceil(want * MAX_SHARE))
+    cap = max(2, math.ceil(want * MAX_SHARE))
     with ThreadPoolExecutor(WORKERS) as ex:
         while kept < want:
             batch = list(range(seed, seed + WORKERS * 2))
             seed += len(batch)
             for s, level, recipe, why in ex.map(make, batch):
                 tried += 1
-                kind = recipe.split("+")[0]
+                kind = recipe
                 if level and per_kind.get(kind, 0) >= cap:
                     level, why = None, f"enough {kind} levels already"
                 if level and kept < want:
