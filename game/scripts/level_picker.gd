@@ -126,7 +126,7 @@ func _build_dice_page() -> void:
 	tally = Node2D.new()
 	tally.set_script(preload("res://scripts/star_tally.gd"))
 	tally.position = TALLY_POS + Vector2(x0, 0)
-	tally.count = Game.dice_won.size()
+	tally.count = Game.dice_won.filter(func(n): return n in Game.deck()).size()
 	strip.add_child(tally)
 
 static func dice_thumb(name: String) -> Texture2D:

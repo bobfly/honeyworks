@@ -16,10 +16,13 @@ class_name DataLevel
 ##   moss, ball, pot   [x, y]          catch      [centre_x, centre_y, w, h]
 ##   pieces      [{kind, tray, goal, ...}]   kinds: plank (angle in degrees), springboard
 ##               (apex, fallback: lower top points when nothing catches it), fan, bumper (apex),
-##               slingshot (apex: it flings the ball back over Pip)
+##               slingshot (apex: it flings the ball back over Pip), pipe (mirror: mouths on
+##               the left), belt (angle, facing), block (fills a gap in the "blocks" row)
 ##   stops       [{rect: [x, y, w, h], back: [vx, vy]}]  stopper posts the ball bonks back off
 ##   walls       [[x, y, w, h], ...]   short posts on a shelf end the ball rolls back off
 ##   hedges      [{at: [x, y], size: [w, h]}]           bushes on the grass
+##   ending      (see below) or {kind:"blocks", y, slots, gaps, push}: a row of tall blocks the ball
+##               topples, the last one knocking the pot with `push`
 ##   ending      {kind: "knock"} (the ball hits the pot), with "push": [vx, vy] the pot is
 ##               tipped to Moss by that push when the ball reaches it, or
 ##               {kind: "cart", start, end, paws} (a fan sails the pot to Moss)
@@ -31,6 +34,9 @@ const PIECE_SCENES := {
 	"fan": preload("res://parts/paddle-fan.tscn"),
 	"bumper": preload("res://parts/honey-bumper.tscn"),
 	"slingshot": preload("res://parts/slingshot.tscn"),
+	"pipe": preload("res://parts/pipe.tscn"),
+	"belt": preload("res://parts/belt.tscn"),
+	"block": preload("res://parts/block.tscn"),
 }
 
 var data: Dictionary
@@ -45,6 +51,16 @@ var _bumpers: Array = []
 var _slings: Array = []
 var flung := false
 var _pip_turn: Tween
+var _pipes: Array = []
+var _belts: Array = []
+## The "blocks" ending: a row of tall blocks the ball knocks over, the last one
+## knocking the pot to Moss. The block pieces fill its gaps, any block in any gap.
+var row: DominoRow
+var _blocks: Array = []
+var _gap_slots: Array = []
+var _gap_piece: Array = []
+var _row_started := false
+var piped := false
 var _knocked := false
 var pinged := false
 var bonked := false
@@ -119,15 +135,28 @@ func _build_level() -> void:
 			"slingshot":
 				_slings.append([p, v(d["apex"])])
 				p.flung.connect(_on_flung)
+			"pipe":
+				p.mirror = d.get("mirror", false)
+				_pipes.append(p)
+				p.swallowed.connect(func(): pip.look_at_global(p.top_mouth()))
+				p.popped.connect(func(): piped = true; pip.clear_look(); pip.do_boing(); squash_ball(Vector2(1.2, 0.8)))
+			"belt":
+				p.facing = d.get("facing", 1)
+				p.right_facing = p.facing
+				_belts.append(p)
+			"block":
+				_blocks.append(p)
 		if d.has("angle"):
 			p.goal_rot = deg_to_rad(d["angle"])
 		if d.has("fallback"):
 			p.set_meta("fallback", d["fallback"])
 
+	var ending: Dictionary = data.get("ending", {"kind": "knock"})
+	if ending["kind"] == "blocks":
+		_build_row(ending)
 	add_pip(v(pd["at"]), pd.get("facing_right", true))
 	add_moss(v(data["moss"]))
 	add_ball(v(data["ball"]))
-	var ending: Dictionary = data.get("ending", {"kind": "knock"})
 	if ending["kind"] == "cart":
 		add_pot(v(ending["start"]) + LeafBoat.POT_ON_BOAT)
 		cart = LeafBoat.new()
@@ -140,6 +169,72 @@ func _build_level() -> void:
 		p.target.rotation = p.goal_rot
 	var c: Array = data["catch"]
 	add_catch_area(Vector2(c[0], c[1]), Vector2(c[2], c[3]))
+
+## The row of blocks: standing ones drawn, a solid first one the ball bumps into, and
+## the block pieces aimed at the gaps.
+func _build_row(e: Dictionary) -> void:
+	_gap_slots = e["gaps"]
+	row = DominoRow.new(self, e["y"], e["slots"], _gap_slots)
+	row.push_x = data["pot"][0] - 50.0
+	row.reached_end.connect(_on_row_end)
+	var first := StaticBody2D.new()
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(DominoRow.WIDTH, DominoRow.HEIGHT)
+	cs.shape = rect
+	first.add_child(cs)
+	first.position = row.centre(0)
+	add_child(first)
+	_gap_piece.resize(_gap_slots.size())
+	for i in _blocks.size():
+		_blocks[i].goal_pos = row.centre(_gap_slots[i])
+
+## A block goes in the nearest free gap (any block in any gap).
+func _assign_gap(p: DraggablePart, at: Vector2) -> void:
+	var best := -1
+	for i in _gap_slots.size():
+		if _gap_piece[i] != null and _gap_piece[i] != p:
+			continue
+		if best < 0 or at.distance_to(row.centre(_gap_slots[i])) < at.distance_to(row.centre(_gap_slots[best])):
+			best = i
+	if best < 0:
+		return
+	var spot := row.centre(_gap_slots[best])
+	for b in _blocks:
+		if b != p and b.goal_pos == spot:   # an unplaced block aimed here swaps aims with this one
+			var t: Node2D = b.target
+			b.goal_pos = p.goal_pos
+			b.target = p.target
+			p.target = t
+	p.goal_pos = row.centre(_gap_slots[best])
+
+func pick_up(p: DraggablePart, at: Vector2) -> void:
+	if row and p in _blocks:
+		var i := _gap_piece.find(p)
+		if i >= 0:
+			_gap_piece[i] = null
+			row.set_piece(_gap_slots[i], null)
+	super(p, at)
+
+func drop(at: Vector2) -> void:
+	if row and held and held in _blocks:
+		_assign_gap(held, at)
+	super(at)
+
+func _on_piece_placed(p: DraggablePart) -> void:
+	super(p)
+	if row and p in _blocks:
+		for i in _gap_slots.size():
+			if p.goal_pos == row.centre(_gap_slots[i]):
+				_gap_piece[i] = p
+				row.set_piece(_gap_slots[i], p)
+
+## The last block falls on the pot: CLONK, and the pot flies off to Moss.
+func _on_row_end(_last: Node2D) -> void:
+	Audio.play("block_clonk")
+	pot.linear_velocity = LevelBase.fast(v(data["ending"]["push"]))
+	pot.angular_velocity = 3.0
+	moss.clear_look()
 
 ## A round green hedge on the grass that the ball can't get through.
 func _add_hedge(at: Vector2, h: Vector2) -> void:
@@ -210,6 +305,14 @@ func _on_run_started() -> void:
 	for sl in _slings:
 		if sl[0].placed:
 			sl[0].arm(ball, sl[1])
+	piped = false
+	_row_started = false
+	for p in _pipes:
+		if p.placed:
+			p.arm(ball)
+	for b in _belts:
+		if b.placed:
+			b.arm(ball)
 	for f in _fans:
 		if f.placed:
 			f.arm(ball)
@@ -224,6 +327,10 @@ func _on_reset() -> void:
 		b[0].disarm()
 	for sl in _slings:
 		sl[0].disarm()
+	for p in _pipes:
+		p.disarm()
+	for b in _belts:
+		b.disarm()
 	_turn_pip(false)
 
 ## The ball lands on Pip's tail: he feels it from up on his shelf.
@@ -285,6 +392,12 @@ func _on_ball_hit(body: Node) -> void:
 ## tipped off its shelf towards Moss with that push (sure every time).
 func _medium_process(_delta: float) -> void:
 	var ending: Dictionary = data.get("ending", {})
+	if row and state == State.RUNNING and not _row_started and not ball.freeze \
+			and absf(ball.position.y - (row.shelf_y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 3.0:
+		_row_started = true
+		ball.linear_velocity = LevelBase.fast(Vector2(-140, -40))
+		moss.look_at_global(row.centre(row.xs.size() - 1))
+		row.topple()
 	if state == State.RUNNING and not _knocked and ending.get("kind", "") == "knock" and ending.has("push") \
 			and ball_reached(pot, ending.get("reach", 96.0)):
 		_knocked = true
@@ -315,6 +428,9 @@ func _is_miss() -> bool:
 func _reset_props() -> void:
 	if cart:
 		cart.go_home()
+	if row:
+		moss.clear_look()
+		await row.stand_up()
 	await super()
 
 ## Made levels are not in the numbered run: a win is a gold star in the dice meadow.

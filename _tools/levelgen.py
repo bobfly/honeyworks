@@ -1,7 +1,7 @@
 """The level maker: makes new beginner levels as data files and keeps only the ones that
 play right. Each level comes from a seed, so the same seed always gives the same level.
 
-    python3 -I _tools/levelgen.py 100            # make 100 checked levels (gen-0001 ...)
+    python3 -I _tools/levelgen.py 100            # make 100 checked levels (dice-0001 ...)
     python3 -I _tools/levelgen.py 5 --start 300  # seeds from 300
 
 Steps for each seed (see the "Making new levels with one button" doc):
@@ -12,7 +12,7 @@ Steps for each seed (see the "Making new levels with one button" doc):
   4. play     the real game, no screen: it must win with every piece in, and must not
               win with any one piece left out
   5. score    throw away dull or crowded levels
-Kept levels are written to game/levels/data/gen-NNNN.json; tried ones are thrown away.
+Kept levels are written to game/levels/data/dice-NNNN.json; tried ones are thrown away.
 """
 import json, math, pathlib, random, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -499,6 +499,46 @@ def b_sling(rng):
     return lv, 2
 
 
+def b_pipe(rng):
+    """Pip faces away from Moss: his ball rolls to the end of the shelf, where the pipe
+    swallows it and pops it out underneath, rolling the other way along a lower shelf."""
+    tx0 = rng.randint(450, 520)   # the pipe sticks out ~300 to the left: keep it on screen
+    tx1 = tx0 + rng.randint(420, 560)
+    ty = rng.randint(260, 440)
+    top = [tx0, ty, tx1, round(ty - rng.randint(0, 30), 1)]
+    low = shelf_line(tx0 + 20, ty + 210, tx1 + rng.randint(40, 120), rng.uniform(0.03, 0.06))
+    pip_x = tx1 - 110
+    lv = {"shelves": [top, low],
+          "pieces": [{"kind": "pipe", "goal": [tx0 - 141, ty + 62]}],
+          "pip": {"at": [pip_x, round(top_at(top, pip_x) + 8, 1)], "facing_right": False,
+                  "shot": [rng.choice([-300, -330, -380]), -10], "squash": [0.85, 1.12]},
+          "ball": [pip_x - 140, round(top_at(top, pip_x - 140) - 44, 1)]}
+    return lv, 1
+
+
+BELT_A = math.radians(-21.77)
+
+
+def s_belt(rng, name, lv, cur):
+    """The ball drops into a dip: the belt, slanting up, carries it up onto the next shelf."""
+    sh = lv["shelves"][cur]
+    yb = sh[3] + rng.randint(220, 320)
+    if yb > GROUND - 200:
+        return None
+    land = crossing(probe_chain(name, lv), yb, sh[2] - 20)
+    if land is None or land < sh[2]:
+        return None
+    cx, cy = land + 82, yb + 34
+    x0, y0 = cx + 175, cy - 65
+    new = shelf_line(x0, y0, x0 + rng.randint(180, 300), rng.uniform(0.03, 0.07))
+    if new[2] > 1550 or clashes(lv["shelves"], new, [cur]):
+        return None
+    lv["pieces"].append({"kind": "belt", "goal": [round(cx), round(cy)], "angle": -21.77})
+    lv.setdefault("_posts", []).append([round(cx - 13), round(cy + 40), 26, round(GROUND - cy - 40)])
+    lv["shelves"].append(new)
+    return len(lv["shelves"]) - 1
+
+
 # -- middle steps: each returns the new current shelf's index, or None
 
 def s_plank(rng, name, lv, cur):
@@ -657,6 +697,40 @@ def e_bumper(rng, name, lv, cur):
     return True
 
 
+def e_blocks(rng, name, lv, cur):
+    """A row of tall blocks: the ball bumps the first, they topple one by one, and the last
+    one knocks the pot off the end to Moss. One or two blocks are missing."""
+    sh = lv["shelves"][cur]
+    xa, y = sh[2], round(sh[3], 1)
+    n = rng.randint(4, 7)
+    first = xa + 65
+    slots = [round(first + 105 * i) for i in range(n)]
+    pot_x = slots[-1] + 190
+    end = pot_x + 70
+    moss = moss_at(end + rng.randint(70, 120))
+    if moss[0] > 1750:
+        return False
+    room = 3 - len(lv["pieces"])
+    k = min(rng.choice([1, 2, 2]), room)
+    if k < 1:
+        return False
+    gaps = sorted(rng.sample(range(1, n - 1), k))
+    if k == 2 and gaps[1] - gaps[0] < 2:
+        gaps[1] = min(n - 2, gaps[0] + 2)
+        if gaps[1] - gaps[0] < 2:
+            return False
+    row = [xa, y, end, y]
+    if clashes(lv["shelves"], row, [cur]):
+        return False
+    lv["shelves"].append(row)
+    pot = [pot_x, round(y - 56, 1)]
+    for g in gaps:
+        lv["pieces"].append({"kind": "block", "goal": [slots[g], round(y - 78, 1)]})
+    lv.update(moss=moss, pot=pot, ending={"kind": "blocks", "y": y, "slots": slots, "gaps": gaps,
+                                          "push": pot_push(pot, moss)})
+    return True
+
+
 def add_posts(lv):
     """A post under each shelf, standing on the ground, or on a shelf below when there
     is no clear way down."""
@@ -684,9 +758,9 @@ def add_posts(lv):
     lv["posts"] = posts
 
 
-STARTS = [(b_left, 5), (b_away, 2), (b_sling, 2)]
-MIDDLES = [s_plank, s_drop, s_spring, s_switch]
-ENDINGS = [(e_pot, 5), (e_fan, 3), (e_bumper, 2)]
+STARTS = [(b_left, 5), (b_away, 2), (b_sling, 2), (b_pipe, 3)]
+MIDDLES = [s_plank, s_drop, s_spring, s_switch, s_belt]
+ENDINGS = [(e_pot, 4), (e_fan, 3), (e_bumper, 2), (e_blocks, 4)]
 
 
 def fits(fn, lv, cur):
@@ -694,10 +768,11 @@ def fits(fn, lv, cur):
     sh = lv["shelves"][cur]
     x, y = sh[2], sh[3]
     return {s_switch: x <= 1250 and y <= 500 and x >= 420, s_plank: x <= 1100, s_drop: x <= 1150 and y <= GROUND - 420, s_spring: x <= 900,
-            e_pot: x <= 1500, e_fan: x <= 1000, e_bumper: x <= 900 and y >= 330}[fn]
+            e_pot: x <= 1500, e_fan: x <= 1000, e_bumper: x <= 900 and y >= 330,
+            s_belt: x <= 1000 and y <= GROUND - 440, e_blocks: x <= 1000}[fn]
 
 
-ENDING_PIECES = {e_pot: 0, e_fan: 1, e_bumper: 2}
+ENDING_PIECES = {e_pot: 0, e_fan: 1, e_bumper: 2, e_blocks: 1}
 
 
 def chain(rng, name):
@@ -735,7 +810,7 @@ def chain(rng, name):
     add_posts(lv)
     lv["pieces"] = with_tray(lv["pieces"])
     lv["recipe"] = "-".join([start_fn.__name__[2:]] + [s.__name__[2:] for s in steps] + [end_fn.__name__[2:]])
-    if end_fn is not e_fan and start_fn is not b_sling and rng.random() < 0.45:
+    if end_fn not in (e_fan, e_blocks) and start_fn is not b_sling and rng.random() < 0.45:
         mirror(lv)
     return lv
 
@@ -767,6 +842,10 @@ def mirror(lv):
             p["fallback"] = [[mx(f[0]), f[1]] for f in p["fallback"]]
         if "angle" in p:
             p["angle"] = -p["angle"]
+        if p["kind"] == "pipe":
+            p["mirror"] = not p.get("mirror", False)
+        if p["kind"] == "belt":
+            p["facing"] = -p.get("facing", 1)
     keep_moss_on_screen(lv)
     for k in ("walls", "stops", "pegs"):
         if not lv[k]:
@@ -787,7 +866,7 @@ def keep_moss_on_screen(lv):
 
 RECIPES = [chain] * 8 + [hedge_fan]
 ## No one chain (start, steps and ending) may fill more than this share of a deck.
-MAX_SHARE = 0.04
+MAX_SHARE = 0.03
 
 
 
@@ -827,7 +906,7 @@ def make(seed):
 def main():
     want = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     seed = int(sys.argv[sys.argv.index("--start") + 1]) if "--start" in sys.argv else 1
-    have = len(list(DATA.glob("gen-*.json")))
+    have = len(list(DATA.glob("dice-*.json")))
     kept, tried = 0, 0
     per_kind = {}
     cap = max(2, math.ceil(want * MAX_SHARE))
@@ -844,8 +923,8 @@ def main():
                     per_kind[kind] = per_kind.get(kind, 0) + 1
                     kept += 1
                     have += 1
-                    write(f"gen-{have:04d}", level)
-                    print(f"kept gen-{have:04d}  seed {s}  {recipe}", flush=True)
+                    write(f"dice-{have:04d}", level)
+                    print(f"kept dice-{have:04d}  seed {s}  {recipe}", flush=True)
                 else:
                     print(f"     seed {s}  {recipe}: {why or 'kept enough'}", flush=True)
     print(f"{kept} kept of {tried} tried")
