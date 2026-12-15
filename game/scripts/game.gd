@@ -79,6 +79,9 @@ var won: Array[int] = []
 ## The menu autotest sets this instead of quitting when Exit is confirmed.
 var exit_requested := false
 var _last_back := -1.0
+## The data level (a file name in levels/data/) the data level scene builds.
+var data_level := ""
+const DATA_LEVEL_SCENE := "res://levels/data-level.tscn"
 ## Set from --autotest=<mode>; autotests never read or write saved progress.
 var autotest_mode := ""
 ## True while the wipe runs: levels ignore touches then.
@@ -376,6 +379,12 @@ func _load() -> void:
 ## App start: the title screen, or the level an autotest names, with the wipe
 ## opening from the middle.
 func open_start() -> void:
+	if autotest_mode.begins_with("data:"):   # data:<file>:<check>, a level from a data file
+		data_level = autotest_mode.get_slice(":", 1)
+		get_tree().change_scene_to_file(DATA_LEVEL_SCENE)
+		_set_wipe(0.0, Vector2(960, 600))
+		_open(Vector2(960, 600))
+		return
 	var level := start_level()
 	get_tree().change_scene_to_file(LEVELS[level - 1] if level > 0 else TITLE)
 	_set_wipe(0.0, Vector2(960, 600))

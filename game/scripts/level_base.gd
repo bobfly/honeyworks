@@ -719,16 +719,20 @@ func _on_catch(body: Node) -> void:
 	t.chain().tween_callback(pot.hide)
 	moss.catch_and_eat()
 	pip.do_happy_dance()
-	Game.mark_won(level_number)
-	Game.unlock(level_number + 1)
+	_record_win()
 	print("LEVEL_WON")
 	await Delay.on(self, 3.6)
 	Audio.jingle("win")
 	star.bounce_in()
 	again_button.pop_in()
-	if level_number > 1:
+	if level_number != 1:
 		home_button.pop_in()
 	_on_won()
+
+## Saves the win and opens the next level.
+func _record_win() -> void:
+	Game.mark_won(level_number)
+	Game.unlock(level_number + 1)
 
 ## After the win's star and buttons are in: a level can add a bigger celebration.
 func _on_won() -> void:

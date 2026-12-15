@@ -287,13 +287,8 @@ def tray(x, y, w, h):
     return "\n".join(out)
 
 
-def level_svg(level):
-    reset_ids()
-    g = geometry(level)
-    sc = SCENERY[level]
-    ground = g["ground_y"]
-    rng = random.Random(level * 101)
-    tx, ty, tw, th = g["tray"]
+def scenery_svg(sc, ground, rng, keep):
+    """Sky, sun, clouds, hills, tree line and meadow: everything but the wood and the tray."""
     out = [sky(ground), sun()]
     for c in sc["clouds"]:
         out.append(cloud(*c))
@@ -302,8 +297,36 @@ def level_svg(level):
     for (cx, cy), r in sc["hills"]:
         out.append(hill(cx, cy, r, HILLS, 1.0, 0.35, rng))
     out.append(tree_line(rng, ground))
-    keep = [(tx - 10, tx + tw + 10), (g["go"][0] - 120, g["go"][0] + 120)]
     out.append(meadow(ground, rng, keep))
+    return out
+
+
+# The levels made from data files (the level maker) share a few backdrops: the
+# meadow and the toolbox, with no wood. The game draws their shelves and posts itself.
+BACKDROPS = 4
+DATA_TRAY = (40, 1060, 790, 126)
+DATA_GO = (1790, 1090)
+
+
+def backdrop_svg(k):
+    reset_ids()
+    ground = 1040.0
+    tx, ty, tw, th = DATA_TRAY
+    keep = [(tx - 10, tx + tw + 10), (DATA_GO[0] - 120, DATA_GO[0] + 120)]
+    out = scenery_svg(_scenery(1000 + k), ground, random.Random(1000 + k * 101), keep)
+    out.append(tray(tx, ty, tw, th))
+    return svg("\n".join(out), (0, 0, W, H))
+
+
+def level_svg(level):
+    reset_ids()
+    g = geometry(level)
+    sc = SCENERY[level]
+    ground = g["ground_y"]
+    rng = random.Random(level * 101)
+    tx, ty, tw, th = g["tray"]
+    keep = [(tx - 10, tx + tw + 10), (g["go"][0] - 120, g["go"][0] + 120)]
+    out = scenery_svg(sc, ground, rng, keep)
     for px, py, pw, ph in g["posts"]:
         out.append(post(px, py, pw, ph, ground))
     for s in g["shelves"]:
@@ -346,4 +369,6 @@ def files():
     wanted = [int(x) for x in only.split(",")] if only else list(SCENERY)
     out = {f"bg/level-{n:02d}.svg": level_svg(n) for n in SCENERY if n in wanted}
     out["bg/title.svg"] = title_svg()
+    for k in range(1, BACKDROPS + 1):
+        out[f"bg/backdrop-{k}.svg"] = backdrop_svg(k)
     return out
