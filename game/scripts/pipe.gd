@@ -94,6 +94,10 @@ func _set_lump(on: bool) -> void:
 func _side() -> float:
 	return (-1.0 if mirror else 1.0) * facing
 
+## The ball pops out going the mouths' way.
+func push_dir() -> float:
+	return _side()
+
 ## Turned round (medium levels): the mouths swap sides and the puff follows.
 func _apply_facing() -> void:
 	super()

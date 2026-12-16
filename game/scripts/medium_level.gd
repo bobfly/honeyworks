@@ -87,7 +87,7 @@ func hint_spot() -> Vector2:
 	if p == null:
 		return Vector2.INF
 	if p.placed and p.spot == p.goal_pos and p.turnable:
-		p.turn_badge.call("spin")
+		p.turn_badge.call("nudge")
 		return p.global_position + p.turn_badge_at()
 	return p.goal_pos
 

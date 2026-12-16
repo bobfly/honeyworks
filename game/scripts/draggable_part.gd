@@ -177,7 +177,12 @@ func placed_right() -> bool:
 func turn_badge_at() -> Vector2:
 	return Vector2(grab_extents.x * 0.7, -grab_extents.y * 0.8)
 
-## Tap to turn: the piece flips round with a little squash, the badge spins.
+## Which way the piece sends things (1 right, -1 left): the turn badge's arrow points
+## this way. Parts whose `facing` means something else override it.
+func push_dir() -> float:
+	return float(facing)
+
+## Tap to turn: the piece flips round with a little squash, the badge's arrow flips.
 func turn() -> void:
 	facing = -facing
 	if _look_tween and _look_tween.is_valid():
@@ -188,7 +193,7 @@ func turn() -> void:
 	_look_tween.tween_callback(_apply_facing)
 	_look_tween.tween_property(look, "scale:x", 1.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if turn_badge:
-		turn_badge.call("spin")
+		turn_badge.call("flip")
 
 ## Shows `facing`: mirrors the art (and its shadow). Parts with sideways bits (wind,
 ## the pipe's mouths) override this and call super().
@@ -196,6 +201,8 @@ func _apply_facing() -> void:
 	for c in look.get_children():
 		if c is Node2D:
 			c.scale.x = absf(c.scale.x) * facing
+	if turn_badge:
+		turn_badge.queue_redraw()
 
 ## Picked up: comes off its spot if it was placed.
 func lift() -> void:
