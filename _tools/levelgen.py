@@ -30,8 +30,11 @@ WORKERS = 6
 # ---------- running the game ----------
 
 def godot(mode, timeout=240):
-    r = subprocess.run(["godot", "--headless", "--path", str(ROOT / "game"), "--fixed-fps", "60", "--",
-                        f"--autotest={mode}"], capture_output=True, text=True, timeout=timeout)
+    try:
+        r = subprocess.run(["godot", "--headless", "--path", str(ROOT / "game"), "--fixed-fps", "60", "--",
+                            f"--autotest={mode}"], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return ""   # a run that hangs counts as a failed one
     return r.stdout
 
 
@@ -455,11 +458,11 @@ def probe_chain(name, lv):
 
 def b_left(rng):
     """Pip on a shelf at the left, facing right."""
-    x0 = rng.choice([60, 60, 140, 220])
+    x0 = rng.choice([60, 60, 100, 140])
     y0 = rng.randint(260, 640)
-    xs = x0 + rng.randint(430, 520)
+    xs = x0 + rng.randint(430, 480)
     shelf = shelf_line(x0, y0, xs, rng.uniform(0.04, 0.09))
-    lv = {"shelves": [shelf], "pieces": [],
+    lv = {"shelves": [shelf], "pieces": [], "_minx": {0: x0 + 450},
           "pip": {"at": [x0 + 210, round(top_at(shelf, x0 + 210) + 6.5, 1)],
                   "shot": [rng.choice([300, 360, 430, 520, 640]), -20], "squash": [0.85, 1.12]},
           "ball": [x0 + 380, round(top_at(shelf, x0 + 380) - 46, 1)]}
@@ -477,7 +480,7 @@ def b_away(rng):
     ly = ty + 50 + rng.randint(160, 220)
     low = shelf_line(sx, ly, tx1 + rng.randint(40, 100), 0.1)
     pip_x = tx1 - 80
-    lv = {"shelves": [top, low], "pieces": [],
+    lv = {"shelves": [top, low], "pieces": [], "_minx": {1: tx0 + 150},
           "stops": [{"rect": [sx - 32, ly - 85, 32, 84], "back": [330, -60]}],
           "pip": {"at": [pip_x, round(top_at(top, pip_x) + 6.5, 1)], "facing_right": False,
                   "shot": [rng.choice([-450, -480, -510]), -10], "squash": [0.85, 1.12]},
@@ -495,7 +498,7 @@ def b_sling(rng):
     lv = {"shelves": [[820 + dx, 720, 1120 + dx, 720], [330, 1012, 820 + dx, 720], high],
           "pieces": [{"kind": "slingshot", "goal": [200, GROUND - 120], "apex": [hx0 - 200, hy - 220]}],
           "pip": {"at": [1030 + dx, 728], "facing_right": False, "shot": [-300, -10], "squash": [0.85, 1.12]},
-          "ball": [860 + dx, 676], "_posts": [[186, round(GROUND - 34), 28, 34]]}
+          "ball": [860 + dx, 676], "_posts": [[186, round(GROUND - 34), 28, 34]], "_minx": {2: hx0 + 150}}
     return lv, 2
 
 
@@ -503,12 +506,12 @@ def b_pipe(rng):
     """Pip faces away from Moss: his ball rolls to the end of the shelf, where the pipe
     swallows it and pops it out underneath, rolling the other way along a lower shelf."""
     tx0 = rng.randint(450, 520)   # the pipe sticks out ~300 to the left: keep it on screen
-    tx1 = tx0 + rng.randint(420, 560)
+    tx1 = tx0 + rng.randint(380, 460)
     ty = rng.randint(260, 440)
     top = [tx0, ty, tx1, round(ty - rng.randint(0, 30), 1)]
-    low = shelf_line(tx0 + 20, ty + 210, tx1 + rng.randint(40, 120), rng.uniform(0.03, 0.06))
+    low = shelf_line(tx0 + 20, ty + 210, tx1 + rng.randint(20, 60), rng.uniform(0.03, 0.06))
     pip_x = tx1 - 110
-    lv = {"shelves": [top, low],
+    lv = {"shelves": [top, low], "_minx": {1: tx0 + 200},
           "pieces": [{"kind": "pipe", "goal": [tx0 - 141, ty + 62]}],
           "pip": {"at": [pip_x, round(top_at(top, pip_x) + 8, 1)], "facing_right": False,
                   "shot": [rng.choice([-300, -330, -380]), -10], "squash": [0.85, 1.12]},
@@ -530,10 +533,11 @@ def s_belt(rng, name, lv, cur):
         return None
     cx, cy = land + 82, yb + 34
     x0, y0 = cx + 175, cy - 65
-    new = shelf_line(x0, y0, x0 + rng.randint(180, 300), rng.uniform(0.03, 0.07))
+    new = shelf_line(x0, y0, x0 + rng.randint(120, 200), rng.uniform(0.03, 0.07))
     if new[2] > 1550 or clashes(lv["shelves"], new, [cur]):
         return None
     lv["pieces"].append({"kind": "belt", "goal": [round(cx), round(cy)], "angle": -21.77})
+    lv.setdefault("_minx", {})[len(lv["shelves"])] = x0 + 110
     lv.setdefault("_posts", []).append([round(cx - 13), round(cy + 40), 26, round(GROUND - cy - 40)])
     lv["shelves"].append(new)
     return len(lv["shelves"]) - 1
@@ -546,11 +550,12 @@ def s_plank(rng, name, lv, cur):
     sh = lv["shelves"][cur]
     x, y = sh[2], sh[3]
     gap = rng.randint(220, 290)
-    new = shelf_line(x + gap, y + rng.randint(30, 60), x + gap + rng.randint(160, 260), rng.uniform(0.02, 0.06))
+    new = shelf_line(x + gap, y + rng.randint(30, 60), x + gap + rng.randint(140, 220), rng.uniform(0.02, 0.06))
     if new[2] > 1550 or clashes(lv["shelves"], new, [cur]):
         return None
     lv["pieces"].append({"kind": "plank", "goal": [round(x + gap / 2), round(y + 23, 1)]})
     lv["shelves"].append(new)
+    lv.setdefault("_minx", {})[len(lv["shelves"]) - 1] = x + gap + 80
     return len(lv["shelves"]) - 1
 
 
@@ -567,6 +572,7 @@ def s_drop(rng, name, lv, cur):
     if new[2] > 1550 or clashes(lv["shelves"], new, [cur]):
         return None
     lv["shelves"].append(new)
+    lv.setdefault("_minx", {})[len(lv["shelves"]) - 1] = land + 70
     return len(lv["shelves"]) - 1
 
 
@@ -576,13 +582,14 @@ def s_spring(rng, name, lv, cur):
     land = crossing(probe_chain(name, lv), SPRING_HIT, sh[2])
     if land is None or land < sh[2] + 30 or land > 1200:
         return None
-    hx0 = land + rng.randint(140, 220)
+    hx0 = land + rng.randint(110, 170)
     hy = rng.randint(220, 460)
-    new = shelf_line(hx0, hy, hx0 + rng.randint(180, 280), rng.uniform(0.05, 0.1))
+    new = shelf_line(hx0, hy, hx0 + rng.randint(120, 200), rng.uniform(0.05, 0.1))
     if new[2] > 1560 or clashes(lv["shelves"], new):
         return None
     lv["pieces"].append({"kind": "springboard", "goal": [round(land), SPRING_Y], "apex": [hx0 + 42, hy - 206]})
     lv["shelves"].append(new)
+    lv.setdefault("_minx", {})[len(lv["shelves"]) - 1] = hx0 + 130
     return len(lv["shelves"]) - 1
 
 
@@ -702,7 +709,9 @@ def e_blocks(rng, name, lv, cur):
     one knocks the pot off the end to Moss. One or two blocks are missing."""
     sh = lv["shelves"][cur]
     xa, y = sh[2], round(sh[3], 1)
-    n = rng.randint(4, 7)
+    n = min(rng.randint(4, 7), int((1750 - 330 - 65 - xa) // 105) + 1)
+    if n < 3:
+        return False
     first = xa + 65
     slots = [round(first + 105 * i) for i in range(n)]
     pot_x = slots[-1] + 190
@@ -711,7 +720,7 @@ def e_blocks(rng, name, lv, cur):
     if moss[0] > 1750:
         return False
     room = 3 - len(lv["pieces"])
-    k = min(rng.choice([1, 2, 2]), room)
+    k = min(rng.choice([1, 2, 2]), room, 1 if n < 5 else 2)
     if k < 1:
         return False
     gaps = sorted(rng.sample(range(1, n - 1), k))
@@ -764,15 +773,56 @@ ENDINGS = [(e_pot, 4), (e_fan, 3), (e_bumper, 2), (e_blocks, 4)]
 
 
 def fits(fn, lv, cur):
-    """Whether a step or ending has room after the current shelf."""
+    """Whether a step or ending has room after the current shelf (pulling its end in if
+    it can be shorter)."""
     sh = lv["shelves"][cur]
-    x, y = sh[2], sh[3]
-    return {s_switch: x <= 1250 and y <= 500 and x >= 420, s_plank: x <= 1100, s_drop: x <= 1150 and y <= GROUND - 420, s_spring: x <= 900,
-            e_pot: x <= 1500, e_fan: x <= 1000, e_bumper: x <= 900 and y >= 330,
-            s_belt: x <= 1000 and y <= GROUND - 440, e_blocks: x <= 1000}[fn]
+    x, y = shortest(lv, cur), sh[3]
+    return x <= XMAX[fn] and {s_switch: y <= 500 and sh[2] >= 420, s_plank: True, s_drop: y <= GROUND - 420,
+                              s_spring: True, e_pot: True, e_fan: True, e_bumper: y >= 330,
+                              s_belt: y <= GROUND - 440, e_blocks: True}[fn]
 
 
+def shortest(lv, cur):
+    """How far left the current shelf's end could be pulled in (its own x end if it can't)."""
+    return min(lv["shelves"][cur][2], lv.get("_minx", {}).get(cur, 1e9))
+
+
+def shorten(rng, lv, cur, limit):
+    """Pull the current shelf's end in to at most `limit` (along its own slope)."""
+    x0, y0, x1, y1 = lv["shelves"][cur]
+    if x1 <= limit:
+        return
+    nx = rng.uniform(shortest(lv, cur), limit)
+    lv["shelves"][cur] = [x0, y0, round(nx), round(y0 + (y1 - y0) * (nx - x0) / (x1 - x0), 1)]
+
+
+XMAX = {s_switch: 1250, s_plank: 1100, s_drop: 1150, s_spring: 1000, e_pot: 1500, e_fan: 1050,
+        e_bumper: 900, s_belt: 1100, e_blocks: 1140}
 ENDING_PIECES = {e_pot: 0, e_fan: 1, e_bumper: 2, e_blocks: 1}
+
+
+## The sets of pieces Bob's 60 hand-made levels use: a made level never uses the same
+## set (so it is never one of those levels again, only new mixes).
+PART_KIND = {"plank": "plank", "pip-tail-spring": "springboard", "honey-bumper": "bumper",
+             "slingshot": "slingshot", "paddle-fan": "fan", "block": "block", "pipe": "pipe",
+             "belt": "belt", "bucket": "bucket", "lever": "lever"}
+
+
+def hand_sets():
+    import re
+    sets = set()
+    for f in sorted((ROOT / "game" / "scripts").glob("level_[0-9][0-9].gd")):
+        sets.add(frozenset(PART_KIND[k] for k in re.findall(r"parts/([a-z-]+)\.tscn", f.read_text())))
+    return sets
+
+
+HAND_SETS = hand_sets()
+STEP_KIND = {s_plank: "plank", s_spring: "springboard", s_belt: "belt"}
+ENDING_KINDS = {e_pot: set(), e_fan: {"fan"}, e_bumper: {"springboard", "bumper"}, e_blocks: {"block"}}
+
+
+def kinds_of(lv):
+    return {p["kind"] for p in lv["pieces"]}
 
 
 def chain(rng, name):
@@ -782,25 +832,43 @@ def chain(rng, name):
     lv["catch"] = catch(lv["moss"])
     lv.update(background=f"backdrop-{rng.randint(1, 4)}", tray=TRAY, run_limit=16)
     end_fn = rng.choices([f for f, _ in ENDINGS], [w for _, w in ENDINGS])[0]
-    want = rng.choices([0, 1, 2], [3, 5, 3])[0]
-    if end_fn is e_pot and not lv["pieces"]:
-        want = max(want, 1)
+    want = rng.choices([1, 2], [3, 2])[0]
+    need = 2 - len(kinds_of(lv) | ENDING_KINDS[end_fn])
+    want = max(want, need)
     steps = []
     while len(steps) < want:
         room = 3 - ENDING_PIECES[end_fn] - len(lv["pieces"])
+        have = kinds_of(lv) | ENDING_KINDS[end_fn]
         choices = [m for m in MIDDLES if fits(m, lv, cur) and (m in (s_drop, s_switch) or room > 0)]
-        if end_fn is e_pot and not lv["pieces"] and len(steps) == want - 1:
-            choices = [m for m in choices if m not in (s_drop, s_switch)]   # leave something to place
+        if want - len(steps) <= 2 - len(have):
+            # every step left must bring a new kind of piece: a mix, never a hand-made level
+            choices = [m for m in choices if STEP_KIND.get(m) and STEP_KIND[m] not in have]
         if not choices:
+            if len(kinds_of(lv) | ENDING_KINDS[end_fn]) < 2:
+                return None, "no room for a second kind of piece"
             break
-        step = rng.choice(choices)
+        # steps that bring a new kind of piece come up more often; the plank (short and
+        # level) best comes last, when there is less room left
+        weights = [(4 if STEP_KIND.get(m) and STEP_KIND[m] not in have else 1) * (1 if m is s_plank else 2)
+                   for m in choices]
+        step = rng.choices(choices, weights)[0]
+        shorten(rng, lv, cur, XMAX[step])
         nxt = step(rng, name, lv, cur)
         if nxt is None:
             return None, f"{step.__name__} did not fit"
         cur = nxt
         steps.append(step)
-    if not fits(end_fn, lv, cur):
-        end_fn = e_pot
+    def ok_mix(e):
+        m = frozenset(kinds_of(lv) | ENDING_KINDS[e])
+        return len(m) >= 2 and m not in HAND_SETS
+    if not (fits(end_fn, lv, cur) and ok_mix(end_fn)):
+        # another ending that has room and still makes a new mix
+        others = [e for e, _ in ENDINGS if fits(e, lv, cur) and ok_mix(e)]
+        if not others:
+            return None, "same pieces as a hand-made level: " + "+".join(sorted(kinds_of(lv))) + \
+                f" ({start_fn.__name__} {[x.__name__ for x in steps]} {end_fn.__name__} end {lv['shelves'][cur][2:]})"
+        end_fn = rng.choice(others)
+    shorten(rng, lv, cur, XMAX[end_fn])
     if not end_fn(rng, name, lv, cur):
         return None, f"{end_fn.__name__} did not fit"
     if not 1 <= len(lv["pieces"]) <= 3:
@@ -808,6 +876,7 @@ def chain(rng, name):
     lv["catch"] = catch(lv["moss"])
     keep_moss_on_screen(lv)
     add_posts(lv)
+    lv.pop("_minx", None)
     lv["pieces"] = with_tray(lv["pieces"])
     lv["recipe"] = "-".join([start_fn.__name__[2:]] + [s.__name__[2:] for s in steps] + [end_fn.__name__[2:]])
     if end_fn not in (e_fan, e_blocks) and start_fn is not b_sling and rng.random() < 0.45:
@@ -864,9 +933,9 @@ def keep_moss_on_screen(lv):
     return lv
 
 
-RECIPES = [chain] * 8 + [hedge_fan]
+RECIPES = [chain]   # (hedge_fan is springboard + fan: level 09's mix)
 ## No one chain (start, steps and ending) may fill more than this share of a deck.
-MAX_SHARE = 0.03
+MAX_SHARE = 0.06   # fewer kinds now that hand-made mixes are left out
 
 
 
@@ -909,7 +978,10 @@ def main():
     have = len(list(DATA.glob("dice-*.json")))
     kept, tried = 0, 0
     per_kind = {}
-    cap = max(2, math.ceil(want * MAX_SHARE))
+    for f in DATA.glob("dice-*.json"):   # carrying on a deck: count what it has
+        k = json.loads(f.read_text()).get("recipe", "")
+        per_kind[k] = per_kind.get(k, 0) + 1
+    cap = max(2, math.ceil((want + have) * MAX_SHARE))
     with ThreadPoolExecutor(WORKERS) as ex:
         while kept < want:
             batch = list(range(seed, seed + WORKERS * 2))
