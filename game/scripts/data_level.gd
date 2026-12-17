@@ -25,7 +25,12 @@ class_name DataLevel
 ##               topples, the last one knocking the pot with `push`
 ##   ending      {kind: "knock"} (the ball hits the pot), with "push": [vx, vy] the pot is
 ##               tipped to Moss by that push when the ball reaches it, or
-##               {kind: "cart", start, end, paws} (a fan sails the pot to Moss)
+##               {kind: "cart", start, end, paws} (a fan sails the pot to Moss), or
+##               {kind: "gate", hinge, out}: the pot waits behind a gate; the "lever" piece
+##               (its rope ties on) opens it when the ball passes, and the pot slides out with `out`, or
+##               {kind: "lift", wheel, high_y, tip}: a pulley wheel; the "bucket" piece hangs on its
+##               left hook (wheel.x - 80, high_y); the ball drops in, sinks it and lifts the honey
+##               bucket (on the grass under wheel.x + 80) up to high_y, where it tips the pot out
 
 const DATA_DIR := "res://levels/data/"
 const PIECE_SCENES := {
@@ -37,7 +42,11 @@ const PIECE_SCENES := {
 	"pipe": preload("res://parts/pipe.tscn"),
 	"belt": preload("res://parts/belt.tscn"),
 	"block": preload("res://parts/block.tscn"),
+	"lever": preload("res://parts/lever.tscn"),
+	"bucket": preload("res://parts/bucket.tscn"),
 }
+const LIFT_TIME := 2.4
+const POT_IN_BUCKET := Vector2(0, -40)
 
 var data: Dictionary
 var pusher: Node2D
@@ -57,6 +66,19 @@ var _belts: Array = []
 ## knocking the pot to Moss. The block pieces fill its gaps, any block in any gap.
 var row: DominoRow
 var _blocks: Array = []
+## The "gate" ending: the levers' ropes open it.
+var gate: Gate
+var _levers: Array = []
+var gate_opened := false
+## The "lift" ending: a pulley, the hung bucket piece and the honey bucket on the grass.
+var pulley: Node2D
+var bucket_l: DraggablePart
+var bucket_r: Sprite2D
+var hook: Sprite2D
+var rope: Line2D
+var _lift: Tween
+var _ball_in := false
+var lifted := false
 var _gap_slots: Array = []
 var _gap_piece: Array = []
 var _row_started := false
@@ -146,6 +168,11 @@ func _build_level() -> void:
 				_belts.append(p)
 			"block":
 				_blocks.append(p)
+			"lever":
+				_levers.append(p)
+				p.pressed.connect(_on_lever)
+			"bucket":
+				bucket_l = p
 		if d.has("angle"):
 			p.goal_rot = deg_to_rad(d["angle"])
 		if d.has("fallback"):
@@ -154,6 +181,12 @@ func _build_level() -> void:
 	var ending: Dictionary = data.get("ending", {"kind": "knock"})
 	if ending["kind"] == "blocks":
 		_build_row(ending)
+	if ending["kind"] == "gate":
+		gate = Gate.new()
+		gate.position = v(ending["hinge"])
+		add_child(gate)
+		if not _levers.is_empty():
+			gate.add_rope(self, _levers[0].goal_pos + Vector2(40, 22))
 	add_pip(v(pd["at"]), pd.get("facing_right", true))
 	add_moss(v(data["moss"]))
 	add_ball(v(data["ball"]))
@@ -162,9 +195,14 @@ func _build_level() -> void:
 		cart = LeafBoat.new()
 		cart.setup(self, v(ending["start"]), v(ending["end"]), v(ending["paws"]))
 		add_child(cart)
+	elif ending["kind"] == "lift":
+		_build_lift(ending)
 	else:
 		add_pot(v(data["pot"]))
 	add_pieces()
+	if hook:
+		move_child(hook, -1)   # the hook in front of the bucket's handle
+		_draw_rope()
 	for p in pieces:
 		p.target.rotation = p.goal_rot
 	var c: Array = data["catch"]
@@ -223,6 +261,8 @@ func drop(at: Vector2) -> void:
 
 func _on_piece_placed(p: DraggablePart) -> void:
 	super(p)
+	if p == bucket_l:
+		_draw_rope()
 	if row and p in _blocks:
 		for i in _gap_slots.size():
 			if p.goal_pos == row.centre(_gap_slots[i]):
@@ -235,6 +275,97 @@ func _on_row_end(_last: Node2D) -> void:
 	pot.linear_velocity = LevelBase.fast(v(data["ending"]["push"]))
 	pot.angular_velocity = 3.0
 	moss.clear_look()
+
+## The pulley: a wheel, a hook on its left rope end and the honey bucket (with the pot
+## in it) on the grass under its right end.
+func _build_lift(e: Dictionary) -> void:
+	var wheel := v(e["wheel"])
+	rope = Line2D.new()
+	rope.width = 7.0
+	rope.default_color = Color("c0493a")
+	rope.joint_mode = Line2D.LINE_JOINT_ROUND
+	add_child(rope)
+	hook = sprite("res://art/pulley/hook.svg", 0.5)
+	hook.flip_v = true
+	hook.position = Vector2(wheel.x - 80.0, e["high_y"] - 60.0)
+	add_child(hook)
+	bucket_r = sprite("res://art/pulley/bucket.svg", 1.0)
+	bucket_r.position = Vector2(wheel.x + 80.0, GROUND_Y - 62.0)
+	pulley = Node2D.new()
+	pulley.set_script(preload("res://scripts/pulley.gd"))
+	pulley.position = wheel
+	add_pot(bucket_r.position + POT_IN_BUCKET)
+	pot.freeze = true
+	add_child(bucket_r)   # in front of the pot: the pot sits inside it
+	add_child(pulley)
+
+## The rope: from the left hook up over the wheel and down to the honey bucket.
+func _draw_rope() -> void:
+	if rope == null:
+		return
+	if bucket_l and bucket_l.placed:
+		hook.position = bucket_l.position + Vector2(0, -60)
+	var pts := PackedVector2Array([hook.position + Vector2(0, -26)])
+	for i in 9:
+		var a := PI + PI * float(i) / 8.0
+		pts.append(pulley.position + Vector2(cos(a), sin(a)) * (pulley.RADIUS - 6.0))
+	pts.append(bucket_r.position + Vector2(0, -60))
+	rope.points = pts
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if bucket_l == null or pulley == null:
+		return
+	if state == State.RUNNING and bucket_l.placed and not _ball_in and not ball.freeze and ball.linear_velocity.y > 0.0 \
+			and absf(ball.position.x - bucket_l.position.x) < 60.0 and ball.position.y > bucket_l.position.y - 70.0 \
+			and ball.position.y < bucket_l.position.y + 40.0:
+		_ball_in = true
+		_catch_ball()
+	if _ball_in and ball.freeze:
+		ball.position = bucket_l.position + Vector2(0, -24)
+
+## Plop: the ball lands in the hung bucket. Then down it goes.
+func _catch_ball() -> void:
+	ball.set_deferred("freeze", true)
+	Audio.play("pot_clink", -6.0)
+	var t := create_tween()
+	t.tween_property(bucket_l, "scale", bucket_l.scale * Vector2(1.06, 0.92), 0.08)
+	t.tween_property(bucket_l, "scale", bucket_l.scale, 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	await t.finished
+	if state == State.RUNNING:
+		_lift_up()
+
+## Creak, squeak: the honey bucket rises as the ball's bucket sinks, then tips the pot out.
+func _lift_up() -> void:
+	lifted = true
+	Audio.play("rope_creak")
+	Audio.play("wheel_squeak")
+	moss.look_at_global(bucket_r.position)
+	_lift = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_lift.tween_method(_lift_step, 0.0, 1.0, LIFT_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_lift.parallel().tween_callback(pip.do_cheer).set_delay(LIFT_TIME * 0.45)
+	await _lift.finished
+	if state != State.RUNNING:
+		return
+	moss.clear_look()
+	var tip := create_tween()
+	tip.tween_property(bucket_r, "rotation", 0.7, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tip.finished
+	if state != State.RUNNING:
+		return
+	unfreeze(pot)
+	pot.linear_velocity = LevelBase.fast(v(data["ending"]["tip"]))
+	pot.angular_velocity = 2.0
+
+func _lift_step(t: float) -> void:
+	var hy: float = data["ending"]["high_y"]
+	var low := GROUND_Y - 62.0
+	bucket_l.position.y = lerpf(hy, low, t)
+	bucket_r.position.y = lerpf(low, hy, t)
+	if pot.freeze:
+		pot.position = bucket_r.position + POT_IN_BUCKET
+	pulley.turn_to(-(low - hy) * t / pulley.RADIUS)
+	_draw_rope()
 
 ## A round green hedge on the grass that the ball can't get through.
 func _add_hedge(at: Vector2, h: Vector2) -> void:
@@ -279,6 +410,9 @@ func _pip_shot_target() -> Vector2:
 
 func _on_pip_hit() -> Vector2:
 	var pd: Dictionary = data["pip"]
+	if pulley:
+		# the run unfreezes the pot as Pip strikes: it stays in its bucket until it tips out
+		(func(): pot.freeze = true).call_deferred()
 	if pusher:
 		await pusher.push()
 	elif pd.has("squash"):
@@ -316,6 +450,12 @@ func _on_run_started() -> void:
 	for f in _fans:
 		if f.placed:
 			f.arm(ball)
+	gate_opened = false
+	_ball_in = false
+	lifted = false
+	for l in _levers:
+		if l.placed:
+			l.arm(ball)
 
 func _on_reset() -> void:
 	super()
@@ -331,6 +471,8 @@ func _on_reset() -> void:
 		p.disarm()
 	for b in _belts:
 		b.disarm()
+	for l in _levers:
+		l.disarm()
 	_turn_pip(false)
 
 ## The ball lands on Pip's tail: he feels it from up on his shelf.
@@ -392,6 +534,8 @@ func _on_ball_hit(body: Node) -> void:
 ## tipped off its shelf towards Moss with that push (sure every time).
 func _medium_process(_delta: float) -> void:
 	var ending: Dictionary = data.get("ending", {})
+	if gate and not _levers.is_empty():
+		gate.show_rope(_levers[0].placed)
 	if row and state == State.RUNNING and not _row_started and not ball.freeze \
 			and absf(ball.position.y - (row.shelf_y - 44.0)) < 70.0 and ball.position.x + 44.0 >= row.first_face_x() - 3.0:
 		_row_started = true
@@ -414,6 +558,10 @@ func _on_blow() -> void:
 
 ## Once the fan blows, the ball on the grass is no miss: only the pot on the ground is.
 func _is_miss() -> bool:
+	if pulley:
+		if lifted:
+			return pot.position.y > GROUND_Y - 80 and not pot.freeze
+		return not _ball_in and ball.position.y > GROUND_Y - 120
 	if not _slings.is_empty() and not flung:
 		# the ball is meant to roll down to the slingshot: only rolling past it is a miss
 		return ball.position.x < 140.0 and not ball.freeze
@@ -425,13 +573,49 @@ func _is_miss() -> bool:
 	var resting := not ball.freeze and ball.get_contact_count() > 0 and ball.linear_velocity.length() < 40.0
 	return bounced and not _bumpers.is_empty() and not pinged and resting and _run_time > 2.0
 
+## CLICK, creak: the gate swings up and the pot slides out to Moss. Pip cheers.
+func _on_lever() -> void:
+	if state != State.RUNNING or gate == null:
+		return
+	gate_opened = true
+	gate.open()
+	await Delay.on(self, 0.25)
+	if state != State.RUNNING:
+		return
+	pot.linear_velocity = LevelBase.fast(v(data["ending"]["out"]))
+	pot.angular_velocity = 2.0
+	pip.do_cheer()
+
 func _reset_props() -> void:
+	if gate:
+		gate.close()
+	if pulley:
+		await _reset_lift()
+		return
 	if cart:
 		cart.go_home()
 	if row:
 		moss.clear_look()
 		await row.stand_up()
 	await super()
+
+func _reset_lift() -> void:
+	if _lift:
+		_lift.kill()
+	moss.clear_look()
+	_ball_in = false
+	var hy: float = data["ending"]["high_y"]
+	var t := create_tween().set_parallel()
+	if bucket_l.placed:
+		t.tween_property(bucket_l, "position:y", hy, 0.9).set_trans(Tween.TRANS_SINE)
+	t.tween_property(bucket_r, "position:y", GROUND_Y - 62.0, 0.9).set_trans(Tween.TRANS_SINE)
+	t.tween_property(bucket_r, "rotation", 0.0, 0.3)
+	t.tween_method(func(_v: float): _draw_rope(), 0.0, 1.0, 0.9)
+	pulley.turn_to(0.0)
+	await super._reset_props()
+	_draw_rope()
+	pot.position = bucket_r.position + POT_IN_BUCKET
+	sync_body(pot)
 
 ## Made levels are not in the numbered run: a win is a gold star in the dice meadow.
 func _record_win() -> void:

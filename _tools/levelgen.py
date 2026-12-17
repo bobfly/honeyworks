@@ -435,7 +435,7 @@ def shelf_line(x0, y0, x1, slope):
     return [round(x0), round(y0, 1), round(x1), round(y0 + (x1 - x0) * slope, 1)]
 
 
-def clashes(shelves, new, ignore=()):
+def clashes(shelves, new, ignore=(), gap=130):
     """True when the new shelf sits on top of (or too close under) another one."""
     for i, o in enumerate(shelves):
         if i in ignore:
@@ -444,7 +444,7 @@ def clashes(shelves, new, ignore=()):
         if hi - lo <= 0:
             continue
         for x in (lo, (lo + hi) / 2, hi):
-            if abs(top_at(o, x) - top_at(new, x)) < 130:
+            if abs(top_at(o, x) - top_at(new, x)) < gap:
                 return True
     return False
 
@@ -740,6 +740,99 @@ def e_blocks(rng, name, lv, cur):
     return True
 
 
+def gate_unit(rng, shelves):
+    """The pot's own shelf near Moss, a gate in front of it: somewhere clear of the others."""
+    dx = rng.randint(-40, 40)
+    for dy in rng.sample(range(-200, 241, 20), 23):
+        pot_shelf = [1180 + dx, 560 + dy, 1560 + dx, 600 + dy]
+        if not clashes(shelves, pot_shelf, gap=200):
+            return dx, dy, pot_shelf
+    return None
+
+
+def e_gate(rng, name, lv, cur):
+    """A lever where the ball rolls along: it rolls past the knob, CLICK, a rope opens the
+    gate in front of the pot (on its own shelf near Moss) and the pot slides out. The
+    lever goes on a new shelf the ball drops onto, or on the current shelf made longer."""
+    sh = lv["shelves"][cur]
+    ny = sh[3] + rng.randint(150, 260)
+    land = None
+    if ny <= GROUND - 240 and sh[2] <= 1100:
+        land = crossing(probe_chain(name, lv), ny - 46, sh[2] - 20)
+    if land is not None and sh[2] <= land <= 1150:
+        x0 = min(sh[2] - 10, land - 70)
+        lever_shelf = shelf_line(x0, ny, land + rng.randint(330, 420), rng.uniform(0.03, 0.06))
+        if clashes(lv["shelves"], lever_shelf, [cur]):
+            WHY.append("gate: lever shelf clashes")
+            return False
+        lx = land + rng.randint(60, 120)
+        lv["shelves"].append(lever_shelf)
+    else:
+        # the current shelf, made longer so the ball rolls a good way along it
+        x0, y0, x1, y1 = sh
+        nx = min(1650, x1 + rng.randint(200, 320))
+        longer = [x0, y0, nx, round(y0 + (y1 - y0) * (nx - x0) / (x1 - x0), 1)]
+        if nx - x1 < 150 or clashes(lv["shelves"], longer, [cur]):
+            WHY.append("gate: no room to make the shelf longer")
+            return False
+        lv["shelves"][cur] = longer
+        path = probe_chain(name, lv)
+        rolling = [x for x, y in path if x0 + 40 <= x <= nx - 120 and abs(y - (top_at(longer, x) - 44)) < 10]
+        if not rolling or max(rolling) - min(rolling) < 60:
+            WHY.append("gate: ball not rolling on the shelf")
+            return False
+        lx = rng.uniform(min(rolling) + 30, max(rolling) - 20)
+        lever_shelf = longer
+    goal = [round(lx), round(top_at(lever_shelf, lx) - 30, 1)]
+    unit = gate_unit(rng, lv["shelves"])
+    if unit is None:
+        WHY.append("gate: no room for the pot")
+        return False
+    dx, dy, pot_shelf = unit
+    lv["shelves"].append(pot_shelf)
+    lv["_fixed"] = lv.get("_fixed", []) + [len(lv["shelves"]) - 1]
+    lv["_posts"] = lv.get("_posts", []) + [[1220 + dx, 585 + dy, 26, GROUND - 585 - dy],
+                                           [1590 + dx, 400 + dy, 26, GROUND - 400 - dy]]
+    lv["pegs"] = lv.get("pegs", []) + [[1603 + dx, 418 + dy, 1526 + dx]]
+    lv["pieces"].append({"kind": "lever", "goal": goal})
+    lv.update(moss=moss_at(1745 + dx), pot=[1446 + dx, 532 + dy],
+              ending={"kind": "gate", "hinge": [1532 + dx, 430 + dy], "out": [300, -260]})
+    return True
+
+
+def e_lift(rng, name, lv, cur):
+    """The ball drops off the shelf's end into the bucket hung on the pulley's hook: it
+    sinks and lifts the honey bucket up to Moss's treehouse floor, where the pot tips out."""
+    sh = lv["shelves"][cur]
+    path = probe_chain(name, lv)
+    off = rng.randint(400, 530)   # Moss this far right of the hook
+    lo = max(480, round(sh[3]) + 150)
+    for hy in rng.sample(range(lo, 721, 10), max(0, (721 - lo) // 10)):
+        fx = crossing(path, hy - 70, sh[2])
+        if fx is None or fx < sh[2] + 30 or fx + off > 1750:
+            continue
+        floor = [round(fx + 230), hy + 40, 1900, hy + 40]
+        beam_x = fx + 230
+        if clashes(lv["shelves"], floor):
+            continue
+        # nothing in the way of the beam post, the peg and the wheel
+        if any(o[0] - 40 <= beam_x <= o[2] + 40 or (o[0] <= fx + 120 and o[2] >= fx - 60 and min(o[1], o[3]) < hy)
+               for i, o in enumerate(lv["shelves"]) if i != cur) or sh[2] > fx - 60:
+            continue
+        lv["shelves"].append(floor)
+        lv["_fixed"] = lv.get("_fixed", []) + [len(lv["shelves"]) - 1]
+        lv["_posts"] = lv.get("_posts", []) + [[round(beam_x), 120, 26, GROUND - 120],
+                                               [1860, hy + 65, 26, GROUND - hy - 65]]
+        lv["pegs"] = lv.get("pegs", []) + [[round(beam_x + 13), 140, round(fx - 20)]]
+        lv["pieces"].append({"kind": "bucket", "goal": [round(fx), hy]})
+        moss = [round(fx + off + 80), hy + 46]
+        lv.update(moss=moss, pot=[0, 0], _catch=[moss[0] - 20, hy - 124, 260, 320],
+                  ending={"kind": "lift", "wheel": [round(fx + 80), 205], "high_y": hy, "tip": [round(480 * off / 530), -420]})
+        return True
+    WHY.append("lift: no place for the bucket")
+    return False
+
+
 def add_posts(lv):
     """A post under each shelf, standing on the ground, or on a shelf below when there
     is no clear way down."""
@@ -769,7 +862,7 @@ def add_posts(lv):
 
 STARTS = [(b_left, 5), (b_away, 2), (b_sling, 2), (b_pipe, 3)]
 MIDDLES = [s_plank, s_drop, s_spring, s_switch, s_belt]
-ENDINGS = [(e_pot, 4), (e_fan, 3), (e_bumper, 2), (e_blocks, 4)]
+ENDINGS = [(e_pot, 4), (e_fan, 3), (e_bumper, 2), (e_blocks, 4), (e_gate, 5), (e_lift, 5)]
 
 
 def fits(fn, lv, cur):
@@ -779,7 +872,8 @@ def fits(fn, lv, cur):
     x, y = shortest(lv, cur), sh[3]
     return x <= XMAX[fn] and {s_switch: y <= 500 and sh[2] >= 420, s_plank: True, s_drop: y <= GROUND - 420,
                               s_spring: True, e_pot: True, e_fan: True, e_bumper: y >= 330,
-                              s_belt: y <= GROUND - 440, e_blocks: True}[fn]
+                              s_belt: y <= GROUND - 440, e_blocks: True, e_gate: True,
+                              e_lift: y <= 570}[fn]
 
 
 def shortest(lv, cur):
@@ -797,8 +891,8 @@ def shorten(rng, lv, cur, limit):
 
 
 XMAX = {s_switch: 1250, s_plank: 1100, s_drop: 1150, s_spring: 1000, e_pot: 1500, e_fan: 1050,
-        e_bumper: 900, s_belt: 1100, e_blocks: 1140}
-ENDING_PIECES = {e_pot: 0, e_fan: 1, e_bumper: 2, e_blocks: 1}
+        e_bumper: 900, s_belt: 1100, e_blocks: 1140, e_gate: 1500, e_lift: 1250}
+ENDING_PIECES = {e_pot: 0, e_fan: 1, e_bumper: 2, e_blocks: 1, e_gate: 1, e_lift: 1}
 
 
 ## The sets of pieces Bob's 60 hand-made levels use: a made level never uses the same
@@ -818,7 +912,8 @@ def hand_sets():
 
 HAND_SETS = hand_sets()
 STEP_KIND = {s_plank: "plank", s_spring: "springboard", s_belt: "belt"}
-ENDING_KINDS = {e_pot: set(), e_fan: {"fan"}, e_bumper: {"springboard", "bumper"}, e_blocks: {"block"}}
+ENDING_KINDS = {e_pot: set(), e_fan: {"fan"}, e_bumper: {"springboard", "bumper"}, e_blocks: {"block"},
+                e_gate: {"lever"}, e_lift: {"bucket"}}
 
 
 def kinds_of(lv):
@@ -832,16 +927,23 @@ def chain(rng, name):
     lv["catch"] = catch(lv["moss"])
     lv.update(background=f"backdrop-{rng.randint(1, 4)}", tray=TRAY, run_limit=16)
     end_fn = rng.choices([f for f, _ in ENDINGS], [w for _, w in ENDINGS])[0]
-    want = rng.choices([1, 2], [3, 2])[0]
+    want = rng.choices([1, 2], [2, 3] if end_fn is e_gate else [3, 2])[0]
+    if end_fn is e_lift and lv["pieces"]:
+        want = rng.choices([0, 1], [3, 1])[0]   # the lift needs room: straight to it
     need = 2 - len(kinds_of(lv) | ENDING_KINDS[end_fn])
     want = max(want, need)
     steps = []
-    while len(steps) < want:
+    def mix_bad():
+        h = kinds_of(lv) | ENDING_KINDS[end_fn]
+        return len(h) < 2 or frozenset(h) in HAND_SETS
+    while len(steps) < want or (mix_bad() and len(steps) < 2):
+        want = max(want, len(steps) + 1)
         room = 3 - ENDING_PIECES[end_fn] - len(lv["pieces"])
         have = kinds_of(lv) | ENDING_KINDS[end_fn]
         choices = [m for m in MIDDLES if fits(m, lv, cur) and (m in (s_drop, s_switch) or room > 0)]
-        if want - len(steps) <= 2 - len(have):
-            # every step left must bring a new kind of piece: a mix, never a hand-made level
+        bad_mix = len(have) < 2 or frozenset(have) in HAND_SETS
+        if want - len(steps) <= max(2 - len(have), 1 if bad_mix else 0):
+            # the step left must bring a new kind of piece: a mix, never a hand-made level
             choices = [m for m in choices if STEP_KIND.get(m) and STEP_KIND[m] not in have]
         if not choices:
             if len(kinds_of(lv) | ENDING_KINDS[end_fn]) < 2:
@@ -873,13 +975,13 @@ def chain(rng, name):
         return None, f"{end_fn.__name__} did not fit"
     if not 1 <= len(lv["pieces"]) <= 3:
         return None, f"{len(lv['pieces'])} pieces"
-    lv["catch"] = catch(lv["moss"])
+    lv["catch"] = lv.pop("_catch", None) or catch(lv["moss"])
     keep_moss_on_screen(lv)
     add_posts(lv)
     lv.pop("_minx", None)
     lv["pieces"] = with_tray(lv["pieces"])
     lv["recipe"] = "-".join([start_fn.__name__[2:]] + [s.__name__[2:] for s in steps] + [end_fn.__name__[2:]])
-    if end_fn not in (e_fan, e_blocks) and start_fn is not b_sling and rng.random() < 0.45:
+    if end_fn not in (e_fan, e_blocks, e_gate, e_lift) and start_fn is not b_sling and rng.random() < 0.45:
         mirror(lv)
     return lv
 
@@ -973,6 +1075,10 @@ def make(seed):
 
 
 def main():
+    global ENDINGS
+    if "--only" in sys.argv:   # e.g. --only e_gate,e_lift: just these endings
+        names = sys.argv[sys.argv.index("--only") + 1].split(",")
+        ENDINGS = [(f, w) for f, w in ENDINGS if f.__name__ in names]
     want = int(sys.argv[1]) if len(sys.argv) > 1 else 10
     seed = int(sys.argv[sys.argv.index("--start") + 1]) if "--start" in sys.argv else 1
     have = len(list(DATA.glob("dice-*.json")))
